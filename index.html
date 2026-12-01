@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   PIXEL PROBE · versión Alpha
   © 2026 Pixel Probe. Todos los derechos reservados.
@@ -117,6 +117,7 @@ window.FIREBASE_CONFIG = {
       <button class="b1" id="acIn">Entrar</button>
       <button class="b2" id="acNew">Crear personaje nuevo</button>
       <button class="b3" id="acOff">Jugar sin conexión (solo en este dispositivo)</button>
+      <button class="b2" id="acInst" style="display:none">📲 Instalar la app</button>
       <div class="err" id="acErr"></div></div>`;
     document.body.append(d);
     const err = t => { $('acErr').textContent = t || ''; };
@@ -146,6 +147,9 @@ window.FIREBASE_CONFIG = {
     };
     $('acOff').onclick = () => { d.classList.remove('show'); window.URM_OFFLINE = true; };
     $('acPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('acIn').click(); });
+    // el botón de instalar de la portada queda tapado por esta pantalla: aquí va otro igual
+    $('acInst').onclick = () => { const b = $('installBtn'); if (b) b.click(); };
+    setInterval(() => { const b = $('installBtn'), ai = $('acInst'); if (ai) ai.style.display = b && b.style.display !== 'none' ? '' : 'none'; }, 700);
   }
   function wipeLocal() {   // otro jugador en este dispositivo: su partida local no se mezcla con la tuya
     try { for (const k of ['profile','name','look','exp','found','color']) localStorage.removeItem('mundo_v3_' + k); } catch (e) {}
