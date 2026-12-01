@@ -271,6 +271,10 @@ window.FIREBASE_CONFIG = {
     const b = document.createElement('button'); b.id = 'acctBtn'; b.className = 'topb'; b.textContent = '🚪 Cerrar sesión (' + window.URM_NICK + ')';
     b.onclick = () => { try { window.URM && window.URM.refresh(); } catch (e) {} setTimeout(() => auth.signOut().then(() => location.reload()), 600); };
     m.append(b);
+    const sp = $('setPanel');   // también en Ajustes: cambiar de cuenta
+    if (sp && !$('acctSwitch')) { const w = document.createElement('div'); w.style.cssText = 'margin:14px 0 4px;padding-top:10px;border-top:1px dashed rgba(60,40,20,.4);text-align:center';
+      w.innerHTML = '<div style="font-size:13px;margin-bottom:6px">👤 Cuenta: <b>' + esc(window.URM_NICK) + '</b></div><button id="acctSwitch" style="padding:10px 14px;border-radius:10px">🔄 Cambiar de cuenta</button>';
+      sp.append(w); $('acctSwitch').onclick = b.onclick; }
     if (isAdmin) { const a = document.createElement('button'); a.id = 'deuzBtn'; a.className = 'topb'; a.textContent = '👑 Panel de Deuz'; a.style.color = '#ffd76a'; a.onclick = openPanel; m.insertBefore(a, m.children[2] || null); }
   }
   function loadAdm() { let o = null; try { o = JSON.parse(localStorage.getItem('urm_adm') || 'null'); } catch (e) {} return Object.assign({ god:true, inv:false, ghost:false }, o || {}); }
@@ -707,6 +711,10 @@ window.FIREBASE_CONFIG = {
   #peopleMenu ul{list-style:none;margin:0;padding:0} #peopleMenu li{padding:5px 2px;border-bottom:1px dashed rgba(60,40,20,.3);font-size:13px;display:flex;gap:6px;align-items:center}
   #peopleMenu .sw{width:12px;height:12px;border-radius:50%;border:1px solid #2a1a0c;flex:none}
   body.fs #peopleBtn,body.fs #peopleMenu{display:none}
+  @media (orientation:portrait){   /* en vertical: la lista de jugadores arriba a la izquierda, en el hueco negro */
+    body:not(.fs) #peopleBtn{position:fixed;left:calc(env(safe-area-inset-left) + 12px);right:auto;top:calc(env(safe-area-inset-top) + 10px);transform:none;z-index:31}
+    body:not(.fs) #peopleMenu{position:fixed;left:calc(env(safe-area-inset-left) + 10px);right:auto;top:calc(env(safe-area-inset-top) + 66px);bottom:auto;z-index:60}
+  }
   body.fs #fsdock{display:flex;position:fixed;left:8px;top:160px;z-index:26;gap:6px}
   body.fs.pnl #fsdock{visibility:hidden}
   #fsdock button{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle at 35% 30%,#f6e8c4,#d9bf86);box-shadow:1px 2px 0 var(--ink);font-size:19px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--ink)}
