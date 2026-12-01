@@ -998,6 +998,11 @@ window.FIREBASE_CONFIG = {
   #dodgeBtn.pd small{display:block !important;font-size:12px}
   #dodgeBtn.vd{position:absolute !important;left:10px;bottom:68px;z-index:8;width:84px !important;height:84px !important;border-radius:50% !important;flex-direction:column;font-size:28px !important;padding:0 !important}
   #dodgeBtn.vd small{display:block !important;font-size:11px}
+  #dodgeBtn.rd{position:fixed !important;bottom:auto !important;right:auto !important;z-index:26}   /* horizontal: esquivar en la columna derecha, entre los botones y el joystick */
+  #act.afix.show{display:block !important}
+  #dodgeBtn.rd{font-size:24px !important} #dodgeBtn.rd small{font-size:9px !important;margin-top:-2px}
+  body.pnl #act.afix,body.pnl #dodgeBtn.rd{visibility:hidden}
+  #act.afix,body.fs #act.afix.show{position:fixed !important;right:auto !important;bottom:auto !important;z-index:30;margin:0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px !important;padding:9px 14px !important;height:auto !important;min-height:0 !important;line-height:1.25 !important;display:none;box-shadow:2px 3px 0 var(--ink,#15110e)}   /* talar, picar, abrir…: siempre en su hueco fijo */
   /* el joystick de moverte, amarillo oscuro */
   #joy{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 38%,#d8a52a,#8a5e0e 75%) !important}
   #joy::before{background:radial-gradient(#4a3208,#241806) !important}
@@ -10109,28 +10114,44 @@ function layoutPortrait() {
   let bar = el('pbar'); if (!bar) { bar = document.createElement('div'); bar.id = 'pbar'; document.body.append(bar); }
   let ab = el('abtns'); if (!ab) { ab = document.createElement('div'); ab.id = 'abtns'; for (const id of ['tgtBtn','spellBtn','sheathBtn','blockBtn','gatherBtn','pickBtn','talkBtn']) if (el(id)) ab.append(el(id)); document.querySelector('.fightpad').insertBefore(ab, el('ajoy')); }
   { const t = el('tgtBtn'), on = !!(started && me.mode === 'fight' && nearestFoe()); if (t.classList.contains('on') !== on) t.classList.toggle('on', on); }
-  const pad = document.querySelector('.fightpad'), mi = el('mini'), wrap = document.querySelector('.wrap'), tst = el('toast'), ctl = document.querySelector('.hud .controls'), dg = el('dodgeBtn'), aj = el('ajoy');
+  const pad = document.querySelector('.fightpad'), mi = el('mini'), wrap = document.querySelector('.wrap'), tst = el('toast'), ctl = document.querySelector('.hud .controls'), dg = el('dodgeBtn'), aj = el('ajoy'), act = el('act');
   const portrait = innerHeight > innerWidth, fsL = document.body.classList.contains('fs') && !portrait;
   if (portrait && started) {
     document.body.style.setProperty('--jz', clamp(((Math.min(innerWidth*.96, 560) - 92 - 28)/2)/132, .85, 1.25).toFixed(3));
     if (!bar.classList.contains('on')) { bar.classList.add('on'); tst.classList.add('pfix'); }
     if (mi.parentNode !== wrap) wrap.append(mi); if (ab.parentNode !== bar) bar.append(ab);
     { const vc = el('vChat'), dw = document.querySelector('.dwrap'); if (vc && vc.parentNode !== dw) { dw.classList.add('pchat'); dw.prepend(vc); } }
-    if (dg.parentNode !== pad || !dg.classList.contains('pd')) { dg.classList.remove('vd'); dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+    if (dg.parentNode !== pad || !dg.classList.contains('pd')) { dg.classList.remove('vd','rd'); dg.style.cssText = ''; dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+    // botón de acción (talar, picar, abrir…) en el hueco del medio, a la altura de esquivar; el chat sube a esa misma altura
+    { const jr = el('joy').getBoundingClientRect(), gr = dg.getBoundingClientRect(), vc = el('vChat');
+      if (act.parentNode !== document.body) document.body.append(act); act.classList.add('afix');
+      act.style.cssText = 'left:' + Math.round((jr.right + gr.left)/2) + 'px;top:' + Math.round(gr.top + gr.height/2) + 'px;transform:translate(-50%,-50%);max-width:' + Math.max(90, Math.round(gr.left - jr.right - 10)) + 'px';
+      if (vc && vc.offsetParent) { const cr = vc.getBoundingClientRect(), m = (parseFloat(vc.style.marginBottom) || 0) + (cr.top - gr.top); vc.style.marginBottom = Math.max(0, Math.round(m)) + 'px'; } }
     const cb = ctl.getBoundingClientRect(); bar.style.top = Math.round(cb.bottom + 10) + 'px';
     const bb = bar.getBoundingClientRect(); let ty = Math.round(bb.bottom + 8);
     if (ty > innerHeight - 44) { const vr = wrap.getBoundingClientRect(); ty = Math.round(vr.bottom - 48); }
     tst.style.top = ty + 'px'; return;
   }
   if (bar.classList.contains('on')) { bar.classList.remove('on'); wrap.append(mi); tst.classList.remove('pfix'); tst.style.top = ''; }
-  { const vc = el('vChat'); if (vc && vc.parentNode !== wrap) { wrap.append(vc); document.querySelector('.dwrap').classList.remove('pchat'); } }
-  if (fsL) {
+  { const vc = el('vChat'); if (vc && vc.parentNode !== wrap) { wrap.append(vc); vc.style.marginBottom = ''; document.querySelector('.dwrap').classList.remove('pchat'); } }
+  if (fsL && started) {
     if (ab.parentNode !== document.body) document.body.append(ab);
     const q = document.querySelector('.quick').getBoundingClientRect(); ab.style.top = Math.round(q.bottom + 8) + 'px';
-    if (dg.parentNode !== wrap || !dg.classList.contains('vd')) { dg.classList.remove('pd'); dg.classList.add('vd'); wrap.append(dg); }
+    // esquivar: en la columna derecha, en el hueco entre los botones de acción y el joystick de atacar
+    const br = ab.getBoundingClientRect(), ar = aj.getBoundingClientRect(), room = ar.top - br.bottom - 8, sz = Math.min(88, room);
+    if (sz >= 44) { if (dg.parentNode !== document.body) document.body.append(dg); dg.classList.remove('pd'); dg.classList.add('vd','rd');
+      dg.style.cssText = 'left:' + Math.round((ar.left + ar.right)/2 - sz/2) + 'px;top:' + Math.round(br.bottom + 4 + (room - sz)/2) + 'px;width:' + Math.round(sz) + 'px !important;height:' + Math.round(sz) + 'px !important';
+      dg.style.setProperty('width', Math.round(sz) + 'px', 'important'); dg.style.setProperty('height', Math.round(sz) + 'px', 'important'); }
+    else if (dg.parentNode !== wrap || !dg.classList.contains('vd') || dg.classList.contains('rd')) { dg.classList.remove('pd','rd'); dg.style.cssText = ''; dg.classList.add('vd'); wrap.append(dg); }
+    // botón de acción (talar, recoger, atacar…): abajo en la vista, a la izquierda del micrófono
+    const wr = wrap.getBoundingClientRect(), vv = el('vVoice'), vr = vv && vv.offsetParent ? vv.getBoundingClientRect() : null;
+    const rx = vr ? vr.left - 12 : wr.right - 12, cy = vr ? vr.top + vr.height/2 : wr.bottom - 36;
+    if (act.parentNode !== document.body) document.body.append(act); act.classList.add('afix');
+    act.style.cssText = 'left:' + Math.round(rx) + 'px;top:' + Math.round(cy) + 'px;transform:translate(-100%,-50%);max-width:' + Math.round(Math.max(110, (rx - wr.left) * .5)) + 'px';
   } else {
     ab.style.top = ''; if (ab.parentNode !== pad) pad.insertBefore(ab, aj);
-    if (dg.parentNode !== pad || dg.classList.contains('vd')) { dg.classList.remove('vd'); dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+    if (dg.parentNode !== pad || dg.classList.contains('vd')) { dg.classList.remove('vd','rd'); dg.style.cssText = ''; dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+    if (act.parentNode !== pad) { act.classList.remove('afix'); act.style.cssText = ''; pad.prepend(act); }
   }
 }
 addEventListener('resize', () => setTimeout(layoutPortrait, 80)); setInterval(layoutPortrait, 500);
