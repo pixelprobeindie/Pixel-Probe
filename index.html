@@ -101,6 +101,11 @@ window.FIREBASE_CONFIG = {
   #auc .tb{display:flex;gap:6px;margin-bottom:8px} #auc button{padding:7px 11px;border-radius:9px;border:1px solid #6a4a22;background:#efdcae;font:600 13px Georgia,serif;color:#2a1a0c;cursor:pointer} #auc button.on{background:linear-gradient(#ffe08a,#e0a83a)} #auc button:disabled{opacity:.45}
   #auc .it{display:flex;align-items:center;gap:8px;padding:7px;margin:5px 0;border-radius:10px;background:rgba(255,250,235,.6);border:1px solid rgba(80,50,20,.25)} #auc .it .ic{font-size:24px;width:30px;text-align:center} #auc .it .tx{flex:1;line-height:1.25} #auc .it small{opacity:.7}
   #auc input{width:90px;padding:7px;border-radius:8px;border:1px solid #6a4a22;font-size:15px}
+  .vcorner{position:absolute;bottom:10px;z-index:9;width:54px;height:54px;border-radius:50%;border:2px solid #15110e;box-shadow:2px 3px 0 #15110e;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+  #vChat{left:10px;background:radial-gradient(circle at 35% 30%,#f6e8c4,#d9bf86)} #vChat.unread::after{content:'';position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#c0392b;border:2px solid #15110e}
+  #vVoice{right:10px;width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#9a8ac8,#3a2a6a 75%);color:#fff;font-size:26px}
+  #vVoice.live{background:radial-gradient(circle at 35% 30%,#7cff9a,#1a7a3a 75%);transform:scale(1.08);box-shadow:0 0 0 4px rgba(120,255,150,.35),2px 3px 0 #15110e}
+  #vVoice small{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:700 10px system-ui;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
   #chatTick{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);z-index:120;max-width:90vw;padding:5px 12px;border-radius:10px;background:rgba(20,12,6,.82);color:#ffe9b8;font:600 13px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #chatTick.show{opacity:1}`;
   document.head.append(css);
@@ -280,10 +285,14 @@ window.FIREBASE_CONFIG = {
   let chatTab = 'g', chatLast = 0, muteUntil = 0; const chatLines = { g:[], l:[] };
   const hhmm = t => { const d = new Date(t || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function chatInit() {
-    if ($('chatBtn')) return;
-    const b = document.createElement('button'); b.id = 'chatBtn'; b.title = 'Chat'; b.innerHTML = '💬<b>•</b>'; b.onclick = () => chatOpen(!$('chatBox').classList.contains('show'));
-    const top = document.querySelector('.top'); if (top) top.insertBefore(b, $('statBtn') || top.firstChild);
-    const dock = $('fsdock'); if (dock) { const d = document.createElement('button'); d.id = 'dkChat'; d.innerHTML = '💬<small>Chat</small>'; d.onclick = b.onclick; dock.append(d); }
+    if ($('vChat')) return;
+    const wrap = document.querySelector('.wrap');
+    const b = document.createElement('button'); b.id = 'chatBtn'; b.className = 'vcorner'; b.title = 'Chat'; b.innerHTML = '💬'; b.onclick = () => chatOpen(!$('chatBox').classList.contains('show'));
+    b.id = 'vChat'; wrap.append(b);
+    const v = document.createElement('button'); v.id = 'vVoice'; v.className = 'vcorner'; v.title = 'Mantén pulsado para hablar'; v.innerHTML = '🎙️<small>Pulsa y habla</small>'; wrap.append(v);
+    const down = async e => { e.preventDefault(); e.stopPropagation(); pttWant = true; if (!voiceOn) { await voiceToggle(); if (!voiceOn) return; } pttSet(pttWant); };
+    const up = e => { pttWant = false; pttSet(false); };
+    v.addEventListener('pointerdown', down); v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up); v.addEventListener('pointerleave', up);
     const box = document.createElement('div'); box.id = 'chatBox';
     box.innerHTML = `<div class="ch"><button data-t="g" class="on">🌍 Global</button><button data-t="l">📍 Cerca</button><button id="voiceBtn" title="Chat de voz con los que están cerca">🎙️ Voz</button><button class="x">✕</button></div><div id="chatLog"></div><form><input id="chatIn" maxlength="140" placeholder="Escribe un mensaje…" autocomplete="off" enterkeyhint="send"><button>Enviar</button></form>`;
     document.body.append(box);
@@ -299,12 +308,12 @@ window.FIREBASE_CONFIG = {
     rtdb.ref(ROOT + '/mute/' + uid).on('value', s => { const v = s.val(); muteUntil = v ? (v.until || 0) : 0; }, () => {});
     window.URM_onLocal = (n, m, adm) => chatAdd('l', n, m, Date.now(), adm);
   }
-  function chatOpen(on) { const box = $('chatBox'); box.classList.toggle('show', on); if (on) { $('chatBtn').classList.remove('unread'); chatRender(); setTimeout(() => $('chatIn').focus(), 50); } }
+  function chatOpen(on) { const box = $('chatBox'); box.classList.toggle('show', on); if (on) { $('vChat').classList.remove('unread'); chatRender(); setTimeout(() => $('chatIn').focus(), 50); } }
   function chatAdd(tab, n, m, t, adm) {
     n = String(n || '¿?').slice(0, 16); m = String(m || '').slice(0, 200); if (!m) return;
     const L = chatLines[tab]; L.push({ n, m, t:t || Date.now(), adm }); if (L.length > 60) L.shift();
     if ($('chatBox').classList.contains('show') && chatTab === tab) chatRender();
-    else if (Date.now() - (t || 0) < 60000 && n !== window.URM_NICK) { $('chatBtn').classList.add('unread'); const tk = $('chatTick'); tk.textContent = (tab === 'g' ? '🌍 ' : '📍 ') + (adm ? '👑 ' : '') + n + ': ' + m; tk.classList.add('show'); clearTimeout(chatAdd.t); chatAdd.t = setTimeout(() => tk.classList.remove('show'), 4500); }
+    else if (Date.now() - (t || 0) < 60000 && n !== window.URM_NICK) { $('vChat').classList.add('unread'); const tk = $('chatTick'); tk.textContent = (tab === 'g' ? '🌍 ' : '📍 ') + (adm ? '👑 ' : '') + n + ': ' + m; tk.classList.add('show'); clearTimeout(chatAdd.t); chatAdd.t = setTimeout(() => tk.classList.remove('show'), 4500); }
   }
   function chatRender() {
     const log = $('chatLog'); if (!log) return; log.innerHTML = '';
@@ -385,7 +394,16 @@ window.FIREBASE_CONFIG = {
     say('📬 Recoges: ' + (got.gold ? '🪙 ' + got.gold : nameOf(got.k) + ' ×' + got.n));
   }
   // ---------------- chat de voz por cercanía (experimental): solo oyes a quien está a tu lado ----------------
-  let voiceOn = false, micStream = null, voiceTimer = 0; const vpcs = new Map(), vseen = new Map();
+  let voiceOn = false, micStream = null, voiceTimer = 0, pttWant = false, vctx = null, micAn = null; const vpcs = new Map(), vseen = new Map();
+  window.URM_SPEAK = new Map();
+  function pttSet(on) { if (micStream) micStream.getAudioTracks().forEach(t => { t.enabled = !!on; }); const v = $('vVoice'); if (v) v.classList.toggle('live', !!on && voiceOn); }
+  const analyser = stream => { try { vctx = vctx || new (window.AudioContext || window.webkitAudioContext)(); const src = vctx.createMediaStreamSource(stream), an = vctx.createAnalyser(); an.fftSize = 256; src.connect(an); return an; } catch (e) { return null; } };
+  const level = an => { if (!an) return 0; const d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let sum = 0; for (const v of d) sum += (v - 128)*(v - 128); return Math.sqrt(sum/d.length); };
+  setInterval(() => {   // quién está hablando ahora mismo (para la animación de las ondas)
+    if (!voiceOn) return; const now = performance.now();
+    if (micAn && $('vVoice') && $('vVoice').classList.contains('live') && level(micAn) > 6) window.URM_SPEAK_ME = now;
+    for (const [peer, st] of vpcs) if (st.an && level(st.an) > 5) window.URM_SPEAK.set(peer, now);
+  }, 120);
   const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
   const vRef = (to, from) => rtdb.ref(ROOT + '/voz/' + to + '/' + from);
   const vSend = (to, msg) => vRef(to, myPeer).push(msg).catch(() => {});
@@ -393,9 +411,10 @@ window.FIREBASE_CONFIG = {
     if (voiceOn) { voiceOn = false; window.URM_VOICE = false; clearInterval(voiceTimer); for (const k of [...vpcs.keys()]) vClose(k); if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; rtdb.ref(ROOT + '/voz/' + myPeer).off(); rtdb.ref(ROOT + '/voz/' + myPeer).remove().catch(() => {}); say('🎙️ Voz apagada'); voiceBtnUI(); return; }
     if (!navigator.mediaDevices || !window.RTCPeerConnection) return say('🎙️ Este navegador no permite chat de voz');
     try { micStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } }); } catch (e) { return say('🎙️ Sin permiso para usar el micrófono'); }
+    micAn = analyser(micStream); pttSet(false); if (vctx && vctx.state === 'suspended') vctx.resume().catch(() => {});
     voiceOn = true; window.URM_VOICE = true; await rtdb.ref(ROOT + '/voz/' + myPeer).remove().catch(() => {}); rtdb.ref(ROOT + '/voz/' + myPeer).onDisconnect().remove();
     rtdb.ref(ROOT + '/voz/' + myPeer).on('child_added', vInbox); rtdb.ref(ROOT + '/voz/' + myPeer).on('child_changed', vInbox);
-    voiceTimer = setInterval(voiceTick, 700); say('🎙️ Voz encendida: te oyen los que están cerca (y tú a ellos)'); voiceBtnUI();
+    voiceTimer = setInterval(voiceTick, 700); say('🎙️ Voz lista: mantén pulsado 🎙️ para hablar. Te oyen los que están cerca'); voiceBtnUI();
   }
   function voiceBtnUI() { const b = $('voiceBtn'); if (b) { b.textContent = voiceOn ? '🎙️ Voz: sí' : '🎙️ Voz'; b.classList.toggle('on', voiceOn); } }
   function vPeerInfo() { const U = window.URM, out = new Map(); if (!U) return out; for (const o of U.others.values()) if (o.peer && o.pr && o.pr.vz === 1 && o.a === U.me.a) out.set(o.peer, Math.hypot(o.x - U.me.x, o.y - U.me.y)); return out; }
@@ -403,7 +422,7 @@ window.FIREBASE_CONFIG = {
     const pc = new RTCPeerConnection(ICE), au = new Audio(); au.autoplay = true; au.playsInline = true;
     const st = { pc, au, q:[] }; vpcs.set(peer, st);
     micStream.getTracks().forEach(t => pc.addTrack(t, micStream));
-    pc.ontrack = e => { au.srcObject = e.streams[0]; au.play().catch(() => {}); };
+    pc.ontrack = e => { au.srcObject = e.streams[0]; au.play().catch(() => {}); st.an = analyser(e.streams[0]); };
     pc.onicecandidate = e => { if (e.candidate) vSend(peer, { t:'c', d:JSON.stringify(e.candidate.toJSON()) }); };
     pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) vClose(peer); };
     return st;
@@ -939,6 +958,7 @@ window.FIREBASE_CONFIG = {
   #peopleMenu ul{list-style:none;margin:0;padding:0} #peopleMenu li{padding:5px 2px;border-bottom:1px dashed rgba(60,40,20,.3);font-size:13px;display:flex;gap:6px;align-items:center}
   #peopleMenu .sw{width:12px;height:12px;border-radius:50%;border:1px solid #2a1a0c;flex:none}
   body.fs #peopleBtn,body.fs #peopleMenu{display:none}
+  .prevrot{display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 10px} .prevrot button{width:40px;height:40px;border-radius:50%;font:700 20px Georgia,serif} .prevrot span{font:italic 12px Georgia,serif;opacity:.75}
   .ttlpick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px} .ttlpick button{padding:6px 10px;border-radius:9px;font:600 13px Georgia,serif} .ttlpick button.on{background:linear-gradient(#ffe08a,#e0a83a) !important;color:#3a2208 !important}
   /* ===== vertical: joysticks más grandes y una barra de acciones abajo, en el hueco negro (nada se pisa) ===== */
   @media (orientation:portrait){
@@ -948,14 +968,8 @@ window.FIREBASE_CONFIG = {
   }
   #pbar{position:fixed;left:0;right:0;z-index:24;display:none;align-items:center;justify-content:center;gap:12px;padding:0 8px;pointer-events:none}
   #pbar.on{display:flex} #pbar > *{pointer-events:auto}
-  #pbar .fprow{gap:12px}
   #pbar #mini:not(.show){display:none !important}
   #pbar #mini{position:static !important;display:block;width:84px;height:84px;flex:none}
-  #pbar .fprow #dodgeBtn,#pbar .fprow #blockBtn{width:calc(132px*var(--jz,1)*.8) !important;height:calc(132px*var(--jz,1)*.8) !important;border-radius:50% !important;flex-direction:column;font-size:34px !important;padding:0 !important}
-  #pbar .fprow #dodgeBtn small{display:block !important;font-size:12px}
-  #pbar #tgtBtn{width:56px !important;height:56px !important;font-size:24px !important}
-  #pbar #spellBtn{min-width:70px;padding:8px 6px !important}
-  #pbar #blockBtn svg{width:46px;height:46px}
   /* colores oscuros a juego: esquivar azul, bloquear verde, atacar rojo */
   #dodgeBtn{background:radial-gradient(circle at 35% 28%,#5a7cc0,#22386a 70%,#16244a) !important;color:#e6eeff !important}
   #dodgeBtn small{color:#c8d8ff}
@@ -970,6 +984,23 @@ window.FIREBASE_CONFIG = {
   .topb,.ccard,#menuArrow,#dodgeBtn{position:relative}
   #dodgeBtn::after{mix-blend-mode:soft-light;opacity:.5}
   .belt button{box-shadow:inset 0 0 0 1px rgba(255,220,150,.08),inset 0 -6px 10px rgba(0,0,0,.35),2px 3px 0 #15110e !important}
+  /* ===== botones de acción: siempre en el mismo sitio; en gris cuando ahora no se pueden usar ===== */
+  #abtns{display:grid;grid-template-columns:repeat(4,var(--ab,46px));gap:6px;justify-content:center;align-content:center}
+  #abtns > button{width:var(--ab,46px) !important;height:var(--ab,46px) !important;min-width:0 !important;border-radius:50% !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;flex-direction:column;font-size:calc(var(--ab,46px)*.44) !important;position:relative !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;margin:0 !important;line-height:1 !important;overflow:hidden}
+  #abtns > button small,#abtns #pickBtn .pk-tx,#abtns #pickBtn small{display:none !important}
+  #abtns #sheathBtn svg{width:60%;height:60%} #abtns #blockBtn svg{width:62%;height:62%}
+  #abtns > :is(#tgtBtn,#spellBtn):not(.on){filter:grayscale(1) brightness(.75);opacity:.42}
+  #abtns > :is(#gatherBtn,#pickBtn,#talkBtn,#blockBtn):not(.on){visibility:hidden}   /* aparecen solo cuando toca, en su hueco fijo */
+  .dwrap.pchat{display:flex;flex-direction:column;align-items:center;gap:8px;height:auto;width:auto;perspective:none} .dwrap #vChat{position:static !important}
+  body.fs #abtns{position:fixed;right:6px;width:calc(var(--bw,160px) - 6px);--ab:34px;gap:5px;z-index:26}
+  #fsdock{display:none !important} .fprow:empty{display:none !important} body.fs #fsBtn{display:none !important}
+  #dodgeBtn.pd{width:calc(132px*var(--jz,1)*.8) !important;height:calc(132px*var(--jz,1)*.8) !important;border-radius:50% !important;flex-direction:column;font-size:30px !important;padding:0 !important;margin-bottom:4px}
+  #dodgeBtn.pd small{display:block !important;font-size:12px}
+  #dodgeBtn.vd{position:absolute !important;left:10px;bottom:68px;z-index:8;width:84px !important;height:84px !important;border-radius:50% !important;flex-direction:column;font-size:28px !important;padding:0 !important}
+  #dodgeBtn.vd small{display:block !important;font-size:11px}
+  /* el joystick de moverte, amarillo oscuro */
+  #joy{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 38%,#d8a52a,#8a5e0e 75%) !important}
+  #joy::before{background:radial-gradient(#4a3208,#241806) !important}
   .panel.show{animation:panIn .24s cubic-bezier(.2,.9,.3,1.2)} @keyframes panIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
   .panel button:active,.topb:active,.ccard button:active,.ctabs button:active,.ttlpick button:active,#spellBtn:active,#gatherBtn:active{transform:scale(.94);transition:transform .06s}
   .panel button,.topb,.ccard button{transition:transform .12s, filter .12s} .panel button:hover,.ccard button:hover{filter:brightness(1.08)}
@@ -1077,9 +1108,7 @@ window.FIREBASE_CONFIG = {
     body.fs #ajoy{position:fixed;right:calc(var(--bw)/2 - var(--js)/2 + 4px);bottom:10px;transform-origin:100% 100%}
     body.fs .fprow{position:fixed;right:8px;bottom:calc(var(--js) + 18px);width:calc(var(--bw) - 8px);justify-content:center;gap:6px}
     body.fs .fprow button{width:40px !important;height:38px !important}
-    body.fs .fprow #dodgeBtn,body.fs .fprow #blockBtn{width:calc(var(--js)*.6) !important;height:calc(var(--js)*.6) !important;border-radius:50% !important;font-size:26px !important}
     body.fs #act.show{bottom:calc(var(--js)*1.6 + 74px) !important}
-    body.fs #sheathBtn{bottom:calc(var(--js) + 76px) !important}
     body.fs #act.show{position:fixed;right:8px;bottom:calc(var(--js) + 64px);max-width:calc(var(--bw) - 66px);font-size:11px !important;padding:6px 8px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     body.fs #sheathBtn{position:fixed;right:calc(var(--bw) - 54px);bottom:calc(var(--js) + 62px);width:44px;height:44px;left:auto}
     body.fs.fighting .belt,body.fs .belt{position:fixed;top:46px;bottom:auto;right:8px;width:calc(var(--bw) - 8px);justify-content:center;flex-direction:row;gap:5px}
@@ -1105,12 +1134,14 @@ window.FIREBASE_CONFIG = {
     <div class="creator">
       <h2>Crea tu personaje</h2>
       <canvas id="prev" width="220" height="200"></canvas>
+      <div class="prevrot"><button id="rotL" aria-label="Girar">↺</button><span>Gira para verte por todos lados</span><button id="rotR" aria-label="Girar">↻</button></div>
       <div class="opt"><b>Nombre</b><input id="cname" maxlength="16" placeholder="¿Cómo te llamas?"></div>
       <div class="opt"><b>Color de piel</b><div class="chips" id="o_s"></div></div>
       <div class="opt"><b>Peinado</b><div class="chips" id="o_h"></div></div>
       <div class="opt"><b>Color de pelo</b><div class="chips" id="o_hc"></div></div>
       <div class="opt"><b>Color de ojos</b><div class="chips" id="o_e"></div></div>
       <div class="opt"><b>Forma de los ojos</b><div class="chips" id="o_es"></div></div>
+      <div class="opt"><b>Barba</b><div class="chips" id="o_b"></div></div>
       <button class="big" id="enterBtn" style="width:100%;margin:12px 0 0">Entrar al mundo</button>
     </div>
   </div>
@@ -1125,6 +1156,9 @@ window.FIREBASE_CONFIG = {
       <button id="guideBtn" class="topb">📖 Guía</button>
       <button id="fsBtn" class="topb">⛶ Pantalla completa</button>
       <button id="mapBtn" class="topb">🗺️ Minimapa</button>
+      <button id="mnPlaces" class="topb">🧭 Lugares descubiertos</button>
+      <button id="mnMap" class="topb">🌍 Mapa del mundo</button>
+      <button id="mnPlayers" class="topb">👥 Exploradores conectados</button>
       <button id="skyBtn" class="topb">🌤️ Mirar al cielo</button>
       <button id="tutBtn" class="topb">🎓 Jugabilidad básica</button>
       <button id="sndBtn" class="topb">🔊</button>
@@ -1959,7 +1993,7 @@ const NPCDEF = {
   ban_spear: { name:'Bandido lancero',hp:12, dmg:[1,2], reach:1, sight:7, foe:'bandit', w:'spear', acc:.66 },
   ban_bow:   { name:'Bandido arquero',hp:10, dmg:[1,2], reach:5, sight:8, foe:'bandit', w:'bow', ranged:true, acc:.58, flee:.3 },
   deer:{name:'Ciervo',hp:5,animal:true}, rabbit:{name:'Conejo',hp:2,animal:true}, penguin:{name:'Pingüino',hp:4,animal:true},
-  goat:{name:'Cabra',hp:5,animal:true}, camel:{name:'Camello',hp:8,animal:true}, lizard:{name:'Lagarto',hp:2,animal:true},
+  goat:{name:'Cabra',hp:5,animal:true}, fox:{name:'Zorro',hp:4,animal:true}, squirrel:{name:'Ardilla',hp:2,animal:true}, hedgehog:{name:'Erizo',hp:3,animal:true}, camel:{name:'Camello',hp:8,animal:true}, lizard:{name:'Lagarto',hp:2,animal:true},
   salamander:{name:'Salamandra',hp:3,animal:true},
   slime:    { name:'Slime de fuego', hp:9, dmg:[1,2], reach:1, sight:6, foe:'slime', w:'none', acc:.68, slow:true, respawn:220 },
   sage:     { name:'Heinz, Guardián de los Espíritus', hp:135, dmg:[2,4], reach:1, sight:14, foe:'sage', w:'staff', acc:.78, sage:true, respawn:300 },
@@ -2006,7 +2040,7 @@ villages.forEach((v, vi) => {   // menos enemigos por aldea: da tiempo a saquear
   const list = v.kind === 'orc' ? ['orc_spear','orc_spear','orc_mach','orc_mach','orc_axe'] : ['ban_knife','ban_knife','ban_spear','ban_bow','ban_bow'];
   for (const k of list) { const [x, y] = npcSpot(v.x, v.y, 3); npcs.push({ id:npcs.length, k, x, y, hx:x, hy:y, hp:NPCDEF[k].hp, st:0, tg:'', dead:-1, vil:vi }); }
 });
-const ANIMALS = [['penguin',0,18],['goat',0,16],['salamander',1,6],['deer',2,30],['rabbit',2,34],['camel',3,16],['lizard',3,18]];
+const ANIMALS = [['penguin',0,18],['goat',0,16],['salamander',1,6],['deer',2,42],['rabbit',2,46],['fox',2,16],['squirrel',2,22],['hedgehog',2,12],['camel',3,16],['lizard',3,18]];   // el bosque, lleno de vida
 for (const [k, b, n] of ANIMALS) for (let j = 0; j < n; j++) {
   const F = FORESTS[j % 5], I = b === 0 && j % 2 ? SNOW2 : b === 2 ? { x:F.x, y:F.y, R:F.R } : CEN[b], [x, y] = npcSpot(I.x, I.y, Math.max(17, I.R*.9));
   npcs.push({ id:npcs.length, k, x, y, hx:x, hy:y, hp:NPCDEF[k].hp, st:0, tg:'', dead:-1 });
@@ -2016,7 +2050,8 @@ for (let j = 0; j < 6; j++) { const I = CEN[1], [x, y] = npcSpot(I.x, I.y, 18); 
 { const hx = ALTAR.x, hy = ALTAR.y + 2, j = idx(hx, hy); if (OB[j] >= 0 && objs[OB[j]].t !== 'landmark') OB[j] = -1;
   npcs.push({ id:npcs.length, k:'sage', a:'w', x:hx, y:hy, hx, hy, fx:hx, fy:hy, hp:NPCDEF.sage.hp, mhp:NPCDEF.sage.hp, st:0, tg:'', dead:-1, duel:'' }); }
 for (let j = 0, t = 0; j < 3 && t < 120; t++) { const I = CEN[1], [x, y] = npcSpot(I.x, I.y, 18); if (BIO[idx(x, y)] === 1) { npcs.push({ id:npcs.length, k:'fuego', x, y, hx:x, hy:y, hp:NPCDEF.fuego.hp, st:0, tg:'', dead:-1 }); j++; } }
-for (let j = 0; j < 8; j++) { const F = FORESTS[j % 5], I = { x:F.x, y:F.y }, [x, y] = npcSpot(I.x, I.y, F.R*.8); npcs.push({ id:npcs.length, k:'boar', x, y, hx:x, hy:y, hp:NPCDEF.boar.hp, st:0, tg:'', dead:j < 2 ? -1 : 0 }); }
+for (let j = 0; j < 5; j++) { const I = { x:ISLANDS[2].x, y:ISLANDS[2].y }, [x, y] = npcSpot(I.x, I.y, 28); npcs.push({ id:npcs.length, k:'boar', x, y, hx:x, hy:y, hp:NPCDEF.boar.hp, st:0, tg:'', dead:j < 2 ? -1 : 0 }); }   // como antes: 5 jabalíes en el bosque de inicio
+for (let j = 0; j < 6; j++) { const F = FORESTS[1 + j % 4], [x, y] = npcSpot(F.x, F.y, F.R*.8); npcs.push({ id:npcs.length, k:'boar', x, y, hx:x, hy:y, hp:NPCDEF.boar.hp, st:0, tg:'', dead:-1 }); }   // y algunos en los otros bosques
 { const put = (k, I, rad, n, bio) => { for (let j = 0, t = 0; j < n && t < n*20; t++) { const [x, y] = npcSpot(I.x, I.y, rad); if (bio !== undefined && BIO[idx(x, y)] !== bio) continue; npcs.push({ id:npcs.length, k, x, y, hx:x, hy:y, hp:NPCDEF[k].hp, st:0, tg:'', dead:-1 }); j++; } };
   put('bear', FORESTS[1], 20, 1, 2); put('bear', FORESTS[2], 20, 1, 2); put('bear', { x:ISLANDS[2].x, y:ISLANDS[2].y - 30 }, 20, 1, 2);   // pocos osos pardos, lejos de la ciudad                         // osos pardos en el bosque (zona de novatos: solo zarpazos)
   put('pbear', CEN[0], 22, 1, 0); put('pbear', SNOW2, 30, 1, 0);                         // osos polares en las dos tierras nevadas
@@ -2424,7 +2459,7 @@ function save() {
 function dropBag() {
   const inv = {}; let any = me.gold > 0;
   for (const k in me.inv) if (me.inv[k] > 0) { inv[k] = me.inv[k]; any = true; }   // aunque vaya vacía, el cuerpo queda
-  const L = normLook(me.look), bag = { a:me.a, x:me.x, y:me.y, gold:me.gold, inv, t:curTurn(), by:me.name.slice(0,16), own:uid || 'local', lk:[L.s, L.h, L.hc, L.e, L.es] };
+  const L = normLook(me.look), bag = { a:me.a, x:me.x, y:me.y, gold:me.gold, inv, t:curTurn(), by:me.name.slice(0,16), own:uid || 'local', lk:[L.s, L.h, L.hc, L.e, L.es, L.b] };
   if (db && uid) db.doc('bags_v2/' + uid).set(bag).catch(() => { bags.set('local' + Date.now(), bag); });
   else bags.set('local' + Date.now(), bag);
 }
@@ -2966,7 +3001,7 @@ const QPOOL = [
   { t:'kill', k:['ban_knife','ban_spear','ban_bow'], n:[2,4], g:11, w:'bandidos', ic:'🏜️' }, { t:'kill', k:['viper'], n:[2,3], g:9, w:'víboras', ic:'🐍' },
   { t:'kill', k:['vulture'], n:[2,3], g:9, w:'buitres', ic:'🦅' }, { t:'kill', k:['tuareg'], n:[1,2], g:16, w:'tuaregs', ic:'🐪' },
   { t:'kill', k:['slime','fuego'], n:[2,4], g:13, w:'criaturas de fuego', ic:'🔥' }, { t:'kill', k:['esq','esq_arq','momia'], n:[3,5], g:13, w:'no muertos de la pirámide', ic:'💀' },
-  { t:'kill', k:['deer','rabbit','goat','camel','penguin','lizard'], n:[2,4], g:5, w:'animales (con el arco)', ic:'🏹' },
+  { t:'kill', k:['deer','rabbit','goat','camel','penguin','lizard','fox','squirrel','hedgehog'], n:[2,4], g:5, w:'animales (con el arco)', ic:'🏹' },
   { t:'bring', k:'madera', n:[8,14], g:.7 }, { t:'bring', k:'piedra', n:[5,10], g:1 }, { t:'bring', k:'fibra', n:[8,14], g:.6 }, { t:'bring', k:'cuero', n:[3,6], g:2.4 },
   { t:'bring', k:'hierro', n:[2,4], g:4.5 }, { t:'bring', k:'hielo', n:[1,3], g:8 }, { t:'bring', k:'pvolc', n:[1,3], g:9 }, { t:'bring', k:'colmillo', n:[2,4], g:3.5 },
   { t:'bring', k:'garra', n:[2,3], g:4.5 }, { t:'bring', k:'escama', n:[2,4], g:4.5 }, { t:'bring', k:'tela', n:[2,4], g:4.5 }, { t:'bring', k:'nucleo', n:[1,2], g:9 },
@@ -3296,7 +3331,7 @@ function publish() {
   if (!room) return;
   if (!started) return;
   const L = normLook(me.look);
-  const p = { lk:[L.s, L.h, L.hc, L.e, L.es], name:me.name, color:me.color, a:me.a, x:me.x, y:me.y, m:me.mode, hp:me.hp, t:me.turn, w:me.weapon, ab:me.ab, rc:me.rc || null, fe:me.fe || null, duel:me.duelReq || null, pull:me.pull || null, rem:me.rem || null, title:me.title || null, hit:me.hit, nh:me.nh, ac:me.ac || null, sky:skyOn ? 1 : 0, u:uid || null, eq:eqPack(), vo:me.voN, yw:me.ywN, adm:window.URM_IS_ADMIN ? 1 : null, hid:(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.inv) ? 1 : null, tp:me.tpN || null, say:me.say || null, vz:window.URM_VOICE ? 1 : null };
+  const p = { lk:[L.s, L.h, L.hc, L.e, L.es, L.b], name:me.name, color:me.color, a:me.a, x:me.x, y:me.y, m:me.mode, hp:me.hp, t:me.turn, w:me.weapon, ab:me.ab, rc:me.rc || null, fe:me.fe || null, duel:me.duelReq || null, pull:me.pull || null, rem:me.rem || null, title:me.title || null, hit:me.hit, nh:me.nh, ac:me.ac || null, sky:skyOn ? 1 : 0, u:uid || null, eq:eqPack(), vo:me.voN, yw:me.ywN, adm:window.URM_IS_ADMIN ? 1 : null, hid:(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.inv) ? 1 : null, tp:me.tpN || null, say:me.say || null, vz:window.URM_VOICE ? 1 : null };
   if (isHost) { p.H = 1; p.npc = npcPack(); p.ev = evList.slice(-6); }
   else { p.H = null; p.npc = null; p.ev = null; }
   room.presence(p).catch(() => {});
@@ -3348,7 +3383,7 @@ function ingest(peers) {
     if (!o) { o = { name, color, a, x, y, fx:x, fy:y, m, w, hp, tn:Number(pr.t) || 0, rcN:pr.rc && pr.rc.n, steps:0, hitN:pr.hit ? pr.hit.n : 0, hitTurn:-1, nhN:pr.nh ? pr.nh.n : 0, jumpT0:0 }; others.set(p.peer, o); }
     if (o.hp > 0 && hp <= 0 && me.lastPvpHit && me.lastPvpHit.peer === p.peer && Date.now() - me.lastPvpHit.t < 6000) { me.st = me.st || {}; me.st.pvp = (me.st.pvp || 0) + 1; me.lastPvpHit = null; toast('⚔️ Has derrotado a ' + name); }   // jugadores derrotados
     o.u = typeof pr.u === 'string' ? pr.u.slice(0, 80) : ''; o.name = name; o.color = color; o.m = m; o.w = w; o.hp = hp; o.peer = p.peer; o.pr = pr; o.title = TITLES[pr.title] ? pr.title : ''; o.adm = isAdm;
-    if (Array.isArray(pr.lk)) o.look = normLook({ s:pr.lk[0], h:pr.lk[1], hc:pr.lk[2], e:pr.lk[3], es:pr.lk[4] });
+    if (Array.isArray(pr.lk)) o.look = normLook({ s:pr.lk[0], h:pr.lk[1], hc:pr.lk[2], e:pr.lk[3], es:pr.lk[4], b:pr.lk[5] });
     o.sky = pr.sky === 1;
     if (pr.say && typeof pr.say === 'object' && Number.isInteger(pr.say.n) && pr.say.n !== o.sayN) {   // chat local: bocadillo encima de la cabeza
       const first = o.sayN === undefined; o.sayN = pr.say.n; const msg = String(pr.say.m || '').slice(0, 140);
@@ -4184,7 +4219,7 @@ function npcLoot(k, lx, ly) {
       if (got.length) setTimeout(() => toast('✨ Trofeo: ' + got.join(' · ')), 1300); } }
   const DL = { slime:[['carbon',.6,1],['pvolc',.2,1]], fuego:[['carbon',.8,1],['pvolc',.35,1]], esq:[['hierro',.3,1],['flechas',.5,2]], esq_arq:[['flechas',1,3]], momia:[['fibra',1,3],['venda',.3,1]], guardian:[['hierro',.7,2],['unguento',.25,1]], guard_e:[['hierro',1,2],['unguento',.35,1],['flechas',.4,4]], arq_e:[['flechas',1,6],['hierro',.5,1]], faraon:[['unguento',1,3],['hierro',1,5],['flechas',1,10]] }[k];
   if (DL) { const out = []; for (const [it, pc, nn] of DL) if (Math.random() < pc) { give(it, nn); out.push(ITEMS[it].icon + ' ' + ITEMS[it].n.toLowerCase() + ' +' + nn); } if (out.length) setTimeout(() => toast((lx === undefined ? '🎒 Botín: ' : '💀 Suelta en el suelo: ') + out.join(' · ') + (lx === undefined ? '' : '. Acércate y pulsa 🎒 Recoger')), 700); renderInv(); save(); return; }
-  const L = { caiman:[3,3], bear:[4,3], pbear:[5,4], vulture:[1,0], viper:[0,1], boar:[3,2], deer:[2,2], rabbit:[1, Math.random() < .6 ? 1 : 0], penguin:[1,0], goat:[1,1], camel:[2,2], lizard:[1,0], salamander:[1,0] }[k];
+  const L = { caiman:[3,3], bear:[4,3], pbear:[5,4], vulture:[1,0], viper:[0,1], boar:[3,2], deer:[2,2], rabbit:[1, Math.random() < .6 ? 1 : 0], fox:[1, 1], squirrel:[1, 0], hedgehog:[1, 0], penguin:[1,0], goat:[1,1], camel:[2,2], lizard:[1,0], salamander:[1,0] }[k];
   const out = [];
   if (k === 'golem') { give('pvolc', 2); give('carbon', 2); out.push('🌋 piedra volcánica +2', '⚫ carbón +2'); }
   else if (k === 'tuareg') { give('cuero', 1); if (Math.random() < .5) give('hierro', 1); out.push('🟫 cuero +1'); }
@@ -6791,10 +6826,11 @@ const LOOK = {
   hair: ['Corto','Largo','Coleta','Cresta','Rapado','Calvo','Moño','Afro','Trenzas','Flequillo'],
   hairCol: ['#2a1d14','#5a3a22','#a06a32','#e2c274','#c0462e','#ececec','#3b5bd6','#b04ad0'],
   eyes: ['#1b1b1b','#6a4220','#3a7bd5','#3fa45a','#8a9098','#d9a030','#c0392b','#8e44ad','#7fe0f0'],
-  eyeShape: ['Normales','Grandes','Entrecerrados','Rasgados','Redondos'] };
+  eyeShape: ['Normales','Grandes','Entrecerrados','Rasgados','Redondos'],
+  beard: ['Sin barba','Perilla','Barba corta','Barba larga','Bigote','Patillas'] };
 const normLook = l => {
   const g = (v, n, d) => { v = Math.floor(Number(v)); return v >= 0 && v < n ? v : d; };
-  l = l || {}; return { s:g(l.s, LOOK.skin.length, 2), h:g(l.h, LOOK.hair.length, 0), hc:g(l.hc, LOOK.hairCol.length, 0), e:g(l.e, LOOK.eyes.length, 0), es:g(l.es, LOOK.eyeShape.length, 0) };
+  l = l || {}; return { s:g(l.s, LOOK.skin.length, 2), h:g(l.h, LOOK.hair.length, 0), hc:g(l.hc, LOOK.hairCol.length, 0), e:g(l.e, LOOK.eyes.length, 0), es:g(l.es, LOOK.eyeShape.length, 0), b:g(l.b, LOOK.beard.length, 0) };
 };
 const PS = .7;   // tamaño de las personas (jugador y NPC): más o menos la altura de una puerta
 // Dibuja un humano en coordenadas locales (unos 44 px de alto) escalado por S
@@ -6988,6 +7024,7 @@ function drawHuman(c, S, opt) {
       ctx.fillStyle = R.t; ctx.fillRect(-.6, -28, 1.2, 28 + y1); ctx.fillRect(-8.6, -17.6, 17.2, 1.8);   // ribete del centro y fajín
       ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = .6; ctx.beginPath(); for (const xx of [-5, 5]) { ctx.moveTo(xx*.9, -14); ctx.quadraticCurveTo(xx + sw*.6, -6, xx*1.15 + sw, y1); } ctx.stroke(); }
   }
+  if (opt.naked && !opt.shirt && !opt.armor && !opt.robe && !opt.knight && !opt.coat && [1, 2, 6, 8].includes(opt.hair || 0) && !INK) { for (let xx = 0; xx < 5; xx++) for (let yy = 0; yy < 2; yy++) { ctx.fillStyle = (xx + yy) % 2 ? '#141414' : '#444'; ctx.fillRect(-7 + xx*2.8, -26.5 + yy*2.6, 2.8, 2.6); } }   // con pelo de mujer, censura también en el pecho
   if (opt.naked && !opt.pantsOn && !INK) { for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < 4; xx++) { ctx.fillStyle = (xx + yy) % 2 ? '#141414' : '#444'; ctx.fillRect(-6 + xx*3, -15 + yy*3, 3, 3); } }
   const hc = opt.hairCol || '#2a1d14', hs = opt.hair || 0;
   ctx.save(); if (opt.lookUp) { ctx.translate(-.6, -1.4); }
@@ -7029,6 +7066,15 @@ function drawHuman(c, S, opt) {
     else if (hs === 3) { ctx.strokeStyle = hl; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-.6, -46); ctx.lineTo(-.6, -40); ctx.stroke(); }
     else if (hs === 4) { ctx.fillStyle = hd; for (let k = 0; k < 7; k++) ctx.fillRect(-5 + k*1.6, -42.5 + Math.abs(k - 3)*.5, .6, .6); }
   }
+  if (opt.beard && !rear && !opt.helm) {   // barba, perilla, bigote o patillas, del color del pelo
+    ctx.save(); if (sideK) ctx.translate(2.8*sideK, 0); ctx.fillStyle = hc; const bd = opt.beard;
+    if (bd === 1) { ctx.beginPath(); ctx.moveTo(-1.8, -30.2); ctx.lineTo(1.8, -30.2); ctx.lineTo(0, -26.8); ctx.closePath(); ctx.fill(); }
+    else if (bd === 2 || bd === 3) { const lo = bd === 3 ? -24 : -28.2; ctx.beginPath(); ctx.moveTo(-6.6, -34.5); ctx.lineTo(-5.4, -31); ctx.quadraticCurveTo(-3, lo + (bd === 3 ? 1 : 0), 0, lo); ctx.quadraticCurveTo(3, lo + (bd === 3 ? 1 : 0), 5.4, -31); ctx.lineTo(6.6, -34.5); ctx.lineTo(5.4, -32.2); ctx.lineTo(2, -30); ctx.lineTo(-2, -30); ctx.lineTo(-5.4, -32.2); ctx.closePath(); ctx.fill();
+      if (!INK) { ctx.strokeStyle = shade(hc, .7); ctx.lineWidth = .5; ctx.beginPath(); for (const x of [-3.5, -1.2, 1.2, 3.5]) { ctx.moveTo(x, -30.4); ctx.lineTo(x*.85, lo + 1.6); } ctx.stroke(); } }
+    if (bd === 4 || bd === 2 || bd === 3) { ctx.fillRect(-3.4, -32.2, 6.8, 1.3); ctx.fillRect(-3.8, -31.6, 1.2, 1.4); ctx.fillRect(2.6, -31.6, 1.2, 1.4); }   // bigote
+    if (bd === 5) { ctx.fillRect(-7, -37, 1.8, 5.2); ctx.fillRect(5.2, -37, 1.8, 5.2); }   // patillas
+    ctx.restore();
+  }
   if (!INK && !rear) {
     if (sideK) ctx.translate(2.8*sideK, 0);   // la cara gira hacia donde mira
     const ec = opt.eyes || '#1b1b1b', es = opt.eyeShape || 0;
@@ -7041,12 +7087,17 @@ function drawHuman(c, S, opt) {
     // sombra del pelo en la frente
     if (hs <= 2 || hs === 4) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(-6, -39.4, 12, .9); }
     if (opt.lookUp) ctx.translate(0, -2.2);
-    if (es === 1) { ctx.fillStyle = '#fff'; ctx.fillRect(-4.5, -36.5, 4, 4); ctx.fillRect(.5, -36.5, 4, 4); ctx.fillStyle = ec; ctx.fillRect(-3.5, -35.5, 2.2, 3); ctx.fillRect(1.5, -35.5, 2.2, 3); }
-    else if (es === 2) { ctx.fillStyle = ec; ctx.fillRect(-4.2, -34.5, 3.6, 1.4); ctx.fillRect(.8, -34.5, 3.6, 1.4); }
-    else if (es === 3) { ctx.fillStyle = ec; for (const [x0, d] of [[-4.4, 1], [.6, -1]]) { ctx.beginPath(); ctx.moveTo(x0, -34 + (d > 0 ? .8 : -.4)); ctx.lineTo(x0 + 3.8, -34 - (d > 0 ? .4 : -.8) - .6); ctx.lineTo(x0 + 3.8, -32.6); ctx.lineTo(x0, -32.6); ctx.closePath(); ctx.fill(); } }
-    else if (es === 4) { ctx.fillStyle = '#fff'; disc(-2.3, -34.4, 2.1); disc(2.4, -34.4, 2.1); ctx.fillStyle = ec; disc(-2.1, -34.2, 1.3); disc(2.6, -34.2, 1.3); }
-    else { ctx.fillStyle = ec; ctx.fillRect(-3.2, -35.5, 2, 2.4); ctx.fillRect(1.4, -35.5, 2, 2.4); }
-    if (es < 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(es === 1 ? -3.3 : -3, -35.4, .8, .8); ctx.fillRect(es === 1 ? 1.7 : 1.6, -35.4, .8, .8); }   // brillo de los ojos
+    { const EYE = (x0, y0, w, h, ix, iw, ih) => {   // ojo: contorno negro, blanco, iris de color y pupila negra con su brillo
+        ctx.fillStyle = '#120c08'; ctx.fillRect(x0 - .28, y0 - .28, w + .56, h + .56);
+        ctx.fillStyle = '#fbf8f0'; ctx.fillRect(x0, y0, w, h);
+        ctx.fillStyle = ec; ctx.fillRect(x0 + ix, y0 + (h - ih)/2 + .2, iw, ih);
+        ctx.fillStyle = '#0a0604'; ctx.fillRect(x0 + ix + iw*.3, y0 + (h - ih*.55)/2 + .3, Math.max(.7, iw*.42), Math.max(.8, ih*.55));
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + ix + .1, y0 + (h - ih)/2 + .3, .6, .6); };
+      if (es === 2) { ctx.fillStyle = '#120c08'; ctx.fillRect(-4.4, -34.8, 3.8, 1.6); ctx.fillRect(.6, -34.8, 3.8, 1.6); ctx.fillStyle = ec; ctx.fillRect(-3.4, -34.4, 1.8, .8); ctx.fillRect(1.6, -34.4, 1.8, .8); }   // entrecerrados
+      else if (es === 1) { EYE(-4.6, -37, 3.8, 3.8, 1, 2.2, 2.8); EYE(.8, -37, 3.8, 3.8, .6, 2.2, 2.8); }   // grandes
+      else if (es === 3) { EYE(-4.4, -35.6, 3.6, 2.2, 1.1, 1.8, 2); EYE(.8, -35.6, 3.6, 2.2, .7, 1.8, 2); ctx.fillStyle = '#120c08'; ctx.fillRect(-4.9, -36.1, 1.4, .7); ctx.fillRect(3.9, -36.1, 1.4, .7); }   // rasgados, con el rabillo
+      else if (es === 4) { ctx.fillStyle = '#120c08'; disc(-2.3, -34.4, 2.2); disc(2.4, -34.4, 2.2); ctx.fillStyle = '#fbf8f0'; disc(-2.3, -34.4, 1.95); disc(2.4, -34.4, 1.95); ctx.fillStyle = ec; disc(-2.1, -34.2, 1.25); disc(2.6, -34.2, 1.25); ctx.fillStyle = '#0a0604'; disc(-2.1, -34.2, .6); disc(2.6, -34.2, .6); ctx.fillStyle = '#fff'; ctx.fillRect(-2.6, -35, .6, .6); ctx.fillRect(2.1, -35, .6, .6); }   // redondos
+      else { EYE(-3.9, -36.2, 3, 3, .7, 1.7, 2.4); EYE(1, -36.2, 3, 3, .5, 1.7, 2.4); } }   // normales
     if (opt.mask) { ctx.fillStyle = '#b8322a'; ctx.beginPath(); ctx.moveTo(-7.4, -33.5); ctx.lineTo(7.4, -33.5); ctx.lineTo(6, -29.5); ctx.quadraticCurveTo(0, -26.5, -6, -29.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,220,.85)'; for (let k = 0; k < 4; k++) ctx.fillRect(-5 + k*3.2, -31.8 + (k % 2), 1.1, 1.1); ctx.fillStyle = '#8a2420'; ctx.fillRect(6.5, -33, 3, 1.6); ctx.fillRect(7.5, -32, 2, 4); }
     if (opt.tusks) { ctx.fillStyle = '#f4efe0'; ctx.fillRect(-4, -31.5, 2, 3); ctx.fillRect(2.5, -31.5, 2, 3); }
     if (opt.yawn) { ctx.fillStyle = '#3a1414'; ctx.beginPath(); ctx.ellipse(0, -31.2, 2.2, .6 + opt.yawn*2.6, 0, 0, 7); ctx.fill(); }
@@ -7102,7 +7153,7 @@ function knightShield(opt) {   // escudo de caballero en forma de blasón
 const ROBES = [null, { c:[52,86,170], d:[30,50,110], l:[120,160,230], t:'#d8e4ff' }, { c:[104,46,150], d:[62,24,96], l:[170,110,220], t:'#e8c0ff' }, { c:[150,28,48], d:[92,14,28], l:[210,80,90], t:'#ffd24a', hat:true }];   // túnicas de mago
 function lookOpt(o, moving) {
   const L = normLook(o.look), eq = o === me ? eqPack() : (o.eq || []);
-  return { moving, naked:true, shirt:eq[0] ? '#e2d6b4' : null, pantsOn:!!eq[1], pants:eq[1] ? [96,78,140] : null, shoes:!!eq[2], armor:eq[3], shield:eq[4] === 1, shieldBack:eq[4] === 2, beltOn:!!eq[5], quiver:!!eq[6], bowBack:!!eq[7], hip:eq[8] || 0, pouch:!!eq[9], pack:!!eq[10], mask:!!eq[11], helm:eq[12] || 0, legsA:eq[13] || 0, toolHang:[null, 'hacha', 'pico'][eq[14]] || null, gloves:eq[15] || 0, torch:!!eq[16], robe:ROBES[eq[17]] || null, knight:eq[3] >= 2, fire:eq[3] === 3, ice:eq[3] === 4, skin:LOOK.skin[L.s], hair:L.h, hairCol:LOOK.hairCol[L.hc], eyes:LOOK.eyes[L.e], eyeShape:L.es };
+  return { moving, naked:true, shirt:eq[0] ? '#e2d6b4' : null, pantsOn:!!eq[1], pants:eq[1] ? [96,78,140] : null, shoes:!!eq[2], armor:eq[3], shield:eq[4] === 1, shieldBack:eq[4] === 2, beltOn:!!eq[5], quiver:!!eq[6], bowBack:!!eq[7], hip:eq[8] || 0, pouch:!!eq[9], pack:!!eq[10], mask:!!eq[11], helm:eq[12] || 0, legsA:eq[13] || 0, toolHang:[null, 'hacha', 'pico'][eq[14]] || null, gloves:eq[15] || 0, torch:!!eq[16], robe:ROBES[eq[17]] || null, knight:eq[3] >= 2, fire:eq[3] === 3, ice:eq[3] === 4, skin:LOOK.skin[L.s], hair:L.h, hairCol:LOOK.hairCol[L.hc], eyes:LOOK.eyes[L.e], eyeShape:L.es, beard:L.b };
 }
 // destello que recorre una hoja de metal
 function glint(x0, y0, x1, y1) { if (INK || !Q.fx) return; const g = (performance.now()/700) % 1.8; if (g > 1) return; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.3; const a = Math.max(0, g - .12), b = Math.min(1, g + .12); ctx.beginPath(); ctx.moveTo(x0 + (x1-x0)*a, y0 + (y1-y0)*a); ctx.lineTo(x0 + (x1-x0)*b, y0 + (y1-y0)*b); ctx.stroke(); }
@@ -7352,6 +7403,10 @@ function drawPerson(o, x, y, you) {
         const g = ctx.createLinearGradient(0, ty - 10, 0, ty + 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#b8c4d4'); g.addColorStop(1, '#6a7484'); ctx.fillStyle = g; }   // acero brillante
       ctx.fillText(txt, c[0], ty); ctx.restore(); }
     if (you) drawCasting();
+    { const spk = you ? window.URM_SPEAK_ME : (window.URM_SPEAK && o.peer ? window.URM_SPEAK.get(o.peer) : 0);   // hablando por voz: ondas que le salen de la boca
+      if (spk && performance.now() - spk < 400) { const t = performance.now()/1000, hx = c[0] + (o.fl ? -7 : 7), hy = c[1] - 32*PS, dir = o.fl ? -1 : 1; ctx.save(); ctx.lineCap = 'round';
+        for (let k = 0; k < 3; k++) { const ph = (t*2.2 + k/3) % 1, r = 4 + ph*12; ctx.strokeStyle = 'rgba(255,240,170,' + (.9*(1 - ph)).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, r, dir > 0 ? -.7 : Math.PI - .7 + 1.4 - 1.4, dir > 0 ? .7 : Math.PI + .7); ctx.stroke(); }
+        ctx.font = '12px serif'; ctx.textAlign = 'center'; ctx.fillText('🎙️', c[0], c[1] - nOff - 14 - (ttlOf(o, you) ? 16 : 0)); ctx.restore(); } }
     if (you && (me.aegisUntil || 0) > Date.now()) { const pu = .5 + .5*Math.sin(performance.now()/180); ctx.save(); ctx.strokeStyle = 'rgba(190,225,255,' + (.55 + .3*pu) + ')'; ctx.fillStyle = 'rgba(160,210,255,.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 18, 17, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
     if (you) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(base[0], base[1], 11, 5, 0, 0, 7); ctx.stroke(); }
   });
@@ -7615,7 +7670,7 @@ function drawAnimal(k, c, moving, now) {
   const sn = moving ? Math.sin(now/55) : 0, leg = sn*4.5, hop = moving ? Math.abs(Math.sin(now/55))*(k === 'rabbit' ? 5 : 2.5) : 0;
   c = [c[0], c[1] - hop];
   const S = { deer:[[155,118,82],[196,155,112],22,14,16], rabbit:[[190,175,155],[226,214,194],12,8,4], penguin:[[30,34,44],[238,240,244],12,18,2], goat:[[222,216,202],[246,242,232],18,11,12],
-              camel:[[196,150,96],[226,184,124],26,14,20], lizard:[[124,152,72],[176,196,104],18,4,2], salamander:[[232,92,40],[255,170,70],16,4,2] }[k];
+              camel:[[196,150,96],[226,184,124],26,14,20], fox:[[206,98,38],[244,214,182],17,8,6], squirrel:[[156,86,40],[214,150,96],10,7,3], hedgehog:[[104,84,64],[196,170,136],11,7,2], lizard:[[124,152,72],[176,196,104],18,4,2], salamander:[[232,92,40],[255,170,70],16,4,2] }[k];
   const [col, colL, w, h, lh] = S;
   shadowAt([c[0], c[1] + hop], w*.7, 5);
   if (k === 'penguin') { ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(sn*.18); ctx.translate(-c[0], -c[1]); ctx.fillStyle = rgb(col); ctx.fillRect(c[0]-6, c[1]-20, 12, 20); ctx.fillStyle = rgb(colL); ctx.fillRect(c[0]-3, c[1]-16, 7, 14); ctx.fillStyle = '#f0a032'; ctx.fillRect(c[0]+4, c[1]-17, 5, 2); ctx.restore(); return; }
@@ -9073,6 +9128,9 @@ function openInfo(kind) {
 el('dkPlaces').addEventListener('click', () => openInfo('places'));
 el('dkPlayers').addEventListener('click', () => openInfo('players'));
 el('dkMap').addEventListener('click', () => { if (started) openBigMap(); });
+el('mnPlaces').addEventListener('click', () => { el('topMenu').classList.remove('show'); openInfo('places'); });
+el('mnPlayers').addEventListener('click', () => { el('topMenu').classList.remove('show'); openInfo('players'); });
+el('mnMap').addEventListener('click', () => { el('topMenu').classList.remove('show'); if (started) openBigMap(); });
 // con una ventana abierta en pantalla completa se ocultan las barras que quedarían encima
 new MutationObserver(() => document.body.classList.toggle('pnl', !!document.querySelector('.panel.show'))).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class'] });
 el('mini').addEventListener('click', () => { if (started) openBigMap(); });
@@ -9822,11 +9880,12 @@ function swingAngle(t0) {
 // =====================================================================
 let draft = null;
 const prevC = el('prev'), prevCtx = prevC.getContext('2d', { willReadFrequently:true });
+const PREV_VIEWS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']; let prevView = 0;   // la vista del creador gira: le ves por delante, de lado y de espaldas
 function drawPreview() {
   const saved = ctx, savedInk = INK_DEV; ctx = prevCtx; INK_DEV = 2;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, prevC.width, prevC.height);
   const o = { look:draft.look };
-  const opt = lookOpt(o, false);
+  const opt = lookOpt(o, false); opt.view = PREV_VIEWS[prevView % PREV_VIEWS.length]; if (opt.view === 'S') opt.view = null;
   inked(() => drawHuman([prevC.width/2, prevC.height - 18], 3.4, opt));
   inkFilter(prevCtx, prevC.width, prevC.height);
   ctx = saved; INK_DEV = savedInk;
@@ -9846,6 +9905,7 @@ function buildCreator() {
   chipRow('o_hc', LOOK.hairCol.length, (b, i) => { b.className = 'sw'; b.style.background = LOOK.hairCol[i]; }, 'hc');
   chipRow('o_e', LOOK.eyes.length, (b, i) => { b.className = 'sw'; b.style.background = LOOK.eyes[i]; }, 'e');
   chipRow('o_es', LOOK.eyeShape.length, (b, i) => { b.textContent = LOOK.eyeShape[i]; }, 'es');
+  chipRow('o_b', LOOK.beard.length, (b, i) => { b.textContent = LOOK.beard[i]; }, 'b');
   drawPreview();
 }
 function openCreator() {
@@ -9919,6 +9979,8 @@ function tutNext() {
 })();
 el('playBtn').addEventListener('click', () => { if (me.look && !me.reborn) startGame(); else openCreator(); });
 el('skyBtn').addEventListener('click', () => { if (me.a !== 'w') return toast('🏠 Dentro de casa no se ve el cielo'); skyOn = !skyOn; toast(skyOn ? '🌤️ Levantas la cabeza y miras el cielo' : 'Vuelves a mirar al frente'); publish(); });
+el('rotL').addEventListener('click', () => { prevView = (prevView + 7) % 8; drawPreview(); });
+el('rotR').addEventListener('click', () => { prevView = (prevView + 1) % 8; drawPreview(); });
 el('enterBtn').addEventListener('click', () => {
   const nm = (window.URM_NICK || el('cname').value.trim()).slice(0, 16);
   if (!nm) { el('cname').focus(); el('cname').placeholder = 'Escribe un nombre para continuar'; return; }
@@ -10040,20 +10102,38 @@ function layoutSide() {
 }
 addEventListener('resize', () => setTimeout(layoutSide, 80)); setInterval(layoutSide, 1000);
 placePeople(); addEventListener('resize', () => setTimeout(placePeople, 50)); new MutationObserver(placePeople).observe(document.body, { attributes:true, attributeFilter:['class'] });
-// vertical: la barra de acciones (minimapa, esquivar, bloquear, objetivo y hechizo) va debajo de los joysticks, y los avisos debajo de ella
+// botones de acción: objetivo, recoger, coger del suelo, hablar, bloquear, hechizo y desenvainar van juntos y siempre en el mismo sitio
+//  · vertical: debajo de los joysticks, junto al minimapa; esquivar, encima del joystick de atacar
+//  · horizontal a pantalla completa: en la columna derecha; esquivar, dentro de la vista abajo a la izquierda
 function layoutPortrait() {
   let bar = el('pbar'); if (!bar) { bar = document.createElement('div'); bar.id = 'pbar'; document.body.append(bar); }
-  const fp = document.querySelector('.fprow'), pad = document.querySelector('.fightpad'), mi = el('mini'), wrap = document.querySelector('.wrap'), tst = el('toast'), ctl = document.querySelector('.hud .controls');
-  const on = innerHeight > innerWidth && !document.body.classList.contains('fs') && started;
-  if (!on) { if (bar.classList.contains('on')) { bar.classList.remove('on'); pad.insertBefore(fp, el('ajoy')); wrap.append(mi); tst.classList.remove('pfix'); tst.style.top = ''; } return; }
-  if (!bar.classList.contains('on')) { bar.classList.add('on'); bar.append(mi, fp); tst.classList.add('pfix'); }
-  document.body.style.setProperty('--jz', clamp(((Math.min(innerWidth*.96, 560) - 92 - 28)/2)/132, .85, 1.25).toFixed(3));
-  const cb = ctl.getBoundingClientRect(), y = Math.round(cb.bottom + 10); bar.style.top = y + 'px';
-  const bb = bar.getBoundingClientRect(); let ty = Math.round(bb.bottom + 8);
-  if (ty > innerHeight - 44) { const vr = wrap.getBoundingClientRect(); ty = Math.round(vr.bottom - 48); }   // si no cabe, el aviso vuelve abajo de la vista
-  tst.style.top = ty + 'px';
+  let ab = el('abtns'); if (!ab) { ab = document.createElement('div'); ab.id = 'abtns'; for (const id of ['tgtBtn','spellBtn','sheathBtn','blockBtn','gatherBtn','pickBtn','talkBtn']) if (el(id)) ab.append(el(id)); document.querySelector('.fightpad').insertBefore(ab, el('ajoy')); }
+  { const t = el('tgtBtn'), on = !!(started && me.mode === 'fight' && nearestFoe()); if (t.classList.contains('on') !== on) t.classList.toggle('on', on); }
+  const pad = document.querySelector('.fightpad'), mi = el('mini'), wrap = document.querySelector('.wrap'), tst = el('toast'), ctl = document.querySelector('.hud .controls'), dg = el('dodgeBtn'), aj = el('ajoy');
+  const portrait = innerHeight > innerWidth, fsL = document.body.classList.contains('fs') && !portrait;
+  if (portrait && started) {
+    document.body.style.setProperty('--jz', clamp(((Math.min(innerWidth*.96, 560) - 92 - 28)/2)/132, .85, 1.25).toFixed(3));
+    if (!bar.classList.contains('on')) { bar.classList.add('on'); tst.classList.add('pfix'); }
+    if (mi.parentNode !== wrap) wrap.append(mi); if (ab.parentNode !== bar) bar.append(ab);
+    { const vc = el('vChat'), dw = document.querySelector('.dwrap'); if (vc && vc.parentNode !== dw) { dw.classList.add('pchat'); dw.prepend(vc); } }
+    if (dg.parentNode !== pad || !dg.classList.contains('pd')) { dg.classList.remove('vd'); dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+    const cb = ctl.getBoundingClientRect(); bar.style.top = Math.round(cb.bottom + 10) + 'px';
+    const bb = bar.getBoundingClientRect(); let ty = Math.round(bb.bottom + 8);
+    if (ty > innerHeight - 44) { const vr = wrap.getBoundingClientRect(); ty = Math.round(vr.bottom - 48); }
+    tst.style.top = ty + 'px'; return;
+  }
+  if (bar.classList.contains('on')) { bar.classList.remove('on'); wrap.append(mi); tst.classList.remove('pfix'); tst.style.top = ''; }
+  { const vc = el('vChat'); if (vc && vc.parentNode !== wrap) { wrap.append(vc); document.querySelector('.dwrap').classList.remove('pchat'); } }
+  if (fsL) {
+    if (ab.parentNode !== document.body) document.body.append(ab);
+    const q = document.querySelector('.quick').getBoundingClientRect(); ab.style.top = Math.round(q.bottom + 8) + 'px';
+    if (dg.parentNode !== wrap || !dg.classList.contains('vd')) { dg.classList.remove('pd'); dg.classList.add('vd'); wrap.append(dg); }
+  } else {
+    ab.style.top = ''; if (ab.parentNode !== pad) pad.insertBefore(ab, aj);
+    if (dg.parentNode !== pad || dg.classList.contains('vd')) { dg.classList.remove('vd'); dg.classList.add('pd'); pad.insertBefore(dg, aj); }
+  }
 }
-addEventListener('resize', () => setTimeout(layoutPortrait, 80)); setInterval(layoutPortrait, 700);
+addEventListener('resize', () => setTimeout(layoutPortrait, 80)); setInterval(layoutPortrait, 500);
 const setConn = (on, txt) => { el('dot').className = 'dot' + (on ? ' on' : ''); el('conn').textContent = txt; };
 if (window.claude && typeof window.claude.use === 'function') {
   window.claude.use('room').then(r => {
