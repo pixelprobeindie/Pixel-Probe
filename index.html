@@ -267,7 +267,7 @@ window.FIREBASE_CONFIG = {
           if ((v.s || 0) > SESS && !replaced) { replaced = true; goOffline(); sessionReplaced(); }
           else if ((v.s || 0) <= SESS && !replaced) rtdb.ref(ROOT + '/presence/' + c.key).remove().catch(() => {});
           return; }
-        if (typeof v.t === 'number' && now - v.t > 120000 && c.key !== myPeer) return;
+        if (typeof v.t === 'number' && now - v.t > 60000 && c.key !== myPeer) return;   // quien no da señales en 1 minuto ya no está
         peers.push({ peer:c.key, kind:'viewer', sameTab:c.key === myPeer, presence:pr });
       });
       if (peersCb) try { peersCb({ peers }); } catch (e) { console.warn(e); }
@@ -421,7 +421,8 @@ window.FIREBASE_CONFIG = {
   // ---------------- menú: cuenta y panel de Deuz ----------------
   function addMenu() {
     const m = $('topMenu'); if (!m || m.dataset.acct) return; m.dataset.acct = '1';
-    const switchAcct = () => { try { window.URM && window.URM.refresh(); } catch (e) {} goOffline(); setTimeout(() => auth.signOut().then(() => location.reload()), 600); };   // (ya no hay «Cerrar sesión» en el menú: solo «Cambiar de cuenta» en Ajustes)
+    const switchAcct = async () => { try { window.URM && window.URM.refresh(); } catch (e) {} replaced = true; pending = null; clearTimeout(timer);   // deja de publicar, se borra del mundo y solo entonces cierra la sesión
+      await new Promise(r => setTimeout(r, 400)); try { if (myRef) await myRef.remove(); } catch (e) {} auth.signOut().then(() => location.reload()); };   // (ya no hay «Cerrar sesión» en el menú: solo «Cambiar de cuenta» en Ajustes)
     const sp = $('setPanel');   // también en Ajustes: cambiar de cuenta
     if (sp && !$('acctSwitch')) { const w = document.createElement('div'); w.style.cssText = 'margin:14px 0 4px;padding-top:10px;border-top:1px dashed rgba(60,40,20,.4);text-align:center';
       w.innerHTML = '<div style="font-size:13px;margin-bottom:6px">👤 Cuenta: <b>' + esc(window.URM_NICK) + '</b></div><button id="acctSwitch" style="padding:10px 14px;border-radius:10px">🔄 Cambiar de cuenta</button>';
