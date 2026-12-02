@@ -981,6 +981,8 @@ window.FIREBASE_CONFIG = {
   #infoBody ul{list-style:none;padding:0;margin:6px 0 12px} #infoBody li{padding:5px 8px;border-bottom:1px dashed rgba(60,40,20,.3)} #infoBody .big{font:700 15px Georgia,serif;margin:4px 0 8px}
   @media (orientation:portrait){ body.fs #fsdock{top:auto;bottom:10px;left:auto;right:8px;flex-direction:column} }
   body.fs.pnl .top,body.fs.pnl .stats,body.fs.pnl .attrs,body.fs.pnl .controls,body.fs.pnl .modes{visibility:hidden}
+  body.pnl #topMenu.show{visibility:visible !important}   /* el menú vive dentro de la barra de arriba: no puede esconderse a sí mismo */
+  #topMenu.show{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain}
   @media (orientation:portrait){
     body.fs .top{top:6px;right:6px;left:6px;justify-content:flex-end;flex-wrap:nowrap}
     body.fs .top .topb,body.fs #sndBtn{font-size:10px;padding:3px 6px !important}
@@ -2716,11 +2718,11 @@ const dayPhase = T => ((((T + dayOff()) % DAYLEN) + DAYLEN) % DAYLEN) / DAYLEN; 
 const darkness = T => { const p = dayPhase(T); return clamp((Math.cos((p - .25) * Math.PI * 2) * -1 + .1) * .75, 0, .62); };
 let visible = new Set();
 function vision(x, y) {
-  if (inSafe(x,y)) return 9;
+  if (inSafe(x,y)) return 8;   // (un punto menos que antes en todas partes: se dibuja menos y va más fluido)
   const g = GR[idx(x,y)], b = BIO[idx(x,y)];
-  let r = g === G.BRIDGE ? 7 : b === 2 ? 6 : b === 3 ? 8 : 7;   // en círculo: un poco menos de alcance que el antiguo cono   // a campo abierto se ve más lejos que antes; los obstáculos recortan la vista
-  r += HT[idx(x,y)];   // desde lo alto se ve más
-  if (darkness(curTurn()) > .4) r -= 2;
+  let r = g === G.BRIDGE ? 6 : b === 2 ? 5 : b === 3 ? 7 : 6;   // en círculo: un poco menos de alcance que el antiguo cono   // a campo abierto se ve más lejos que antes; los obstáculos recortan la vista
+  r += Math.min(2, HT[idx(x,y)]);   // desde lo alto se ve más (hasta 2 casillas)
+  if (darkness(curTurn()) > .4 && !(x === me.x && y === me.y && torchLit())) r -= 2;   // de noche se ve menos… salvo con la antorcha encendida
   if (x === me.x && y === me.y && helmOf() === 'conice') r += 3;   // el Ónice de Seda: ves más lejos
   return r;
 }
@@ -2745,7 +2747,15 @@ function zoneName(x, y) {
 }
 let exploredN = -1, miniDirty = true, miniT = 0, saveDirty = false;
 const VIEW_FWD = (() => { const o = {}; for (const [v, sx, sy] of [['E',1,0],['SE',1,1],['S',0,1],['SW',-1,1],['W',-1,0],['NW',-1,-1],['N',0,-1],['NE',1,-1]]) { const wx = sx + sy, wy = sy - sx, l = Math.hypot(wx, wy) || 1; o[v] = [wx/l, wy/l]; } return o; })();   // hacia dónde mira cada vista, en casillas del mundo
+// visión: un círculo alrededor del explorador; solo lo tapa el terreno más alto que tú (acantilados, montañas).
+// Optimizada: los desplazamientos del círculo se calculan una vez por radio y, si no hay nada más alto cerca, no se lanza ni un rayo.
+const VIS_OFF = new Map();
+const visOffsets = r => { let o = VIS_OFF.get(r); if (o) return o; o = [];
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx*dx + dy*dy <= r*r + r) o.push(dx, dy);
+  VIS_OFF.set(r, o); return o; };
+let visKey = '';
 function reveal(persist) {
+  if (me.a === 'w') { const k = me.x + ',' + me.y + ',' + vision(me.x, me.y); if (k === visKey && visible && visible.size) { if (persist !== false) saveDirty = true; updateAct(); return; } visKey = k; } else visKey = '';
   visible = new Set();
   if (me.a === 'w') {
     const r = vision(me.x, me.y), T = curTurn(), hv = HT[idx(me.x, me.y)], OPC = new Map();
@@ -2766,11 +2776,11 @@ function reveal(persist) {
     };
     // visión en cono: ves bien hacia donde miras (un abanico que se abre hacia delante) y solo un poco a tu alrededor
     const fv = VIEW_FWD[me.view || 'S'] || [.7, .7], NEAR = 2.3, COS = Math.cos(.95);
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      const d2 = dx*dx + dy*dy; if (d2 > r*r + r) continue;
-      void fv; void NEAR; void COS;   // visión en círculo a tu alrededor (ya no en cono)
-      const x = me.x+dx, y = me.y+dy; if (!inside(x,y)) continue;
-      if (Math.abs(dx) + Math.abs(dy) > 1 && !seen(x, y)) continue;   // detrás de algo no se ve
+    void fv; void NEAR; void COS; const OFF = visOffsets(r);
+    let tall = false; for (let k = 0; k < OFF.length && !tall; k += 2) { const x = me.x + OFF[k], y = me.y + OFF[k + 1]; if (inside(x, y) && HT[idx(x, y)] > hv) tall = true; }   // ¿hay algo más alto que tú cerca?
+    for (let k = 0; k < OFF.length; k += 2) {
+      const dx = OFF[k], dy = OFF[k + 1], x = me.x + dx, y = me.y + dy; if (!inside(x,y)) continue;
+      if (tall && Math.abs(dx) + Math.abs(dy) > 1 && !seen(x, y)) continue;   // detrás de un acantilado no se ve
       const ii = idx(x,y); if (!explored[ii]) { explored[ii] = 1; exploredN++; miniDirty = true; miniNew.push(ii); } visible.add(ii);
     }
     for (const p of pois) if (!found.has(p.id) && Math.hypot(p.x + .5 - me.x, p.y + .5 - me.y) <= p.r) {
@@ -2799,6 +2809,8 @@ function stepsLeft() { return actReady() ? allowed(me.mode) : 0; }
 const walkSpd = () => (swimAt(me.a, me.fx, me.fy) ? .5 : wadeAt(me.a, me.fx, me.fy) === 2 ? .45 : wadeAt(me.a, me.fx, me.fy) === 1 ? .62 : 1)*(me.mode === 'run' ? 4.2 : 3)*(.86 + ((me.att && me.att.vel) || 5)*.0036);   // casillas por segundo (envainado / desenvainado): al principio algo más lento; correr sube la velocidad poco a poco
 let held = null, heldKeys = [], walkGoal = null;
 function stepOK() { const t = performance.now(); if (t < (me.nextStep || 0)) return false; me.nextStep = t + 1000/walkSpd() - 8; me.lastAct = curTurn(); return true; }
+// los demás jugadores solo estorban fuera de las ciudades y de los edificios: en el banco, la posada o la plaza se puede pasar a través de ellos
+const playerBlocks = (x, y) => !!playerAt(me.a, x, y) && (isDun(me.a) || (me.a === 'w' && !inSafe(x, y)));
 function canWalk(dx, dy) {   // la casilla de al lado se puede pisar sin más (sin talar, abrir, atacar ni hablar)
   const nx = me.x + dx, ny = me.y + dy, T = curTurn();
   if (window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.ghost) {   // Deuz atraviesa lo que sea (también en la pirámide, el coliseo y las casas)
@@ -2807,7 +2819,7 @@ function canWalk(dx, dy) {   // la casilla de al lado se puede pisar sin más (s
     return nx >= 0 && ny >= 0 && nx < IW && ny < IH;
   }
   if (me.a === 'w' && inside(nx, ny) && staticBlock(nx, ny, T) === 'water' && !npcAt(me.a, nx, ny) && !playerAt(me.a, nx, ny)) return waterStepOK(nx, ny);   // agua profunda: a nado (o sobre el hielo)
-  if (!passable(me.a, nx, ny, T) || npcAt(me.a, nx, ny) || playerAt(me.a, nx, ny) || attackableAt(nx, ny)) return false;
+  if (!passable(me.a, nx, ny, T) || npcAt(me.a, nx, ny) || playerBlocks(nx, ny) || attackableAt(nx, ny)) return false;
   if (me.a === 'w') return inside(nx, ny) && !staticBlock(nx, ny, T) && climbOK(me.x, me.y, nx, ny);
   if (isDun(me.a)) { const c = dcell(+me.a.slice(1), nx, ny); return c !== DG.UP && c !== DG.DOWN && c !== DG.WALL; }
   return !(atExit() && dy === 1 && dx === 0) && !furnitureAt(+me.a.slice(1), nx, ny);
@@ -2823,7 +2835,7 @@ function blockedAt(px, py) {   // ¿choca el cuerpo en esa posición? devuelve l
   const a0 = Math.floor(me.fx - PR + .5), a1 = Math.floor(me.fx + PR + .5), b0 = Math.floor(me.fy - PR + .5), b1 = Math.floor(me.fy + PR + .5);
   for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) { const cur = cx >= a0 && cx <= a1 && cy >= b0 && cy <= b1;
     if (cur && (npcAt(me.a, cx, cy) || attackableAt(cx, cy))) continue;
-    if (cur && me.a === 'w' && (Math.floor(px + .5) !== cx || Math.floor(py + .5) !== cy) && inside(cx, cy) && !staticBlock(cx, cy, curTurn()) && !playerAt(me.a, cx, cy)) continue;   // el escalón que ya pisas a medias (al bajar de un salto): nunca te deja atrapado
+    if (cur && (Math.floor(px + .5) !== cx || Math.floor(py + .5) !== cy) && !playerAt(me.a, cx, cy) && !(me.a === 'w' && inside(cx, cy) && staticBlock(cx, cy, curTurn()) === 'water')) continue;   // lo que ya pisas a medias (un escalón, un mueble, una esquina) nunca te deja atrapado   // el escalón que ya pisas a medias (al bajar de un salto): nunca te deja atrapado
     if (!cellOK(cx, cy)) return [cx, cy]; }
   return null;
 }
@@ -3437,6 +3449,9 @@ function freeMove(dt) {
   const nx = me.fx + d[0]*step; const bx = blockedAt(nx, me.fy); if (!bx) me.fx = nx; else hit = bx;
   const ny = me.fy + d[1]*step; const by = blockedAt(me.fx, ny); if (!by) me.fy = ny; else hit = hit || by;
   const moved = Math.hypot(me.fx - ox, me.fy - oy);
+  if (moved < 1e-4 && !walkGoal) { me.stuckAcc = (me.stuckAcc || 0) + dt;
+    if (me.stuckAcc > 1.2) { me.stuckAcc = 0; const free = [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].some(([a, b]) => !blockedAt(me.fx + a*.08, me.fy + b*.08)); if (!free) softUnstick(); } }
+  else me.stuckAcc = 0;
   if (moved > 1e-4) { me.walkT = performance.now(); me.vel = moved/dt; me.lastInputT = performance.now(); if (me.mode === 'run' && me.a === 'w') gainAttr('vel', moved*.003); }
   else me.vel = 0;
   if (hit && moved < step*.35) { if (walkGoal && !walkGoal.act) { walkGoal.stuck = (walkGoal.stuck || 0) + dt; if (walkGoal.stuck > .35) walkGoal = null; } else bump(hit, d); }
@@ -4974,7 +4989,6 @@ function tryStep(dx, dy, auto) {
     const hid = +me.a.slice(1), f = furnitureAt(hid, nx, ny);
     if (f) { if (['🪙','🔨','🧵','🧪','📜','🍺'].includes(f.e) || f.pat) return hintTalk(); if (interiors[hid].tavern && f.e === '🪜') return goRoom(); if (f.pat) return talkPatron(f); return toast(f.e + ' ' + f.t); }
     if (nx < 0 || ny < 0 || nx >= IW || ny >= IH) return;
-    if (playerAt(me.a, nx, ny)) return toast('Hay otro explorador ahí');
     if (!stepOK()) return;
     moveTo(nx, ny);
   }
@@ -9926,7 +9940,7 @@ function frameInner(now) {
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
       const nx = me.x+dx, ny = me.y+dy;
       const atk = canAttack() && attackableAt(nx, ny);
-      const ok = passable(me.a, nx, ny, T) && (me.a !== 'w' || climbOK(me.x, me.y, nx, ny)) && !playerAt(me.a, nx, ny) && !npcAt(me.a, nx, ny);
+      const ok = passable(me.a, nx, ny, T) && (me.a !== 'w' || climbOK(me.x, me.y, nx, ny)) && !playerBlocks(nx, ny) && !npcAt(me.a, nx, ny);
       if (!ok && !atk) continue;
       const pts = [iso(nx+.12,ny+.12), iso(nx+.88,ny+.12), iso(nx+.88,ny+.88), iso(nx+.12,ny+.88)];
       ctx.strokeStyle = atk ? 'rgba(239,93,107,.9)' : 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
@@ -10937,6 +10951,13 @@ el('sfxVol').addEventListener('input', e => { VOL.sfx = e.target.value/100; stor
 const togglePanel = id => { const p = el(id), show = !p.classList.contains('show'); closePanels(); if (show) { if (id === 'setPanel') renderSettings(); p.classList.add('show'); sfx(id === 'invPanel' ? 'bag' : 'paper'); } };
 el('setBtn').addEventListener('click', () => togglePanel('setPanel'));
 el('stuckBtn').addEventListener('click', unstick); el('mnStuck').addEventListener('click', () => { el('topMenu').classList.remove('show'); unstick(); });
+function softUnstick() {   // atasco detectado solo (empujas y no te mueves en ninguna dirección): te recoloca en la casilla libre más cercana, sin esperas
+  if (!started || me.hp <= 0) return; const T = curTurn();
+  const freeAt = (x, y) => { if (me.a === 'w') return inside(x, y) && !staticBlock(x, y, T) && !npcAt('w', x, y) && !deepAt(x, y); return passable(me.a, x, y, T) && !npcAt(me.a, x, y); };
+  for (let r = 0; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+    const x = Math.round(me.fx) + dx, y = Math.round(me.fy) + dy; if (!freeAt(x, y)) continue;
+    me.x = x; me.y = y; me.fx = x; me.fy = y; walkGoal = null; return; }
+}
 function unstick() {   // te saca de un atasco: busca la casilla libre más cercana desde la que te puedas mover
   if (!started) return; const now = Date.now(); if (now - (me.stuckT || 0) < 20000) return toast('🆘 Espera ' + Math.ceil((20000 - (now - (me.stuckT || 0)))/1000) + ' s para volver a usarlo');
   if (me.fight || me.hp <= 0) return; me.stuckT = now; closePanels();
