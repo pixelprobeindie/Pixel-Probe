@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "es.pixelprobe.urmaline",
+        "sha256_cert_fingerprints": ["78:0C:5B:B0:E0:9A:00:4B:02:FC:3F:2B:00:EC:E0:30:4A:AE:B4:EF:41:54:CA:03:51:A2:BE:6A:35:00:AD:1E"]
+      }
+    }]
