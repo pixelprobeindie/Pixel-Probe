@@ -225,17 +225,19 @@ window.FIREBASE_CONFIG = {
   const db = { collection, doc:docRef };
 
   // ---------------- sala: presencia en tiempo real ----------------
-  const tab = Math.random().toString(36).slice(2, 8);
-  let connState = null, myPeer = null, myRef = null, pending = null, lastSent = 0, timer = 0, peersCb = null, connCbs = [];
+  const tab = Math.random().toString(36).slice(2, 8), SESS = Date.now();
+  let connState = null, myPeer = null, myRef = null, pending = null, lastSent = 0, timer = 0, peersCb = null, connCbs = [], lastP = null, away = false, replaced = false;
+  function goOffline() { if (myRef) myRef.remove().catch(() => {}); }   // desaparecer del mundo (al salir de la app o cambiar de cuenta)
   const PRES_MS = 140;
   function flush() {
     timer = 0; if (!pending || !myRef) return;
+    if (away || replaced) { pending = null; return; }
     const j = JSON.stringify(pending); pending = null; lastSent = Date.now();
-    myRef.set({ j, t:TS(), u:uid }).catch(() => {});
+    myRef.set({ j, t:TS(), u:uid, s:SESS }).catch(() => {});
   }
   const room = {
     presence(p) {
-      pending = p;
+      pending = p; lastP = p;
       if (!myRef) return Promise.resolve();
       const wait = PRES_MS - (Date.now() - lastSent);
       if (wait <= 0) flush(); else if (!timer) timer = setTimeout(flush, wait);
@@ -252,18 +254,31 @@ window.FIREBASE_CONFIG = {
       if (on) { myRef.onDisconnect().remove(); if (pending) flush(); }
       for (const cb of connCbs) try { cb(on); } catch (e) {}
     });
+    // al dejar la app (pasar a otra, apagar la pantalla o cerrarla) tu personaje desaparece del mundo; al volver, reaparece
+    const leave = () => { away = true; goOffline(); }, back = () => { if (!away || replaced) return; away = false; if (lastP) { pending = lastP; flush(); } if (myRef) myRef.onDisconnect().remove(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else back(); });
+    addEventListener('pagehide', leave); addEventListener('pageshow', back);
     rtdb.ref(ROOT + '/presence').on('value', s => {
       const now = Date.now(), peers = [];
       s.forEach(c => {
         const v = c.val() || {}; let pr = null; try { pr = JSON.parse(v.j); } catch (e) {}
         if (!pr) return;
+        if (v.u === uid && c.key !== myPeer) {   // tu misma cuenta abierta en otro sitio: la sesión más nueva manda y la vieja se cierra
+          if ((v.s || 0) > SESS && !replaced) { replaced = true; goOffline(); sessionReplaced(); }
+          else if ((v.s || 0) <= SESS && !replaced) rtdb.ref(ROOT + '/presence/' + c.key).remove().catch(() => {});
+          return; }
         if (typeof v.t === 'number' && now - v.t > 120000 && c.key !== myPeer) return;
         peers.push({ peer:c.key, kind:'viewer', sameTab:c.key === myPeer, presence:pr });
       });
       if (peersCb) try { peersCb({ peers }); } catch (e) { console.warn(e); }
     });
-    setInterval(() => { if (myRef && !pending && Date.now() - lastSent > 20000) myRef.child('t').set(TS()).catch(() => {}); }, 20000);
+    setInterval(() => { if (myRef && !away && !replaced && !pending && Date.now() - lastSent > 20000) myRef.child('t').set(TS()).catch(() => {}); }, 20000);
   });
+  function sessionReplaced() {   // has entrado con esta cuenta desde otro dispositivo o pestaña
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,8,6,.92);color:#f4e6c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:600 18px Georgia,serif;text-align:center;padding:24px';
+    d.innerHTML = '🔁 Has abierto Urmaline con esta cuenta en otro sitio.<br><small style="opacity:.8">Aquí se ha cerrado la sesión para que no aparezcas dos veces.</small><button style="padding:12px 20px;border-radius:12px;font:700 16px Georgia,serif">Volver a jugar aquí</button>';
+    d.querySelector('button').onclick = () => location.reload(); document.body.append(d);
+  }
   const user = { id:async () => { await ready; return uid; } };
   window.claude = { use:async kind => kind === 'room' ? room : kind === 'db' ? db : kind === 'user' ? user : null };
 
@@ -405,14 +420,12 @@ window.FIREBASE_CONFIG = {
 
   // ---------------- menú: cuenta y panel de Deuz ----------------
   function addMenu() {
-    const m = $('topMenu'); if (!m || $('acctBtn')) return;
-    const b = document.createElement('button'); b.id = 'acctBtn'; b.className = 'topb'; b.textContent = '🚪 Cerrar sesión (' + window.URM_NICK + ')';
-    b.onclick = () => { try { window.URM && window.URM.refresh(); } catch (e) {} setTimeout(() => auth.signOut().then(() => location.reload()), 600); };
-    m.append(b);
+    const m = $('topMenu'); if (!m || m.dataset.acct) return; m.dataset.acct = '1';
+    const switchAcct = () => { try { window.URM && window.URM.refresh(); } catch (e) {} goOffline(); setTimeout(() => auth.signOut().then(() => location.reload()), 600); };   // (ya no hay «Cerrar sesión» en el menú: solo «Cambiar de cuenta» en Ajustes)
     const sp = $('setPanel');   // también en Ajustes: cambiar de cuenta
     if (sp && !$('acctSwitch')) { const w = document.createElement('div'); w.style.cssText = 'margin:14px 0 4px;padding-top:10px;border-top:1px dashed rgba(60,40,20,.4);text-align:center';
       w.innerHTML = '<div style="font-size:13px;margin-bottom:6px">👤 Cuenta: <b>' + esc(window.URM_NICK) + '</b></div><button id="acctSwitch" style="padding:10px 14px;border-radius:10px">🔄 Cambiar de cuenta</button>';
-      sp.append(w); $('acctSwitch').onclick = b.onclick; }
+      sp.append(w); $('acctSwitch').onclick = switchAcct; }
     if (isAdmin) { const ex = setInterval(() => { if (window.URM && window.URM.started) { clearInterval(ex); window.URM.exploreAll(); } }, 800);
       const a = document.createElement('button'); a.id = 'deuzBtn'; a.className = 'topb'; a.textContent = '👑 Panel de Deuz'; a.style.color = '#ffd76a'; a.onclick = openPanel; m.insertBefore(a, m.children[2] || null); }
   }
