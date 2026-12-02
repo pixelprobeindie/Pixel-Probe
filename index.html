@@ -9436,29 +9436,75 @@ function drawItemIcon(k) {
     case 'piedra': E(24, 41, 14, 3.5, 0, 'rgba(0,0,0,.3)'); P([[9, 38], [11, 24], [20, 14], [33, 13], [40, 24], [39, 38]], '#7e868c'); P([[20, 14], [33, 13], [40, 24], [27, 26]], '#a4acb2'); P([[9, 38], [11, 24], [27, 26], [24, 38]], '#646c72'); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(24, 17, 6, 2); break;
     case 'hielo': E(24, 42, 12, 3, 0, 'rgba(60,120,150,.35)'); P([[12, 40], [10, 22], [17, 12], [21, 24], [24, 6], [30, 22], [34, 14], [38, 28], [36, 40]], '#6cc8ec'); P([[24, 6], [30, 22], [26, 40], [21, 24]], '#b4ecff'); P([[34, 14], [38, 28], [36, 40], [31, 30]], '#8fdcf6'); g.fillStyle = '#fff'; g.fillRect(23, 12, 2, 8); break;
     case 'fibra': for (let i = 0; i < 7; i++) { g.strokeStyle = i % 2 ? '#7a9a4a' : '#5a8a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(14 + i*3, 40); g.quadraticCurveTo(18 + i*2, 22, 12 + i*4, 8); g.stroke(); } Rr(14, 28, 22, 4, '#c8a060'); break;
-    default: C(24, 24, 12, '#c8b080');
+    default: ICON_DEF = true; C(24, 24, 12, '#c8b080');
   }
 }
 function drawHeldIcon(k) { drawHeld(k, 0, null, true); }
 // iconos de lo nuevo: el equipo intermedio se dibuja como su pariente con otro color; los materiales, con su emoji
-const ICON_TINT = { mabismo:['hvolc','#ff3a10'], aoso:['acuero','#4a2a10'], acobra:['ahierro','#e0b030'], hachaesc:['hhielo','#bfefff'], agarra:['acuero','#e8dcc0'], cgarra:['ccuero','#e8dcc0'], lgarra:['lcuero','#e8dcc0'], ggarra:['gcuero','#e8dcc0'], ecolmillo:['epiedra','#f0e6c8'],
+const ICON_TINT = { hachaesc:['hhielo','#bfefff'], agarra:['acuero','#e8dcc0'], cgarra:['ccuero','#e8dcc0'], lgarra:['lcuero','#e8dcc0'], ggarra:['gcuero','#e8dcc0'], ecolmillo:['epiedra','#f0e6c8'],
   aescama:['ahierro','#2fa07a'], cescama:['chierro','#2fa07a'], lescama:['lhierro','#2fa07a'], gescama:['ghierro','#2fa07a'], eescama:['espada','#2fa07a'],
   aascua:['ahielo','#ff6a1a'], cascua:['chielo','#ff6a1a'], lascua:['lhielo','#ff6a1a'], gascua:['ghielo','#ff6a1a'], eascua:['evolc','#ff9a3a'] };
 const ICON_EMOJI = new Set(['cetro','garrasrey','bfuego','bhielo','bnatura','lsanar','legida','ldestello','aaprendiz','ahechicero','aarchimago','colmillo','garra','pielpolar','diente','tela','escama','pluma','nucleo','hueso','cuerda','pinones','escarcha','pocion','pocionm','libro1','libro2','libro3']);
+let ICON_DEF = false;   // drawItemIcon no tenía dibujo propio para ese objeto
+const ROBE_ICON = { aaprendiz:1, ahechicero:2, aarchimago:3 };
+const iconIsWeapon = k => ITEMS[k] && ITEMS[k].kind === 'weapon' && !['fist','arco','lsanar','legida','ldestello'].includes(k);
+const ICON_CUSTOM = { pmalduk:1, garrasrey:1, aoso:1, acobra:1, mabismo:1 };
+function iconFallback(g, k) {   // objetos sin dibujo propio: las armas se dibujan tal cual se ven en la mano; las túnicas, con su forma; el resto, con su emoji
+  const it = ITEMS[k]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96);
+  if (ICON_CUSTOM[k]) { g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; const INKC = '#1a1210';
+    const P = (pts, c, st) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); if (st !== false) { g.strokeStyle = INKC; g.lineWidth = 3; g.stroke(); } g.fillStyle = c; g.fill(); };
+    const E = (x, y, rx, ry, c, st) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); if (st !== false) { g.strokeStyle = INKC; g.lineWidth = 3; g.stroke(); } g.fillStyle = c; g.fill(); };
+    if (k === 'pmalduk' || k === 'garrasrey') { const iron = k === 'pmalduk', A = iron ? '#8a9098' : '#e8dcc0', B = iron ? '#5a6068' : '#a89070';   // guantelete con puño cerrado
+      P([[12, 40], [30, 40], [32, 28], [10, 28]], B); E(21, 22, 13, 11, A); for (let q = 0; q < 4; q++) E(12 + q*6, 15, 3.4, 4, A);
+      if (iron) { g.fillStyle = '#c8ced6'; for (let q = 0; q < 4; q++) { g.beginPath(); g.moveTo(10 + q*6.2, 12); g.lineTo(12 + q*6.2, 4); g.lineTo(14 + q*6.2, 12); g.fill(); g.strokeStyle = INKC; g.lineWidth = 1.2; g.stroke(); } g.fillStyle = '#ff6a2a'; g.beginPath(); g.arc(21, 25, 3, 0, 7); g.fill(); }
+      else { g.fillStyle = '#2a2222'; for (let q = 0; q < 4; q++) { g.beginPath(); g.moveTo(9 + q*6, 13); g.quadraticCurveTo(10 + q*6, 3, 15 + q*6, 1); g.quadraticCurveTo(13 + q*6, 8, 14 + q*6, 13); g.fill(); } }
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(13, 18, 8, 2.4); g.fillStyle = iron ? '#3a3e44' : '#6a5034'; g.fillRect(12, 34, 18, 2.4); }
+    else if (k === 'aoso') {   // manto del Oso Rey: capa de terciopelo con forro carmesí, cuello de piel y broche de ámbar
+      P([[14, 10], [34, 10], [42, 44], [6, 44]], '#3a2418'); P([[34, 12], [41, 43], [36, 43], [31, 14]], '#7a1a2a', false);
+      g.fillStyle = '#c8a878'; for (let q = 0; q < 9; q++) { g.beginPath(); g.arc(8 + q*4.1, 43.5, 2.2, 0, 7); g.fill(); }
+      P([[10, 12], [17, 6], [24, 8], [31, 6], [38, 12], [33, 17], [24, 15], [15, 17]], '#6a4a30'); g.fillStyle = '#a8865a'; for (let q = 0; q < 6; q++) { g.beginPath(); g.moveTo(13 + q*4, 15); g.lineTo(15 + q*4, 19); g.lineTo(17 + q*4, 15); g.fill(); }
+      E(24, 19, 3.4, 3.4, '#c89a2a'); g.fillStyle = '#ffb040'; g.beginPath(); g.arc(24, 19, 2, 0, 7); g.fill(); g.fillStyle = '#e8c04a'; g.fillRect(16, 25, 1.4, 5); g.fillRect(14.6, 26.8, 4.2, 1.4); g.fillRect(31, 25, 1.4, 5); g.fillRect(29.6, 26.8, 4.2, 1.4); }
+    else if (k === 'acobra') {   // escamas de la Emperatriz: coraza dorada con capucha de cobra y esmeralda
+      P([[24, 2], [37, 6], [40, 20], [34, 24], [14, 24], [8, 20], [11, 6]], '#b8901a'); E(15, 13, 2.4, 3.2, '#0a6a4a', false); E(33, 13, 2.4, 3.2, '#0a6a4a', false);
+      P([[12, 18], [36, 18], [38, 42], [10, 42]], '#d8b030');
+      for (let r = 0; r < 6; r++) for (let q = 0; q < 6; q++) { g.fillStyle = (r + q) % 3 ? '#e8c04a' : '#f6dc78'; g.beginPath(); g.arc(14 + q*4 + (r % 2)*2, 22 + r*3.4, 2, 0, Math.PI); g.fill(); g.strokeStyle = 'rgba(120,80,10,.7)'; g.lineWidth = .5; g.stroke(); }
+      g.fillStyle = '#0a5a3a'; g.beginPath(); g.moveTo(24, 21); g.lineTo(27.4, 25.5); g.lineTo(24, 30); g.lineTo(20.6, 25.5); g.fill(); g.fillStyle = '#5affb0'; g.beginPath(); g.moveTo(24, 22.6); g.lineTo(25.8, 25.5); g.lineTo(24, 28.4); g.lineTo(22.2, 25.5); g.fill(); }
+    else if (k === 'mabismo') {   // martillo del abismo: mazo de basalto con grietas de lava
+      g.strokeStyle = INKC; g.lineWidth = 6; g.beginPath(); g.moveTo(10, 42); g.lineTo(30, 16); g.stroke(); g.strokeStyle = '#5a3418'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(10, 42); g.lineTo(30, 16); g.stroke();
+      g.save(); g.translate(31, 14); g.rotate(-.65); P([[-13, -7], [13, -7], [15, 7], [-15, 7]], '#2a2224'); g.strokeStyle = '#ff7a20'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-10, -3); g.lineTo(-4, 1); g.lineTo(1, -4); g.lineTo(6, 2); g.lineTo(11, -2); g.stroke(); g.fillStyle = '#c8a046'; g.fillRect(-2.5, -7, 5, 14); g.restore();
+      const gr = g.createRadialGradient(31, 14, 2, 31, 14, 20); gr.addColorStop(0, 'rgba(255,120,30,.45)'); gr.addColorStop(1, 'rgba(255,60,10,0)'); g.fillStyle = gr; g.fillRect(8, -6, 46, 40); }
+    return; }
+  if (iconIsWeapon(k)) { const w = WALIAS[k] || k, long = /^b(sol|fuego|hielo|natura|aprend|arcan)|cetro|baston/.test(k) || /^b(sol|fuego|hielo|natura)|cetro|baston/.test(w) || LONGW.includes(w), fist = w === 'pmalduk' || w === 'garrasrey';
+    g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+    if (fist) { g.translate(22, 30); g.scale(1.9, 1.9); inked(() => drawHeld(k, 0, null, true)); }
+    else { const sc = long ? 1.12 : 1.3; g.translate(long ? 8 : 11, long ? 44 : 39); g.rotate(.78); g.scale(sc, sc); g.translate(-9, 22); inked(() => drawHeld(k, 0, null, true)); }
+    return; }
+  if (ROBE_ICON[k]) { const R = ROBES[ROBE_ICON[k]]; g.setTransform(2, 0, 0, 2, 0, 0);
+    const P = (pts, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.fill(); };
+    g.fillStyle = '#1a1210'; g.lineWidth = 3; g.strokeStyle = '#1a1210'; g.beginPath(); g.moveTo(13, 9); g.lineTo(24, 6); g.lineTo(35, 9); g.lineTo(36, 16); g.lineTo(33, 17); g.lineTo(41, 43); g.lineTo(7, 43); g.lineTo(15, 17); g.lineTo(12, 16); g.closePath(); g.stroke();
+    P([[15, 17], [33, 17], [41, 43], [7, 43]], 'rgb(' + R.c + ')'); P([[24, 18], [27, 43], [33, 43]], 'rgb(' + R.l + ')');
+    P([[7, 40], [41, 40], [41.5, 43.5], [6.5, 43.5]], 'rgb(' + R.d + ')'); g.fillStyle = R.t; for (let q = 0; q < 7; q++) { const x = 9 + q*4.6; g.beginPath(); g.moveTo(x, 41.8); g.lineTo(x + 1.4, 40.4); g.lineTo(x + 2.8, 41.8); g.lineTo(x + 1.4, 43.2); g.fill(); }
+    P([[13, 9], [24, 6], [35, 9], [36, 16], [24, 19], [12, 16]], 'rgb(' + R.d + ')'); g.fillStyle = R.t; g.fillRect(14, 19, 20, 3); g.beginPath(); g.arc(24, 15.5, 2.2, 0, 7); g.fill();
+    if (R.tier >= 2) { g.fillStyle = R.t; for (const [x, y] of [[14, 28], [17, 35]]) { g.beginPath(); g.arc(x, y, 1.2, 0, 7); g.fill(); } }
+    if (R.tier >= 3) { g.fillStyle = '#ff3a4a'; g.beginPath(); g.arc(24, 15.5, 1.2, 0, 7); g.fill(); }
+    return; }
+  if (it) { g.font = '62px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.icon, 48, 52); }
+}
 function iconURL(k) {
   if (ICON_CACHE[k]) return ICON_CACHE[k];
   const c = document.createElement('canvas'); c.width = 96; c.height = 96; const g = c.getContext('2d'), prev = ctx; ctx = g;
   try { g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
     const T = ICON_TINT[k];
     if (T) { ctx = prev; const base = iconURL(T[0]); ctx = g; g.setTransform(1, 0, 0, 1, 0, 0); if (ICON_CV[T[0]]) g.drawImage(ICON_CV[T[0]], 0, 0, 96, 96); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .45; g.fillStyle = T[1]; g.fillRect(0, 0, 96, 96); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    else if (ICON_CUSTOM[k] || iconIsWeapon(k) && ICON_EMOJI.has(k) || ROBE_ICON[k]) iconFallback(g, k);
     else if (ICON_EMOJI.has(k) && ITEMS[k]) { g.setTransform(1, 0, 0, 1, 0, 0); g.font = '62px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ITEMS[k].icon, 48, 52); }
     else if (k === 'pitaya') { const C2 = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
       C2(24, 27, 14, 16, '#e8326e'); for (const [x, y] of [[16, 20], [30, 18], [22, 32], [33, 31], [14, 34], [27, 40]]) { g.fillStyle = '#7ac04a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5, y - 4); g.lineTo(x + 2, y + 2); g.fill(); }
       g.fillStyle = '#5a9a3a'; g.beginPath(); g.moveTo(24, 12); g.lineTo(18, 4); g.lineTo(24, 8); g.lineTo(30, 3); g.lineTo(27, 12); g.fill(); }
     else if (['cuchillo','espada','epiedra','lpiedra','mandoble','lanza','palo','hacha','pico','pala','evolc','hvolc','ehielo','hhielo'].includes(k)) { const sc = k === 'mandoble' || k === 'lanza' || k === 'lpiedra' ? 1 : k === 'cuchillo' ? 1.9 : k === 'palo' ? 1.25 : 1.35; g.translate(k === 'cuchillo' ? 16 : 11, k === 'cuchillo' ? 34 : 39); g.rotate(.78); g.scale(sc, sc); g.translate(-9, 22); inked(() => drawHeld(k, 0, null, true)); }
-    else { inked(() => drawItemIcon(k));
-      { const d = g.getImageData(0, 0, 96, 96).data; let any = false; for (let q = 3; q < d.length; q += 16) if (d[q] > 20) { any = true; break; }   // sin dibujo propio: su emoji, para que nunca salga el círculo vacío
-        if (!any && ITEMS[k]) { g.setTransform(1, 0, 0, 1, 0, 0); g.font = '62px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ITEMS[k].icon, 48, 52); } } }
+    else { ICON_DEF = false; inked(() => drawItemIcon(k));
+      let blank = true; { const d = g.getImageData(0, 0, 96, 96).data; for (let q = 3; q < d.length; q += 16) if (d[q] > 20) { blank = false; break; } }
+      if (ICON_DEF || blank) iconFallback(g, k); ICON_DEF = false; }
   } catch (e) {} finally { ctx = prev; }
   try { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 0, 96, 96); sh.addColorStop(0, 'rgba(255,250,230,.22)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(20,10,0,.28)'); g.fillStyle = sh; g.fillRect(0, 0, 96, 96); g.globalCompositeOperation = 'source-over'; } catch (e) {}   // volumen
   const cc = centerIcon(c);
