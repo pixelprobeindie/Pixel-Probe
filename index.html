@@ -249,6 +249,7 @@ window.FIREBASE_CONFIG = {
   ready.then(() => {
     myPeer = uid + '_' + tab; myRef = rtdb.ref(ROOT + '/presence/' + myPeer);
     myRef.onDisconnect().remove();
+    rtdb.ref('.info/serverTimeOffset').on('value', s => { const v = Number(s.val()); window.URM_TOFF = Number.isFinite(v) ? v : 0; });   // hora común para todos
     rtdb.ref('.info/connected').on('value', s => {
       const on = s.val() === true; connState = on;
       if (on) { myRef.onDisconnect().remove(); if (pending) flush(); }
@@ -259,7 +260,7 @@ window.FIREBASE_CONFIG = {
     document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else back(); });
     addEventListener('pagehide', leave); addEventListener('pageshow', back);
     rtdb.ref(ROOT + '/presence').on('value', s => {
-      const now = Date.now(), peers = [];
+      const now = Date.now() + (window.URM_TOFF || 0), peers = [];
       s.forEach(c => {
         const v = c.val() || {}; let pr = null; try { pr = JSON.parse(v.j); } catch (e) {}
         if (!pr) return;
@@ -267,7 +268,7 @@ window.FIREBASE_CONFIG = {
           if ((v.s || 0) > SESS && !replaced) { replaced = true; goOffline(); sessionReplaced(); }
           else if ((v.s || 0) <= SESS && !replaced) rtdb.ref(ROOT + '/presence/' + c.key).remove().catch(() => {});
           return; }
-        if (typeof v.t === 'number' && now - v.t > 60000 && c.key !== myPeer) return;   // quien no da señales en 1 minuto ya no está
+        if (typeof v.t === 'number' && now - v.t > 75000 && c.key !== myPeer) return;   // quien no da señales en más de 1 minuto ya no está (con la hora del servidor)
         peers.push({ peer:c.key, kind:'viewer', sameTab:c.key === myPeer, presence:pr });
       });
       if (peersCb) try { peersCb({ peers }); } catch (e) { console.warn(e); }
@@ -1331,7 +1332,7 @@ let SEED = 20251124;
 const rnd = () => { SEED = (SEED * 1664525 + 1013904223) >>> 0; return SEED / 4294967296; };
 const idx = (x, y) => y*N + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
-const curTurn = () => Math.floor(Date.now() / TURN);
+const curTurn = () => Math.floor((Date.now() + (window.URM_TOFF || 0)) / TURN);   // en línea, todos usan la hora del servidor (los relojes de los móviles van desfasados unos segundos)
 
 // =====================================================================
 //  PALETA (de Pixel Probe)
@@ -3711,7 +3712,7 @@ function ingest(peers) {
       const fe = pr.fe && Number.isInteger(pr.fe.n) && pr.fe.n !== o.feN; if (pr.fe) o.feN = pr.fe.n;
       const ferry = fe && a === 'w' && ALL_DOCKS.some(D => D.land[0] === x && D.land[1] === y);
       const home = houses[0].ap, recall = rc && a === 'w' && Math.abs(x - home.x) + Math.abs(y - home.y) <= 2 && passable('w', x, y);
-      const turnOk = Number.isInteger(pt) && Math.abs(pt - curTurn()) <= 1 && pt >= o.tn;
+      const turnOk = Number.isInteger(pt) && Math.abs(pt - curTurn()) <= 3 && pt >= o.tn - 1;
       const special = ab && Number(ab.t) === pt && m === 'fight' && a === o.a && abilityOk(a, o.x, o.y, ab.k, x, y, w, false);
       const cost = special ? 99 : legal(o, a, x, y);
       const byAdm = (isAdm) || [...others.values()].some(q => q.adm && q.a === a && Math.abs(q.x - x) + Math.abs(q.y - y) <= 3) || (window.URM_IS_ADMIN && me.a === a && Math.abs(me.x - x) + Math.abs(me.y - y) <= 3);   // Deuz se mueve a donde quiere y puede traer a otros
@@ -3727,6 +3728,8 @@ function ingest(peers) {
           o.a = a; o.x = x; o.y = y;
         }
       } else if (a === SPAWN.a && x === SPAWN.x && y === SPAWN.y && hp === MAXHP) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; } // reaparición
+      if (o.a === a && o.x === x && o.y === y) o.rej = 0;
+      else if ((o.rej = (o.rej || 0) + 1) >= 3) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; o.tn = Number.isInteger(pt) ? pt : o.tn; o.steps = 0; o.rej = 0; }   // si su posición no encaja varias veces seguidas (altar, pluma de fénix, desatasco, conexión lenta…), nos fiamos y lo colocamos donde dice: nunca se queda congelado
     }
     // Golpe de otro jugador (JcJ)
     const hit = pr.hit && typeof pr.hit === 'object' ? pr.hit : null;
