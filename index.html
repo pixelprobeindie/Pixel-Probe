@@ -246,11 +246,12 @@ window.FIREBASE_CONFIG = {
     if (away || replaced) { pending = null; return; }
     const p = pending; pending = null; { const nf = {}; for (const k of STATIC) if (k in full) nf[k] = full[k]; full = Object.assign(nf, p); }
     const z = zoneOf(full.a, full.x, full.y);
-    if (z !== myZone) {   // cambio de zona: se borra la entrada vieja y se escribe en la nueva
-      if (myRef) { myRef.onDisconnect().cancel().catch(() => {}); myRef.remove().catch(() => {}); }
-      myZone = z; myRef = rtdb.ref(ROOT + '/pz/' + z + '/' + myPeer); myRef.onDisconnect().remove(); subZones(); }
-    const j = JSON.stringify(p); lastSent = Date.now(); NET('netOut', j.length + 60);
+    let oldRef = null;
+    if (z !== myZone) {   // cambio de zona: primero se escribe en la nueva y luego se borra la vieja (los vecinos nunca te ven desaparecer)
+      oldRef = myRef; myZone = z; myRef = rtdb.ref(ROOT + '/pz/' + z + '/' + myPeer); myRef.onDisconnect().remove(); subZones(); }
+    const j = JSON.stringify(oldRef ? full : p); lastSent = Date.now(); NET('netOut', j.length + 60);   // en la zona nueva va completo: quien solo la escucha a ella aún no tiene tus datos fijos
     myRef.set({ j, t:TS(), u:uid, s:SESS }).catch(() => {});
+    if (oldRef) { oldRef.onDisconnect().cancel().catch(() => {}); oldRef.remove().catch(() => {}); }
     roster(false);
   }
   function roster(force) {   // la ficha ligera: solo si cambia algo de ella o cada 10 s
@@ -319,8 +320,8 @@ window.FIREBASE_CONFIG = {
   const PCACHE = new Map(), RCACHE = new Map();
   const parse = (C, key, j, count) => { const pc = C.get(key); if (pc && pc[0] === j) return pc[1]; let pr = null; try { pr = JSON.parse(j); } catch (e) {} if (pr) { C.set(key, [j, pr]); if (count) NET('netIn', String(j).length + 60); } return pr; };   // no volver a leer lo que no ha cambiado
   function presHandle() {
-    const now = Date.now() + (window.URM_TOFF || 0), peers = [], fullP = new Map();
-    for (const [z, zd] of ZD) for (const k in zd) { const v = zd[k] || {}; if (k === myPeer) continue; if (typeof v.t === 'number' && now - v.t > 75000) continue; const pr = parse(PCACHE, k, v.j, true); if (pr) fullP.set(k, pr); }
+    const now = Date.now() + (window.URM_TOFF || 0), peers = [], fullP = new Map(), fullT = new Map();
+    for (const [z, zd] of ZD) for (const k in zd) { const v = zd[k] || {}; if (k === myPeer) continue; if (typeof v.t === 'number' && now - v.t > 75000) continue; if (fullT.has(k) && fullT.get(k) > (v.t || 0)) continue; const pr = parse(PCACHE, k + '|' + z, v.j, true); if (pr) { fullP.set(k, pr); fullT.set(k, v.t || 0); } }
     for (const k in rosV) {
       const v = rosV[k] || {}; if (k === myPeer) { peers.push({ peer:k, kind:'viewer', sameTab:true, presence:{} }); continue; }
       const r = parse(RCACHE, k, v.j, true); if (!r) continue;
@@ -332,7 +333,7 @@ window.FIREBASE_CONFIG = {
       const f = fullP.get(k);
       peers.push(f ? { peer:k, kind:'viewer', presence:f } : { peer:k, kind:'viewer', presence:r, lite:true });
     }
-    for (const k of PCACHE.keys()) if (!fullP.has(k)) PCACHE.delete(k);
+    for (const k of PCACHE.keys()) if (!fullP.has(k.split('|')[0])) PCACHE.delete(k);
     if (peersCb) try { peersCb({ peers }); } catch (e) { console.warn(e); }
   }
   setInterval(() => { if (myPeer && !away && !replaced) { if (myRef && !pending && Date.now() - lastSent > 20000) myRef.child('t').set(TS()).catch(() => {}); roster(false); } }, 5000);
@@ -665,6 +666,8 @@ window.FIREBASE_CONFIG = {
   .clock{position:absolute;left:8px;top:36px;background:rgba(13,17,24,.6);padding:2px 8px;border-radius:7px;font-size:11px;color:var(--mut)}
   .mini{position:absolute;left:8px;bottom:8px;width:92px;height:92px;border-radius:50%;border:1px solid var(--line);background:#000;display:none;image-rendering:pixelated}
   .mini.show{display:block;cursor:pointer}
+  #tgtBtn.tDock{border-radius:50% !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center} #tgtBtn.tDock:not(.on){filter:grayscale(1) brightness(.75);opacity:.42}
+  .mini.mDock{position:fixed !important;bottom:auto !important;z-index:6}   /* en vertical: debajo de la vista, entre el chat y esquivar */
   .dragghost{position:fixed;z-index:999;pointer-events:none;width:46px;height:46px;transform:translate(-50%,-60%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));transition:opacity .1s}
   .dragghost img{width:100%;height:100%}
   .dragghost b{position:absolute;right:-4px;bottom:-2px;font:700 12px system-ui;color:#fff;text-shadow:0 0 3px #000}
@@ -740,6 +743,7 @@ window.FIREBASE_CONFIG = {
   #gatherBtn,#gatherBtn.on{display:none !important}   /* (el botón de la fruta ya no se usa: recoges con el de las manos) */
   #gatherBtn{display:none;padding:4px 8px !important;border-radius:16px;border:2px solid var(--ink,#15110e);background:linear-gradient(#d8f0c0,#9ccc6a);color:#1e3a10;box-shadow:2px 3px 0 var(--ink,#15110e);font:700 15px Georgia,serif;flex-direction:column;align-items:center;line-height:1;touch-action:none}
   #gatherBtn small{font-size:11px} #gatherBtn.on{display:flex}
+  #sheathBtn,#spellBtn{display:none !important}   /* ya no hacen falta: se desenvaina al atacar y la magia sale sola con el bastón o el libro */
   #spellBtn{display:none;position:relative;overflow:hidden;padding:4px 8px !important;border-radius:16px;border:2px solid var(--ink,#15110e);background:linear-gradient(#e8d8ff,#a98ae0);color:#24104a;box-shadow:2px 3px 0 var(--ink,#15110e);font:700 15px Georgia,serif;flex-direction:column;align-items:center;line-height:1;touch-action:none;min-width:58px}
   .fprow:has(#spellBtn.on) #dodgeBtn{width:52px !important} .fprow:has(#spellBtn.on) #dodgeBtn small{display:none}
   #spellBtn small{font-size:10.5px;white-space:nowrap} #spellBtn.on{display:flex} #spellBtn.cd{filter:grayscale(.7);opacity:.7}
@@ -971,6 +975,14 @@ window.FIREBASE_CONFIG = {
   }
   #peopleBtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;padding:0 !important;font-size:21px !important;line-height:1;
     border:2px solid var(--ink);background:radial-gradient(circle at 35% 30%,#f6e8c4,#d9bf86) !important;box-shadow:1px 3px 0 var(--ink) !important;cursor:pointer}
+  #peopleBtn.inv{animation:pinvPulse 1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd166,0 0 16px rgba(255,209,102,.9) !important}
+  #peopleBtn.inv::after{content:'📨';position:absolute;left:-8px;top:-8px;font-size:16px}
+  @keyframes pinvPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  #pinvPop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;
+    background:linear-gradient(#f6ead0,#e3cfa2);border:2px solid #15110e;box-shadow:2px 3px 0 #15110e;font:700 14px Georgia,serif;color:#2a1a10;max-width:94vw}
+  #pinvPop button{border:2px solid #15110e;border-radius:10px;padding:6px 10px;font:700 14px Georgia,serif;background:linear-gradient(#9fe08a,#5aa84a);color:#10200a;cursor:pointer;box-shadow:1px 2px 0 #15110e}
+  #pinvPop button.no{background:linear-gradient(#f0c0b0,#c97a6a);padding:6px 9px}
+  .pInv{background:rgba(255,209,102,.18)}
   #peopleBtn b{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:#c0392b;color:#fff;font:700 11px/19px Georgia,serif;border:2px solid var(--ink);padding:0 3px}
   #peopleBtn.open{background:radial-gradient(circle at 35% 30%,#fff4d8,#f0cf7a) !important}
   #peopleMenu{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:min(86vw,320px);max-height:50vh;overflow:auto;z-index:40;text-align:left;
@@ -1468,21 +1480,40 @@ const PDMG = new Map();   // daño que has hecho tú a cada enemigo: { id → [d
 function noteDmg(id, d) { if (!(d > 0)) return; const e = PDMG.get(id) || [0, 0]; e[0] += d; e[1] = Date.now(); PDMG.set(id, e); if (PDMG.size > 12) { const old = [...PDMG.entries()].sort((a, b) => a[1][1] - b[1][1])[0]; PDMG.delete(old[0]); } }
 const dmgPack = () => { const o = {}, now = Date.now(); for (const [id, e] of PDMG) if (now - e[1] < 90000) o[id] = e[0]; return o; };
 let pinvN = 0, pdisN = 0, plN = 0, plOut = null;
+// INVITACIONES: se guardan (1 minuto) y se avisa en el botón 👥 y con un botón «Aceptar» que no tapa el juego
+const PINV = new Map();
+function partyAccept(peer) {
+  const v = PINV.get(peer); PINV.delete(peer); inviteUI(); if (!v) return;
+  const o = others.get(peer); if (!o) { renderList(); return toast('👥 ' + v.name + ' ya no está conectado'); }
+  if ([...others.values()].filter(q => q.pr && q.pr.pid === v.pid).length >= PARTY_MAX) { renderList(); return toast('👥 El grupo de ' + v.name + ' ya está lleno'); }
+  if (me.pid && me.pid !== v.pid) partyLeave(true);
+  me.pid = v.pid; me.plead = false; PINV.clear(); inviteUI(); publish(); sfx('levelup', .5); toast('👥 Te unes al grupo de ' + v.name); renderList(); visKey = ''; reveal(false);
+}
+function partyReject(peer) { PINV.delete(peer); inviteUI(); renderList(); }
+function inviteUI() {
+  const pb = el('peopleBtn'); if (pb) pb.classList.toggle('inv', PINV.size > 0);
+  let pop = el('pinvPop'); const last = [...PINV.entries()].pop();
+  if (!last) { if (pop) pop.remove(); return; }
+  if (!pop) { pop = document.createElement('div'); pop.id = 'pinvPop'; document.body.append(pop);
+    pop.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.acc) partyAccept(b.dataset.acc); else if (b.dataset.rej) partyReject(b.dataset.rej); }); }
+  pop.innerHTML = '<span>📨 ' + escH(last[1].name) + ' te invita a su grupo</span><button data-acc="' + escH(last[0]) + '">✅ Aceptar</button><button class="no" data-rej="' + escH(last[0]) + '">✖</button>';
+}
+setInterval(() => { let ch = false; for (const [k, v] of PINV) if (performance.now() - v.t > 60000 || !others.has(k)) { PINV.delete(k); ch = true; } if (ch) { inviteUI(); renderList(); } }, 2000);
 function partyInvite(peer) {
   const o = others.get(peer); if (!o) return;
   if (o.pr && o.pr.pid && o.pr.pid === me.pid) return toast('👥 ' + o.name + ' ya está en tu grupo');
   if (me.pid && partyMates().length + 1 >= PARTY_MAX) return toast('👥 Tu grupo ya está lleno (' + PARTY_MAX + ')');
   if (!me.pid) { me.pid = (myPeer || 'p') + '~' + Date.now().toString(36); me.plead = true; }
-  pinvN++; me.pinv = { to:peer, pid:me.pid, n:pinvN }; publish(); sfx('ui'); toast('📨 Invitación enviada a ' + o.name);
+  pinvN++; me.pinv = { to:peer, pid:me.pid, n:pinvN, t:Math.round(Date.now() + (window.URM_TOFF || 0)) }; publish(); sfx('ui'); toast('📨 Invitación enviada a ' + o.name);
 }
 function partyLeave(silent) { if (!me.pid) return; const was = me.pid; if (me.plead) { pdisN++; me.pdis = { pid:was, n:pdisN }; } me.pid = null; me.plead = false; publish(); if (!silent) { toast(me.pdis && me.pdis.pid === was ? '🏳️ Has disuelto el grupo' : '🚪 Sales del grupo'); sfx('ui'); } renderList(); visKey = ''; if (started) reveal(false); }
 function partyIngest(peer, o, pr) {   // invitaciones, disolución y botín del grupo que llegan de otros
   if (pr.pinv && Number.isInteger(pr.pinv.n) && pr.pinv.n !== o.pinvN) { const first = o.pinvN === undefined; o.pinvN = pr.pinv.n;
-    if (!first && pr.pinv.to === myPeer && typeof pr.pinv.pid === 'string' && pr.pinv.pid !== me.pid) {
+    const fresh = !first || (Number(pr.pinv.t) > 0 && Math.abs(Date.now() + (window.URM_TOFF || 0) - Number(pr.pinv.t)) < 60000);   // también si la invitación llega con el primer mensaje
+    if (fresh && pr.pinv.to === myPeer && typeof pr.pinv.pid === 'string' && pr.pinv.pid !== me.pid) {
       const pid = pr.pinv.pid.slice(0, 60), full = [...others.values()].filter(q => q.pr && q.pr.pid === pid).length >= PARTY_MAX;
       if (full) toast('👥 El grupo de ' + o.name + ' ya está lleno');
-      else showChoice('👥 ' + o.name + ' te invita a su grupo. En grupo no os podéis atacar, veis lo que ve el otro y el botín se reparte según el daño de cada uno. ¿Te unes?', '👥 Invitación de grupo',
-        () => { if (me.pid && me.pid !== pid) partyLeave(true); me.pid = pid; me.plead = false; publish(); sfx('levelup', .5); toast('👥 Te unes al grupo de ' + o.name); renderList(); visKey = ''; reveal(false); }, () => {}); } }
+      else { PINV.set(peer, { pid, name:o.name, t:performance.now() }); sfx('quest', .6); toast('📨 ' + o.name + ' te invita a su grupo: pulsa «Aceptar» o 👥'); inviteUI(); renderList(); } } }
   if (pr.pdis && Number.isInteger(pr.pdis.n) && pr.pdis.n !== o.pdisN) { const first = o.pdisN === undefined; o.pdisN = pr.pdis.n;
     if (!first && me.pid && pr.pdis.pid === me.pid) { me.pid = null; me.plead = false; publish(); toast('🏳️ ' + o.name + ' ha disuelto el grupo'); renderList(); visKey = ''; reveal(false); } }
   if (pr.pl && Number.isInteger(pr.pl.n) && pr.pl.n !== o.plN) { const first = o.plN === undefined; o.plN = pr.pl.n;
@@ -2380,6 +2411,7 @@ el('total').textContent = pois.length;
 // =====================================================================
 //  OBJETOS, TIENDA Y JUGADOR
 // =====================================================================
+const DUR_X = 2.5;   // armas, herramientas y armaduras duran 2,5 veces más que antes (eran caras para lo poco que aguantaban)
 const ITEMS = {
   pala:{ n:'Pala', icon:'🪏', dur:20, kind:'tool', d:'Desentierra cadáveres. Ahí está el oro.' },
   hacha:{ n:'Hacha', icon:'🪓', dur:40, kind:'tool', d:'Tala árboles.' },
@@ -2505,6 +2537,7 @@ const ITEMS = {
   aoso:{ n:'Manto del Oso Rey', icon:'🦺', dur:900, kind:'gear', d:'Épico. La piel de Úrsaroth sobre una cota de cuero: protege casi como la de fuego y abriga muchísimo.' },
   acobra:{ n:'Escamas de la Emperatriz', icon:'🥋', dur:900, kind:'gear', d:'Épico. Armadura de las escamas doradas de Nagra. Protege casi como la de fuego y el veneno apenas te hace nada.' },
   cristal:{ n:'Cristal de regreso', icon:'💎', kind:'use', d:'Rómpelo y vuelves a la plaza de la aldea desde cualquier parte, incluso desde la pirámide. Gasta tu turno y se rompe al usarlo.' } };
+for (const k in ITEMS) { const it = ITEMS[k]; if (it.dur && it.dur < 1000 && k !== 'antorcha' && /^(weapon|tool|gear|cloth)$/.test(it.kind)) { it.dur = Math.round(it.dur*DUR_X); it.durX = 1; } }   // las legendarias (≥ 1000) y la antorcha, igual
 const BELTOK = k => k === 'hachaesc' || k === 'ecolmillo' || k === 'eescama' || k === 'eascua' || k === 'cuchillo' || k === 'espada' || k === 'epiedra' || k === 'palo' || k === 'evolc' || k === 'hvolc' || k === 'ehielo' || k === 'hhielo' || (ITEMS[k] && (ITEMS[k].kind === 'food' || ITEMS[k].kind === 'med'));   // comida, vendas y ungüentos
 const WPN = { mabismo:{ d:[8,12], r:1 }, cetro:{ d:[2,4], r:6, two:1, ranged:1, magic:1 }, garrasrey:{ d:[5,8], r:1, cleave:2, punch:1 }, hachaesc:{ d:[6,9], r:1, ice:1 }, bfuego:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, bhielo:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, bnatura:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, lsanar:{ d:[1,2], r:4, ranged:1, magic:1 }, legida:{ d:[1,2], r:4, ranged:1, magic:1 }, ldestello:{ d:[1,2], r:4, ranged:1, magic:1 }, ecolmillo:{ d:[3,4], r:1 }, eescama:{ d:[4,5], r:1 }, eascua:{ d:[5,7], r:1 }, fist:{ d:[1,1], r:1 }, palo:{ d:[1,2], r:1 }, evolc:{ d:[6,8], r:1 }, hvolc:{ d:[6,8], r:1 }, ehielo:{ d:[4,6], r:1, ice:1 }, hhielo:{ d:[4,6], r:1, ice:1 }, cuchillo:{ d:[2,3], r:1 }, epiedra:{ d:[2,4], r:1 }, lpiedra:{ d:[2,4], r:2, two:1 }, espada:{ d:[3,5], r:1 }, mandoble:{ d:[5,8], r:1, heavy:1, two:1 }, lanza:{ d:[3,5], r:2, two:1 }, arco:{ d:[2,3], r:5, two:1, ranged:1 }, bsol:{ d:[3,5], r:5, two:1, ranged:1, magic:1 }, pmalduk:{ d:[4,7], r:1, cleave:4, punch:1 } };
 const DMG = new Proxy({}, { get:(t, k) => (WPN[k] || WPN.fist).d });
@@ -2590,7 +2623,7 @@ function loadProfile(p) {
   if (p.v !== 2 || p.mapv !== 3) { p = Object.assign({}, p, { a:SPAWN.a, x:SPAWN.x, y:SPAWN.y }); }   // mapa nuevo: las partidas antiguas empiezan en la posada (con todas sus cosas)
   me.gold = Math.max(0, Math.floor(Number(p.gold) || 0));
   me.inv = {}; for (const k in ITEMS) { const v = Math.floor(Number(p.inv && p.inv[k]) || 0); if (v > 0) me.inv[k] = v; }
-  me.dur = {}; for (const k in ITEMS) if (ITEMS[k].dur && me.inv[k]) me.dur[k] = clamp(Math.floor(Number(p.dur && p.dur[k]) || ITEMS[k].dur), 1, ITEMS[k].dur);
+  me.dur = {}; for (const k in ITEMS) if (ITEMS[k].dur && me.inv[k]) { const sv = Number(p.dur && p.dur[k]), mig = !p.durX && sv && ITEMS[k].durX ? DUR_X : 1; me.dur[k] = clamp(Math.floor(sv*mig || ITEMS[k].dur), 1, ITEMS[k].dur); }   // partidas viejas: lo que le quedaba a cada cosa también se multiplica
   me.weapon = WPN[p.w] && (p.w === 'fist' || me.inv[p.w]) ? p.w : 'fist';
   me.cos = { pets:[], pet:0, auras:[], aura:0 }; if (p.cos && typeof p.cos === 'object') { me.cos.pets = (Array.isArray(p.cos.pets) ? p.cos.pets : []).filter(k => PETS[k] && !PETS[k].pay).map(Number); me.cos.auras = (Array.isArray(p.cos.auras) ? p.cos.auras : []).filter(k => AURAS[k] && !AURAS[k].pay).map(Number); me.cos.pet = me.cos.pets.includes(+p.cos.pet) ? +p.cos.pet : 0; me.cos.aura = me.cos.auras.includes(+p.cos.aura) ? +p.cos.aura : 0; } me.story = p.story && typeof p.story === 'object' ? { s:clamp(+p.story.s | 0, 0, 8), got:Math.max(0, +p.story.got | 0) } : null; me.bank = {}; me.bankDur = {}; if (p.bank && typeof p.bank === 'object') for (const k in p.bank) if (ITEMS[k] && p.bank[k] > 0) me.bank[k] = Math.min(9999, p.bank[k] | 0); if (p.bankDur && typeof p.bankDur === 'object') for (const k in p.bankDur) if (ITEMS[k]) me.bankDur[k] = +p.bankDur[k] || 0; me.bankGold = Math.max(0, +p.bankGold | 0); me.bankExtra = !!p.bankExtra; me.respawn = p.respawn && typeof p.respawn === 'object' && validArea(p.respawn.a) ? { a:p.respawn.a, x:+p.respawn.x | 0, y:+p.respawn.y | 0, name:String(p.respawn.name || 'tu altar').slice(0, 30) } : null; me.food = clamp(Number(p.food) || 80, 0, 100); me.bleed = !!p.bleed; me.gifted = !!p.gifted; me.reborn = !!p.reborn; me.gotStick = !!p.gotStick; me.armorOff = !!p.armorOff; me.roomUntil = Math.floor(Number(p.roomUntil) || 0);
   const A = p.att && typeof p.att === 'object' ? p.att : {}; me.att = {}; for (const k of ['fue','res','arc','pun','vel','mag','nad','coc']) me.att[k] = clamp(Number(A[k]) || (k === 'arc' && p.bow ? 5 + Number(p.bow)*.3 : 5), 5, 100);
@@ -2676,7 +2709,7 @@ function save() {
   let s = ''; for (let i = 0; i < N*N; i++) s += explored[i] ? '1' : '0';
   store.set('exp', s); store.set('found', JSON.stringify([...found]));
   store.set('name', me.name); store.set('color', me.color); if (me.look) store.set('look', JSON.stringify(me.look));
-  const prof = { cos:me.cos || null, story:me.story || null, bank:me.bank || {}, bankDur:me.bankDur || {}, bankGold:me.bankGold || 0, bankExtra:!!me.bankExtra, respawn:me.respawn || null, v:2, mapv:3, _pp:PP_SIG.huella, armPick:1, invOrder:Array.isArray(me.invOrder) ? me.invOrder.slice(0, 80) : [], weapon2:null, titles:me.titles || [], st:me.st || {}, bank:me.bank || {}, lastW:me.lastW || null, bowOff:!!me.bowOff, tool:me.tool || null, armSel:me.armSel || {}, title:me.title || null, gold:me.gold, inv:me.inv, dur:me.dur, w:me.weapon, a:me.a, x:me.x, y:me.y, food:Math.round(me.food), bleed:me.bleed, gifted:me.gifted, gotStick:!!me.gotStick, armorOff:!!me.armorOff, belt:me.belt, att:me.att, roomUntil:me.roomUntil || 0, reborn:!!me.reborn, quests:(me.quests || []).slice(0, 3), name:me.name, look:me.look || null, guild:me.guild && me.guild.n ? { n:me.guild.n } : null, _pp:'Pixel Probe' };
+  const prof = { durX:1, cos:me.cos || null, story:me.story || null, bank:me.bank || {}, bankDur:me.bankDur || {}, bankGold:me.bankGold || 0, bankExtra:!!me.bankExtra, respawn:me.respawn || null, v:2, mapv:3, _pp:PP_SIG.huella, armPick:1, invOrder:Array.isArray(me.invOrder) ? me.invOrder.slice(0, 80) : [], weapon2:null, titles:me.titles || [], st:me.st || {}, bank:me.bank || {}, lastW:me.lastW || null, bowOff:!!me.bowOff, tool:me.tool || null, armSel:me.armSel || {}, title:me.title || null, gold:me.gold, inv:me.inv, dur:me.dur, w:me.weapon, a:me.a, x:me.x, y:me.y, food:Math.round(me.food), bleed:me.bleed, gifted:me.gifted, gotStick:!!me.gotStick, armorOff:!!me.armorOff, belt:me.belt, att:me.att, roomUntil:me.roomUntil || 0, reborn:!!me.reborn, quests:(me.quests || []).slice(0, 3), name:me.name, look:me.look || null, guild:me.guild && me.guild.n ? { n:me.guild.n } : null, _pp:'Pixel Probe' };
   const js = JSON.stringify(prof);
   store.set('profile', js);
   if (js === lastProf) return;
@@ -3158,7 +3191,9 @@ function setBlock(on) {
 }
 function blockBtnTick() { const b = el('blockBtn'); if (!b) return; const on = me.mode === 'fight' && hasShield(); if (b.classList.contains('on') !== on) b.classList.toggle('on', on); if (!on && me.blocking) setBlock(false); }
 function roll() {
-  if (!started || me.hp <= 0 || me.mode !== 'fight') return toast('🤸 Solo puedes esquivar con el arma desenvainada');
+  if (!started || me.hp <= 0) return;
+  if (spellOf() === 'destello' && !casting && (me.spellT.destello || 0) <= performance.now()) return castSpell();   // con el libro del destello, esquivar es teletransportarse
+  if (me.mode !== 'fight') setMode('fight', true);
   const t = performance.now(); if (t < (me.nextRoll || 0) || me.rollUntil > t) return;
   if (tired()) return tiredMsg();
   let d;
@@ -3215,6 +3250,18 @@ function spellHit(n, d, st) {   // daño (y a veces congelar) a un enemigo, tamb
 const CAST_MS = { fuego:550, hielo:750, raices:950, curar:1100, egida:0, destello:0 };
 const SPCOL = { fuego:[255,140,40], hielo:[140,220,255], raices:[130,230,90], curar:[120,255,150], egida:[190,225,255], destello:[255,230,150] };
 let casting = null;
+// MAGIA SIN BOTÓN: con un bastón o un libro, al atacar sale su hechizo si está listo y tiene sentido (hay a quién darle, te falta vida…);
+// mientras vuelve, golpeas con el arma. El destello sale al esquivar.
+function autoSpell() {
+  const sp = spellOf(); if (!sp || casting || sp === 'destello' || me.hp <= 0) return false;
+  if ((me.spellT[sp] || 0) > performance.now()) return false;
+  const S = SPELLS[sp], T = curTurn();
+  if (sp === 'fuego' || sp === 'hielo') { if (!foeList(S.r + .5).some(n => lineClearA(me.a, me.x, me.y, n.x, n.y, T))) return false; }
+  else if (sp === 'raices') { if (!foeList(S.r + .5).some(n => !NPCDEF[n.k].boss)) return false; }
+  else if (sp === 'curar') { if (me.hp > MAXHP - 2) return false; }
+  else if (sp === 'egida') { if ((me.aegisUntil || 0) > Date.now() || !foeList(6).length) return false; }
+  castSpell(); return true;
+}
 function castSpell() {
   const sp0 = spellOf(); if (!sp0 || casting) return castNow();
   const S = SPELLS[sp0], left = (me.spellT[sp0] || 0) - performance.now(); if (left > 0 || !CAST_MS[sp0]) return castNow();
@@ -3461,6 +3508,7 @@ function bushNear() {   // un arbusto con algo que recoger, a tu lado o debajo
 }
 function aimTick() {
   if (!aim || aim.mag < .3 || !started || me.mode !== 'fight' || me.hp <= 0 || rolling() || me.blocking) return;   // bloqueando no se ataca
+  if (performance.now() >= (me.drawT || 0) && autoSpell()) return;
   const W = WPN[me.weapon], ranged = !!W.ranged, cone = ranged ? .82 : .5;   // coseno del ángulo máximo (35° o 60°)
   if (me.a === 'w' && performance.now() >= (me.nextAct || 0)) {   // empujas hacia un árbol o una roca que tienes al lado: talas o picas
     let ox = Math.round(aim.d[0]*.95), oy = Math.round(aim.d[1]*.95); if (ox && oy) { if (Math.abs(aim.d[0]) >= Math.abs(aim.d[1])) oy = 0; else ox = 0; }
@@ -3608,7 +3656,7 @@ function walkTick() {   // mientras mantienes pulsado (o vas hacia donde tocaste
 function spend(n) { me.lastAct = curTurn(); const t = performance.now(); if (t < (me.nextAct || 0)) return false; me.nextAct = t + ACT_MS*n; return true; }
 function spendAttack() { me.lastAct = curTurn(); const t = performance.now(); if (t < (me.nextAct || 0) || t < (me.nextAtk || 0)) return false; me.nextAtk = t + atkCD(); me.nextAct = t + 300; return true; }
 function spendAll() { me.lastAct = curTurn(); const t = performance.now(); if (t < (me.nextAct || 0)) return false; me.nextAct = t + 1100; return true; }
-function setMode(m) {
+function setMode(m, quiet) {
   if (m === 'walk') m = 'run';   // ya no hay modo andar: siempre corres
   if (me.mode === m) return;
   if (m === 'fight' && swimAt(me.a, me.fx, me.fy)) return toast('🏊 Nadando no puedes desenvainar');
@@ -3619,7 +3667,7 @@ function setMode(m) {
   me.shT0 = performance.now();   // animación de desenvainar / envainar
   sfx('swish', .5);
   const sb = el('sheathBtn'); if (sb) { const t = m === 'fight' ? 'Envainar' : 'Desenvainar'; sb.title = t; sb.setAttribute('aria-label', t); sb.classList.toggle('on', m === 'fight'); }
-  toast(m === 'run' ? '🗡️ Envainas: el arma va a la espalda y caminas más rápido' : '⚔️ Desenvainas: caminas más despacio y en un momento podrás atacar');
+  if (!quiet) toast(m === 'run' ? '🗡️ Envainas: el arma va a la espalda y caminas más rápido' : '⚔️ Desenvainas: caminas más despacio y en un momento podrás atacar');
   publish(); updateAct();
 }
 const canAttack = () => me.mode === 'fight' && performance.now() >= (me.drawT || 0) && !tired();
@@ -3633,7 +3681,7 @@ const ABIL = {
   rem:  { name:'Remolino de los espíritus', icon:'🌪️', short:'REM' },
   wpn:  { name:'Cambiar arma', icon:'🗡️', short:'ARMA' },
   fist: { name:'Puños', icon:'👊', short:'PUÑ' }, none:{ name:'Vacío', icon:'', short:'' } };
-const SLOT_OPTIONS = ['rc','rem','wpn','none'];   // ni esquivar (tiene su botón) ni puños (sobran si llevas arma)   // esquivar ya tiene su botón propio
+const SLOT_OPTIONS = ['rc','wpn','none'];   // el remolino de Heinz ya no se gana   // ni esquivar (tiene su botón) ni puños (sobran si llevas arma)   // esquivar ya tiene su botón propio
 const range = (k, w) => { const heavy = WPN[w] && WPN[w].heavy ? 1 : 0; return k === 'eva' ? 2 - heavy : 0; };
 const climbOK = (x0, y0, x1, y1) => !inside(x0, y0) || !inside(x1, y1) || HT[idx(x1, y1)] - HT[idx(x0, y0)] <= 1;
 // altura suave para quien camina: pasa de una casilla a otra con un saltito cuando cambia de nivel
@@ -3780,7 +3828,7 @@ function publish() {
   const L = normLook(me.look);
   const p = { lk:[L.s, L.h, L.hc, L.e, L.es, L.b], name:me.name, color:me.color, a:me.a, x:me.x, y:me.y, m:me.mode, hp:me.hp, t:me.turn, w:me.weapon, ab:me.ab, rc:me.rc || null, fe:me.fe || null, duel:me.duelReq || null, pull:me.pull || null, rem:me.rem || null, title:me.title || null, hit:me.hit, nh:me.nh, ac:me.ac || null, sky:skyOn ? 1 : 0, u:uid || null, eq:eqPack(), vo:me.voN, yw:me.ywN, adm:window.URM_IS_ADMIN ? 1 : null, hid:(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.inv) ? 1 : null, tp:me.tpN || null, say:me.say || null };
   p.pid = me.pid || null; p.pinv = me.pinv || null; p.pdis = me.pdis || null; p.pl = plOut; p.dg = me.pid ? dmgPack() : null;
-  p.fx = Math.round(me.fx*100)/100; p.fy = Math.round(me.fy*100)/100; p.fl = me.fl ? 1 : 0; p.rr = me.rear ? 1 : 0; p.vw = me.view || null; p.mv = performance.now() - (me.walkT || 0) < 130 ? 1 : 0;   // posición exacta y hacia dónde miras: los demás te ven moverte suave
+  p.ts = Math.round(Date.now() + (window.URM_TOFF || 0)); p.fx = Math.round(me.fx*100)/100; p.fy = Math.round(me.fy*100)/100; p.fl = me.fl ? 1 : 0; p.rr = me.rear ? 1 : 0; p.vw = me.view || null; p.mv = performance.now() - (me.walkT || 0) < 130 ? 1 : 0;   // posición exacta y hacia dónde miras: los demás te ven moverte suave
   p.pv = 3;   // versión del protocolo: 2 = enemigos por su propio canal (npc/); 3 = presencia y PNJ por zonas
   if (isHost) { p.H = 1; const pn = performance.now(); const legacy = !(room && room.npcWrite) || [...others.values()].some(o => !o.lite && o.pr && o.pr.pv !== 3);   // RED (Fase 2b): solo si queda alguien con la versión vieja van los enemigos dentro de la presencia
     if (legacy) { if (!npcPackC || pn - npcPackT > 160) { npcPackC = npcPack(); npcPackT = pn; } p.npc = npcPackC; } p.ev = evList.slice(-6); p.wb = [WBS.k, WBS.x, WBS.y, WBS.until, WBS.next, WBS.n, WBS.last]; }
@@ -3847,8 +3895,19 @@ function ingest(peers) {
     o.sky = pr.sky === 1;
     try { partyIngest(p.peer, o, pr); } catch (e) { console.warn('grupo', e); }
     { const fx = Number(pr.fx), fy = Number(pr.fy), pn = performance.now();
-      if (Number.isFinite(fx) && Number.isFinite(fy)) { if (o.tfx !== undefined && pn > (o.tT || 0)) { const dtt = Math.max(.05, (pn - o.tT)/1000); o.vx = Math.max(-8, Math.min(8, (fx - o.tfx)/dtt)); o.vy = Math.max(-8, Math.min(8, (fy - o.tfy)/dtt)); }
-        if (fx !== o.tfx || fy !== o.tfy) o.tT = pn; o.tfx = fx; o.tfy = fy; }
+      if (Number.isFinite(fx) && Number.isFinite(fy)) {
+        // RED (fluidez): cada posición llega con la hora del que la envía. Se guardan en un búfer y se dibuja al otro un poco «en el pasado»,
+        // interpolando entre dos posiciones reales: velocidad constante, sin acelerones ni frenazos aunque los mensajes lleguen a trompicones.
+        const nowS = Date.now() + (window.URM_TOFF || 0), ts0 = Number(pr.ts), ts = Number.isFinite(ts0) && Math.abs(nowS - ts0) < 10000 ? ts0 : nowS;
+        const B = o.buf || (o.buf = []), L = B[B.length - 1];
+        if (!L || ts > L.t) {
+          if (L && !L.mv && ts - L.t > 260 && (fx !== L.x || fy !== L.y)) B.push({ t:ts - 90, x:L.x, y:L.y });   // estaba parado: arranca ahora, no desde la última vez
+          else if (L && L.mv) { const g = ts - L.t; o.gap = o.gap === undefined ? g : Math.max(g, o.gap*.95 + g*.05); }   // cada cuánto llegan sus posiciones mientras anda
+          if (!L || fx !== L.x || fy !== L.y || ts - L.t > 400) B.push({ t:ts, x:fx, y:fy, mv:pr.mv === 1 });
+          if (B.length > 30) B.splice(0, B.length - 30);
+          const dl = nowS - ts; o.dly = o.dly === undefined ? dl : Math.max(dl, o.dly*.96 + dl*.04);   // retraso de red típico (con margen para los picos)
+        }
+        o.tT = pn; o.tfx = fx; o.tfy = fy; }
       o.rfl = pr.fl; o.rrr = pr.rr; o.rvw = typeof pr.vw === 'string' ? pr.vw : null; o.rmv = pr.mv === 1; if (!o.rmv) { o.vx = 0; o.vy = 0; } }
     if (pr.say && typeof pr.say === 'object' && Number.isInteger(pr.say.n) && pr.say.n !== o.sayN) {   // chat local: bocadillo encima de la cabeza
       const first = o.sayN === undefined; o.sayN = pr.say.n; const msg = String(pr.say.m || '').slice(0, 140);
@@ -3863,7 +3922,9 @@ function ingest(peers) {
     }
     // RED (Fase 4): de quien está lejos (fuera de tus 3×3 zonas) solo llega su ficha ligera: se coloca sin validar ni animar.
     // Al acercarse y llegar sus datos completos, se le coloca donde diga (su ficha podía tener hasta 10 s).
-    if (p.lite || o.lite) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; o.tfx = undefined; o.vx = 0; o.vy = 0; o.rej = 0; if (Number.isInteger(Number(pr.t))) o.tn = Number(pr.t); o.lite = !!p.lite; if (p.lite) continue; }
+    if (p.lite && performance.now() - (o.fullT || -9e9) < 2500) continue;   // un instante sin datos completos (cruzando de zona): se ignora la ficha, que es más vieja
+    if (!p.lite) o.fullT = performance.now();
+    if (p.lite || o.lite) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; o.tfx = undefined; o.buf = null; o.vx = 0; o.vy = 0; o.rej = 0; if (Number.isInteger(Number(pr.t))) o.tn = Number(pr.t); o.lite = !!p.lite; if (p.lite) continue; }
     if (a !== o.a || x !== o.x || y !== o.y) {
       const pt = Number(pr.t), ab = pr.ab && typeof pr.ab === 'object' && pr.ab.k === 'eva' ? pr.ab : null;
       const rc = pr.rc && typeof pr.rc === 'object' && Number.isInteger(pr.rc.n) && pr.rc.n !== o.rcN ? pr.rc : null;
@@ -3888,7 +3949,9 @@ function ingest(peers) {
           o.a = a; o.x = x; o.y = y;
         }
       } else if (a === SPAWN.a && x === SPAWN.x && y === SPAWN.y && hp === MAXHP) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; } // reaparición
-      if (o.a === a && o.x === x && o.y === y) o.rej = 0;
+      if (o.a === a && o.x === x && o.y === y) { o.rej = 0; o.pend = null; }
+      else if (!o.pend || o.pend[0] !== a || o.pend[1] !== x || o.pend[2] !== y) { o.pend = [a, x, y, Number.isInteger(pt) ? pt : o.tn]; if (!o.pendT || !o.rej) o.pendT = performance.now(); }   // si se queda quieto, pendSettle lo coloca en su sitio
+      if (o.a === a && o.x === x && o.y === y) {}
       else if ((o.rej = (o.rej || 0) + 1) >= 3) { o.a = a; o.x = x; o.y = y; o.fx = x; o.fy = y; o.tn = Number.isInteger(pt) ? pt : o.tn; o.steps = 0; o.rej = 0; }   // si su posición no encaja varias veces seguidas (altar, pluma de fénix, desatasco, conexión lenta…), nos fiamos y lo colocamos donde dice: nunca se queda congelado
     }
     // Golpe de otro jugador (JcJ)
@@ -3942,7 +4005,29 @@ function ingest(peers) {
     if (pn - (ingestUI.mini || 0) > 300) { ingestUI.mini = pn; drawMini(); }
     if (pn - (ingestUI.act || 0) > 150) { ingestUI.act = pn; updateAct(); } }
 }
+// MINIMAPA EN VERTICAL: en el hueco entre el botón del chat y el de esquivar (antes tapaba la esquina de la vista del juego)
+for (const id of ['sheathBtn', 'spellBtn']) { const b = el(id); if (b) b.style.setProperty('display', 'none', 'important'); }   // ya no se usan (se desenvaina al atacar; la magia sale sola)
+function placeMini() {
+  const m = el('mini'); if (!m) return;
+  const portrait = innerHeight > innerWidth && !document.body.classList.contains('fs') && !(m.parentElement && m.parentElement.id === 'pbar');
+  const c = el('vChat') || document.querySelector('.pchat'), d = el('dodgeBtn');
+  let rc = c && c.getBoundingClientRect(); const rd = d && d.getBoundingClientRect();
+  if (rd && (!rc || !rc.width)) rc = { right:0, top:rd.top, width:1 };   // sin chat (un jugador): centrado a la izquierda de esquivar
+  if (!portrait || !rc || !rd || !rc.width || !rd.width || rd.left - rc.right < 96) { { const t = el('tgtBtn'); if (t && t.classList.contains('tDock')) { t.classList.remove('tDock'); for (const k of ['position', 'left', 'top', 'width', 'height', 'font-size', 'z-index']) t.style.removeProperty(k); if (t._home) { t._home.insertBefore(t, t._next && t._next.parentElement === t._home ? t._next : null); t._home = null; } } }
+    if (m.classList.contains('mDock')) { m.classList.remove('mDock'); m.style.removeProperty('left'); m.style.removeProperty('top'); try { if (typeof layoutSide === 'function') layoutSide(); } catch (e) {} } return; }
+  const bl = el('belt'), br = bl && bl.offsetParent ? bl.getBoundingClientRect() : null, W = m.offsetWidth || 92, H = m.offsetHeight || 92, cx = br && br.width ? br.left + br.width/2 : (rc.right + rd.left)/2, lim = br ? br.top - H - 4 : 1e9;   // centrado con el cinturón
+  const cy = rc.bottom ? (rc.top + rc.bottom)/2 : (rd.top + rd.bottom)/2, top = Math.max(rd.top - 10, Math.min(cy - H/2, lim));   // sin pisar el rótulo del cinturón
+  m.classList.add('mDock'); m.style.setProperty('left', Math.round(cx - W/2) + 'px', 'important'); m.style.setProperty('top', Math.round(top) + 'px', 'important');
+  const t = el('tgtBtn');   // el botón de apuntar: también centrado con el cinturón, debajo de él y algo más grande
+  if (t && br) { const S = 58, ty = Math.round(br.bottom + 6); if (t.parentElement !== document.body) { t._home = t.parentElement; t._next = t.nextSibling; document.body.append(t); } t.classList.add('tDock');   // fuera de la barra (que la desplaza)
+    for (const [k, v] of [['position', 'fixed'], ['left', Math.round(cx - S/2) + 'px'], ['top', ty + 'px'], ['width', S + 'px'], ['height', S + 'px'], ['font-size', '30px'], ['z-index', '8']]) t.style.setProperty(k, v, 'important'); }
+}
+addEventListener('resize', () => setTimeout(placeMini, 60)); addEventListener('orientationchange', () => setTimeout(placeMini, 300)); setInterval(placeMini, 800);
 const ingestUI = {};
+// RED: si a alguien se le rechazó la última posición (pasos de más en un turno, salto…) y luego se queda quieto, no llegan más mensajes
+// y se quedaba a la vista en un sitio equivocado. A los 0,7 s se le coloca donde dice estar (se desliza si está cerca).
+setInterval(() => { const pn = performance.now(); for (const o of others.values()) { const q = o.pend; if (!q || pn - (o.pendT || pn) < 700) continue;
+  if (q[0] !== o.a || Math.abs(q[1] - o.x) + Math.abs(q[2] - o.y) > 3) { o.fx = q[1]; o.fy = q[2]; } o.a = q[0]; o.x = q[1]; o.y = q[2]; o.tn = q[3]; o.steps = 0; o.rej = 0; o.pend = null; o.pendT = 0; } }, 250);
 function handleEvents(src, list) {
   const last = evSeen.get(src) || 0; let mx = last;
   for (const e of list) {
@@ -4179,6 +4264,7 @@ function applyRem(a, x, y) {
   }
 }
 function useRem() {
+  return;   // el remolino ya no existe
   if (!hasTitle(SAGE_TITLE)) return toast('🌪️ Solo quien vence al Guardián de los Espíritus puede invocar el remolino');
   if (curTurn() - (me.remT || -99) < 10) return toast('🌪️ El viento aún no ha vuelto: faltan ' + (10 - (curTurn() - me.remT)) + ' turnos');
   if (!spendAll()) return waitMsg();
@@ -4239,8 +4325,7 @@ function sageWon() {
   grantTitle(SAGE_TITLE); if (fits('conice', 1) && !have('conice')) { give('conice', 1); setTimeout(() => toast('⛑️ Heinz te entrega el casco Ónice de Seda: con él ves más lejos'), 2500); }
   effects.push({ x:me.x, y:me.y, text:'¡GUARDIÁN DE LOS ESPÍRITUS!', color:'#c7a6ff', t0:performance.now() + 200, a:me.a, big:true }); sfx('coin'); coinBurst(6);
   setTimeout(() => showDialog(['…Bien luchado. Mi tiempo ha terminado.', 'Desde hoy llevas el título de Guardián de los Espíritus. Que todos lo vean sobre tu nombre.',
-    'Y llévate esto: el viento de los espíritus. Cada 10 turnos podrás invocar un remolino que arrastra a tus enemigos hacia ti (🌪️ en la barra de acciones).'], null, 'Heinz, el Guardián'), 600);
-  if (!slots.includes('rem')) { const i = slots.indexOf('none'); if (i >= 0) slots[i] = 'rem'; else slots[4] = 'rem'; store.set('slots', JSON.stringify(slots)); }
+    'Lleva el casco con orgullo: con él verás más lejos que nadie.'], null, 'Heinz, el Guardián'), 600);
   renderQuick();
 }
 function showChoice(text, who, onYes, onNo) {
@@ -5602,7 +5687,7 @@ function renderBelt() {
   box.querySelectorAll('button').forEach((b, i) => {
     let k = me.belt[i]; if (k && !have(k)) k = me.belt[i] = null;
     if (me.weapon !== 'fist' && !have(me.weapon)) me.weapon = 'fist';
-    b.innerHTML = on ? (k ? iconHTML(k) + (ITEMS[k].dur ? '' : '<small>' + have(k) + '</small>') : '·') : '🔒';
+    b.innerHTML = on ? (k ? beltIconHTML(k) + (ITEMS[k].dur ? '' : '<small>' + have(k) + '</small>') : '·') : '🔒';
     b.title = on ? (k ? ITEMS[k].n : 'Hueco libre: añade comida, vendas o un arma de una mano desde la mochila') : 'Necesitas un cinturón (mercader o artesano)';
     b.classList.toggle('on', !!k && me.weapon === k);
   });
@@ -5899,13 +5984,13 @@ function yawn(T) {
   effects.push({ x:me.x, y:me.y, text:'¡Aaaaah…!', color:'#d0e0ff', t0:performance.now(), a:me.a, big:true });
   sfx('yawn');
 }
-// sin golpear un buen rato (20 s) y sin enemigos encima: envainas solo
+// sin golpear un rato (10 s) y sin enemigos encima: envainas solo
 setInterval(() => {
   if (!started || me.mode !== 'fight' || me.hp <= 0 || aim) return;
   const t = Math.max(me.lastAtkT || 0, me.drawT || 0);
-  if (performance.now() - t < 20000) return;
+  if (performance.now() - t < 10000) return;
   if (npcs.some(n => n.dead < 0 && n.a === me.a && n.tg === myKey() && Math.hypot(n.fx - me.fx, n.fy - me.fy) < 8)) return;
-  setMode('run');
+  setMode('run', true);   // sin botón de envainar: a los 10 s sin pelear envainas solo
 }, 1000);
 // quieto mucho rato: a los 10 minutos bosteza y a los 15 se tumba a dormir (zZZ y ronquidos). Cualquier tecla o toque lo despierta
 setInterval(() => {
@@ -5999,6 +6084,8 @@ function renderList() {
     if (!you && !mate && room) { const b = document.createElement('button'); b.className = 'pinvB'; b.dataset.pinv = peer; b.textContent = '➕ Grupo'; li.append(b); }
     ul.append(li);
   };
+  for (const [k, v] of PINV) { const li = document.createElement('li'); li.className = 'pHead pInv'; li.innerHTML = '<span>📨 ' + escH(v.name) + ' te invita a su grupo</span>';
+    const a = document.createElement('button'); a.className = 'pinvB'; a.dataset.pacc = k; a.textContent = '✅ Aceptar'; const r = document.createElement('button'); r.className = 'pinvB'; r.dataset.prej = k; r.textContent = '✖'; li.append(a, r); ul.append(li); }
   if (me.pid) { const li = document.createElement('li'); li.className = 'pHead'; const n = partyMates().length + 1;
     li.innerHTML = '<span>👥 Tu grupo · ' + n + '/' + PARTY_MAX + '</span>'; const b = document.createElement('button'); b.className = 'pinvB'; b.dataset.pleave = '1'; b.textContent = me.plead ? '🏳️ Disolver grupo' : '🚪 Salir del grupo'; li.append(b); ul.append(li); }
   add(me, true, isHost && others.size > 0);
@@ -6008,7 +6095,7 @@ function renderList() {
 }
 function fillPeople() { el('pmConn').textContent = el('conn').textContent; el('pmList').innerHTML = el('list').innerHTML; }
 for (const id of ['pmList', 'list']) el(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();   // botones de grupo de la lista de exploradores
-  if (b.dataset.pinv) partyInvite(b.dataset.pinv); else if (b.dataset.pleave) partyLeave(); fillPeople(); });
+  if (b.dataset.pinv) partyInvite(b.dataset.pinv); else if (b.dataset.pleave) partyLeave(); else if (b.dataset.pacc) partyAccept(b.dataset.pacc); else if (b.dataset.prej) partyReject(b.dataset.prej); fillPeople(); });
 el('peopleBtn').addEventListener('click', e => { e.stopPropagation(); const m = el('peopleMenu'), on = !m.classList.contains('show'); m.classList.toggle('show', on); el('peopleBtn').classList.toggle('open', on); if (on) fillPeople(); });
 document.addEventListener('click', e => { const m = el('peopleMenu'); if (m.classList.contains('show') && !m.contains(e.target)) { m.classList.remove('show'); el('peopleBtn').classList.remove('open'); } });
 let started = false;
@@ -9369,7 +9456,8 @@ function stepTowardCell(tx, ty) {   // un paso hacia un objetivo, probando el ej
   toast('🚧 No encuentras un camino directo hacia ' + (lockTarget ? NPCDEF[lockTarget.k].name.toLowerCase() : 'el objetivo'));
 }
 function attackNearest() {
-  if (me.mode !== 'fight') { setMode('fight'); return toast('⚔️ Desenvainas. Pulsa otra vez para atacar'); }
+  if (me.mode !== 'fight') setMode('fight', true);   // atacar desenvaina solo
+  if (autoSpell()) return;
   const n = lockTarget && lockTarget.dead < 0 && lockTarget.a === me.a && Math.abs(lockTarget.x - me.x) + Math.abs(lockTarget.y - me.y) <= 8 ? lockTarget : nearestFoe();
   if (!n) return toast('👀 No ves a ningún enemigo cerca');
   lockTarget = n;
@@ -9924,6 +10012,19 @@ function centerIcon(c) {
 }
 const ICON_CV = {};
 const iconCv = k => { if (!ICON_CV[k]) iconURL(k); return ICON_CV[k]; };
+// CINTURÓN: algunos iconos no están dibujados en el centro de su imagen (el plato, la carne…). Para el cinturón se recorta lo que
+// de verdad tiene dibujo y se vuelve a colocar centrado y del mismo tamaño en todos.
+const BELT_IC = new Map();
+function beltIconURL(k) {
+  if (BELT_IC.has(k)) return BELT_IC.get(k);
+  let url = iconURL(k);
+  try { const c = iconCv(k); if (c && c.width) { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y*w + x)*4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= x0) { const S = 64, bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.min(S*.86/bw, S*.86/bh), o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); g.imageSmoothingEnabled = true;
+        g.drawImage(c, x0, y0, bw, bh, (S - bw*sc)/2, (S - bh*sc)/2, bw*sc, bh*sc); url = o.toDataURL(); } } } catch (e) {}
+  BELT_IC.set(k, url); return url;
+}
+const beltIconHTML = k => ITEMS[k] ? '<img class="iic" alt="' + escH(ITEMS[k].n) + '" src="' + beltIconURL(k) + '">' : '';
 const iconHTML = k => ITEMS[k] ? '<img class="iic" alt="' + escH(ITEMS[k].n) + '" src="' + iconURL(k) + '">' : '';
 
 // =====================================================================
@@ -10108,12 +10209,22 @@ function frameInner(now) {
   if (me.wp && me.wp.length && me.pullT && now - me.pullT < 1500) { let budget = RUN_SPD*3.5*dt; while (budget > 0 && me.wp.length) { const tg = me.wp[0]; budget = glide(me, tg[0], tg[1], budget); if (Math.abs(me.fx - tg[0]) + Math.abs(me.fy - tg[1]) < 1e-3) me.wp.shift(); else break; } }   // te arrastran (gancho)
   else { if (me.wp) me.wp.length = 0; freeMove(Math.min(dt, .1)); }
   if (me.pid && me.a === 'w' && now - (me.pvT || 0) > 250) { me.pvT = now; reveal(false); }   // la visión del grupo se actualiza sola
-  for (const o of others.values()) {   // los demás: siguen su posición exacta con un suavizado y una pequeña predicción (sin ir a saltos de casilla)
-    const ok = o.tfx !== undefined && Math.abs(o.tfx - o.x) <= 1.2 && Math.abs(o.tfy - o.y) <= 1.2;
-    if (!ok) { glide(o, o.x, o.y, RUN_SPD*dt*(Math.abs(o.x - o.fx) + Math.abs(o.y - o.fy) > 2 ? 1.5 : 1)); continue; }
-    const ahead = Math.min(.12, (now - (o.tT || now))/1000), px = o.tfx + (o.vx || 0)*ahead, py = o.tfy + (o.vy || 0)*ahead, dx = px - o.fx, dy = py - o.fy;
+  for (const o of others.values()) {   // los demás: interpolación entre posiciones reales con la hora de quien las envía (ver ingest)
+    const B = o.buf; let px, py, D = 0;
+    if (B && B.length) {
+      D = Math.max(110, Math.min(1000, (o.dly || 80) + Math.min(500, o.gap || 80) + 40)); const rt = Date.now() + (window.URM_TOFF || 0) - D;   // retraso de red + hueco entre mensajes: siempre hay una posición «siguiente» a la que ir
+      while (B.length > 2 && B[1].t < rt - 1500) B.shift();
+      let i = B.length - 1; while (i > 0 && B[i].t > rt) i--;
+      if (rt <= B[0].t) { px = B[0].x; py = B[0].y; }
+      else if (i === B.length - 1) { const a = B[i], q = B[i - 1];   // aún no ha llegado la siguiente: sigue un poco en la misma dirección (≤ 120 ms) y se para
+        if (q && rt - a.t < 120 && a.t - q.t > 0 && a.t - q.t < 320) { const k = (rt - a.t)/(a.t - q.t); px = a.x + (a.x - q.x)*k; py = a.y + (a.y - q.y)*k; } else { px = a.x; py = a.y; } }
+      else { const a = B[i], b = B[i + 1], k = (rt - a.t)/Math.max(1, b.t - a.t); px = a.x + (b.x - a.x)*k; py = a.y + (b.y - a.y)*k; }
+    }
+    const tol = 2 + D*.008, ok = px !== undefined && Math.abs(px - o.x) <= tol && Math.abs(py - o.y) <= tol;   // la posición dibujada no se aleja de la validada (más margen cuanto más «en el pasado» se dibuja)
+    if (!ok) { if (Math.abs(o.x - o.fx) + Math.abs(o.y - o.fy) > 4) { o.fx = o.x; o.fy = o.y; } else glide(o, o.x, o.y, RUN_SPD*dt*(Math.abs(o.x - o.fx) + Math.abs(o.y - o.fy) > 2 ? 1.5 : 1)); continue; }
+    const dx = px - o.fx, dy = py - o.fy;
     if (!Number.isFinite(o.fx) || Math.hypot(dx, dy) > 4) { o.fx = px; o.fy = py; continue; }
-    const k = 1 - Math.exp(-dt*16); o.fx += dx*k; o.fy += dy*k;
+    const k = 1 - Math.exp(-dt*28); o.fx += dx*k; o.fy += dy*k;   // casi directo: solo quita escalones de un fotograma
     if (!o.lockFace) { if (o.rvw) { o.view = o.rvw; o.fl = o.rfl === 1; o.rear = o.rrr === 1; } else if (Math.hypot(dx, dy) > .02) { const sx = dx - dy; if (Math.abs(sx) > .02) o.fl = sx < 0; o.rear = dx + dy < -.02; } }
   }
   { const T0 = curTurn(), ndt = Math.min(dt, .1); for (const n of npcs) { if (n.dead >= 0) { n.goal = null; n.dash = null; n.skid = null; continue; }
@@ -10563,7 +10674,7 @@ function padPress(dx, dy) {   // con el teclado el pomo se inclina hacia esa dir
     if (me.weapon === 'arco') { aim = { sx:0, sy:0, mag:1, d:[1, 0], bow:true }; K.style.transform = 'scale(.9)'; return; }   // con el arco es un botón de disparo: tira a tu objetivo
     aim = { sx:px, sy:py, mag, d:[wx/l, wy/l] }; K.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
     const a = Math.atan2(py, px), k = mag > .3 ? ['right', 'down', 'left', 'up'][(Math.round(a/(Math.PI/2)) % 4 + 4) % 4] : ''; J.querySelectorAll('.jm').forEach(m => m.classList.toggle('on', m.classList.contains('m-' + k))); };
-  J.addEventListener('pointerdown', e => { e.preventDefault(); try { J.setPointerCapture(e.pointerId); } catch (er) {} J.classList.add('drag'); me.lastInputT = performance.now(); me.lastAtkT = performance.now(); if (started && me.mode !== 'fight') setMode('fight'); upd(e); });   // al usarlo desenvainas solo
+  J.addEventListener('pointerdown', e => { e.preventDefault(); try { J.setPointerCapture(e.pointerId); } catch (er) {} J.classList.add('drag'); me.lastInputT = performance.now(); me.lastAtkT = performance.now(); if (started && me.mode !== 'fight') setMode('fight', true); upd(e); });   // al usarlo desenvainas solo
   J.addEventListener('pointermove', e => { if (aim) { upd(e); me.lastAtkT = performance.now(); } });
   const end = () => { aim = null; J.classList.remove('drag'); K.style.transform = ''; J.querySelectorAll('.jm').forEach(m => m.classList.remove('on')); };
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) J.addEventListener(ev, end);
@@ -11667,7 +11778,7 @@ function placePeople() {
 function layoutSide() {
   const st = document.querySelector('.stats'), at = el('attrs'), mi = el('mini'), dock = el('fsdock');
   const on = document.body.classList.contains('fs') && innerWidth > innerHeight;
-  if (!on) { if (at) at.style.top = ''; if (mi) mi.style.cssText = ''; return; }
+  if (!on) { if (at) at.style.top = ''; if (mi && !mi.classList.contains('mDock')) mi.style.cssText = ''; return; }   // en vertical lo coloca placeMini
   const sb = st.getBoundingClientRect(); at.style.top = Math.round(sb.bottom + 6) + 'px';
   const ab = at.getBoundingClientRect(), bw = parseFloat(getComputedStyle(document.body).getPropertyValue('--bw')) || Math.max(sb.right, ab.right);
   const lim = dock && dock.offsetParent ? dock.getBoundingClientRect().top - 8 : innerHeight * .55, top = ab.bottom + 8, sz = Math.max(0, Math.min(bw - 16, lim - top, 130));
