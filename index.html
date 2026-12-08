@@ -2285,10 +2285,10 @@ for (let j = 0; j < 6; j++) { const F = FORESTS[1 + j % 4], [x, y] = npcSpot(F.x
   put('yetirey', CEN[0], 16, 1, 0); put('cobrarey', CEN[3], 22, 1, 3);   // jefes errantes: mejor ir en grupo                                                         // golems de fuego alrededor del volcán
   for (const p of POOLS.filter((q, k) => k % 3 === 0)) { const [x, y] = npcSpot(p.x, p.y, 2.5); if (BIO[idx(x, y)] === 1) npcs.push({ id:npcs.length, k:'fuego', x, y, hx:x, hy:y, hp:NPCDEF.fuego.hp, st:0, tg:'', dead:-1 }); }   // de cada charco de lava sale un elemental
 }
-// AJUSTE DE FAUNA (sin cambiar los números de los PNJ, que comparten todos los jugadores): menos buitres (10 → 7) y menos víboras (12 → 8);
+// AJUSTE DE FAUNA (sin cambiar los números de los PNJ, que comparten todos los jugadores): menos buitres (10 → 4) y menos víboras (12 → 8);
 // dos de los buitres sobrantes pasan a ser osos pardos en dos bosques lejanos y el resto no aparece nunca.
 { const vu = npcs.filter(n => n.k === 'vulture'), vi = npcs.filter(n => n.k === 'viper');
-  vu.slice(7).forEach((n, j) => { if (j < 2) { const F = FORESTS[3 + j]; for (let t = 0; t < 60; t++) { const [x, y] = npcSpot(F.x, F.y, 20); if (BIO[idx(x, y)] !== 2) continue; n.k = 'bear'; n.x = n.hx = x; n.y = n.hy = y; n.hp = NPCDEF.bear.hp; break; } }
+  vu.slice(4).forEach((n, j) => { if (j < 2) { const F = FORESTS[3 + j]; for (let t = 0; t < 60; t++) { const [x, y] = npcSpot(F.x, F.y, 20); if (BIO[idx(x, y)] !== 2) continue; n.k = 'bear'; n.x = n.hx = x; n.y = n.hy = y; n.hp = NPCDEF.bear.hp; break; } }
     if (n.k === 'vulture') { n.dead = 0; n.once = true; } });
   vi.slice(8).forEach(n => { n.dead = 0; n.once = true; }); }
 npcs.forEach(n => { n.a = 'w'; n.fx = n.x; n.fy = n.y; });
@@ -2592,7 +2592,7 @@ const BELTOK = k => k === 'hachaesc' || k === 'ecolmillo' || k === 'eescama' || 
 const WPN = { mabismo:{ d:[8,12], r:1 }, cetro:{ d:[2,4], r:6, two:1, ranged:1, magic:1 }, garrasrey:{ d:[5,8], r:1, cleave:2, punch:1 }, hachaesc:{ d:[6,9], r:1, ice:1 }, bfuego:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, bhielo:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, bnatura:{ d:[1,3], r:5, two:1, ranged:1, magic:1 }, lsanar:{ d:[1,2], r:4, ranged:1, magic:1 }, legida:{ d:[1,2], r:4, ranged:1, magic:1 }, ldestello:{ d:[1,2], r:4, ranged:1, magic:1 }, ecolmillo:{ d:[3,4], r:1 }, eescama:{ d:[4,5], r:1 }, eascua:{ d:[5,7], r:1 }, fist:{ d:[1,1], r:1 }, palo:{ d:[1,2], r:1 }, evolc:{ d:[6,8], r:1 }, hvolc:{ d:[6,8], r:1 }, ehielo:{ d:[4,6], r:1, ice:1 }, hhielo:{ d:[4,6], r:1, ice:1 }, cuchillo:{ d:[2,3], r:1 }, epiedra:{ d:[2,4], r:1 }, lpiedra:{ d:[2,4], r:2, two:1 }, espada:{ d:[3,5], r:1 }, mandoble:{ d:[5,8], r:1, heavy:1, two:1 }, lanza:{ d:[3,5], r:2, two:1 }, arco:{ d:[2,3], r:5, two:1, ranged:1 }, bsol:{ d:[3,5], r:5, two:1, ranged:1, magic:1 }, pmalduk:{ d:[4,7], r:1, cleave:4, punch:1 } };
 const hitSnd = k => /^(lanza|lpiedra|tridente)/.test(k) ? 'stab' : /^(palo|mabismo|pmalduk|garrasrey|bsol|cetro)/.test(k) ? 'blunt' : /hacha|^h(volc|hielo)/.test(k) ? 'chopWood' : 'blade';
 const DMG = new Proxy({}, { get:(t, k) => (WPN[k] || WPN.fist).d });
-const SHOP = { pala:27, cuchillo:15, hacha:30, pico:30, cana:16, escudo:22, sal:4, arco:24, flechas:5, mochila:28, cinturon:9, panuelo:6, cristal:10 };   // el mercader ya no regala nada
+const SHOP = { pala:27, cuchillo:15, hacha:30, pico:30, cana:16, escudo:22, escudoh:48, sal:4, arco:24, flechas:5, mochila:28, cinturon:9, panuelo:6, cristal:10 };   // el mercader ya no regala nada
 const SHOP_QTY = { flechas:5 };   // lo que se compra en lote
 const TAVERN = { pan:3, asado:7, sopa:9 };
 const HEAL_SHOP = { venda:5, unguento:9, antidoto:6, fenix:50, pocion:60, pocionm:95 };   // las pociones, lo más caro de la curandera
@@ -2631,7 +2631,7 @@ const RECIPES = [
   { o:'lcuero',   g:4,  m:{ cuero:2, fibra:1 } },
   { o:'gcuero',   g:3,  m:{ cuero:1, fibra:1 } },
   { o:'ahierro',  g:30, m:{ hierro:5, cuero:2 } },
-  { o:'escudoh',  g:18, m:{ hierro:3, madera:2, cuero:1 } },
+  { o:'escudoh', art:1,  g:18, m:{ hierro:3, madera:2, cuero:1 } },
   { o:'chierro',  g:12, m:{ hierro:2, cuero:1 } },
   { o:'lhierro',  g:12, m:{ hierro:2, cuero:1 } },
   { o:'ghierro',  g:9,  m:{ hierro:1, cuero:1 } },
@@ -2642,14 +2642,14 @@ const RECIPES = [
   { o:'ehielo',   g:16, m:{ hielo:3, hierro:1, cuero:1 } },
   { o:'hhielo',   g:14, m:{ hielo:3, madera:2 } },
   { o:'ahielo',   g:28, m:{ hielo:6, hierro:2, cuero:2 } },
-  { o:'escudohi', g:24, m:{ hielo:4, hierro:2, cuero:1 } },
+  { o:'escudohi', art:1, g:24, m:{ hielo:4, hierro:2, cuero:1 } },
   { o:'chielo',   g:12, m:{ hielo:2, hierro:1 } },
   { o:'lhielo',   g:12, m:{ hielo:2, hierro:1 } },
   { o:'ghielo',   g:10, m:{ hielo:1, hierro:1 } },
   { o:'evolc',    g:24, m:{ pvolc:4, hielo:1, hierro:1 } },
   { o:'hvolc',    g:20, m:{ pvolc:4, hielo:1, madera:2 } },
   { o:'avolc',    g:40, m:{ pvolc:8, hielo:2, cuero:2 } },
-  { o:'escudof',  g:34, m:{ pvolc:5, hierro:2, cuero:1 } },
+  { o:'escudof', art:1,  g:34, m:{ pvolc:5, hierro:2, cuero:1 } },
   { o:'cvolc',    g:16, m:{ pvolc:3, hielo:1 } },
   { o:'lvolc',    g:16, m:{ pvolc:3, hielo:1 } },
   { o:'gvolc',    g:14, m:{ pvolc:2, hielo:1 } } ];   // la ropa normal ya no la hace el artesano (te la da Thoren)
@@ -2872,6 +2872,11 @@ function guildWatch() {   // avisos: invitaciones nuevas y si te han echado
 function renderGuildPanel(body, gl) {
   const g = myGuild();
   gl.innerHTML = '«Un gremio une a los exploradores bajo un mismo estandarte.» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
+  if (isHouse(me.a) && interiors[+me.a.slice(1)].guild) {   // Ohara también reparte los encargos del tablón de la ciudad
+    const n = questsOpen('f').filter(q => !(me.quests || []).some(x => x.id === q.id)).length, done = (me.quests || []).filter(questDone).length;
+    body.append(row('📋', 'Encargos de la ciudad (' + n + ' disponibles)', repTxt() + (done ? ' · ✔ Tienes ' + done + ' listo' + (done > 1 ? 's' : '') + ' para cobrar' : ''), 'Ver encargos', openBoard));
+    if (done) body.append(row('🪙', 'Cobrar encargos cumplidos', 'Se los entregas a Ohara y te paga en el acto.', 'Cobrar', () => { closePanels(); talkClerk({ name:'Ohara, recepcionista del gremio' }); }));
+  }
   if (!g) {
     for (const v of guildInvites()) {
       body.append(row('📨', 'Invitación de «' + v.n + '»', 'Líder: ' + (v.ln || '?') + ' · ' + v.m.length + ' miembros', 'Aceptar', () => guildAccept(v.id)));
@@ -3252,7 +3257,7 @@ setInterval(() => { if (!started || !torchLit() || me.hp <= 0) return;   // la a
 function setBlock(on) {
   if (on && started && me.mode !== 'fight' && hasShield() && me.hp > 0) { setMode('fight', true); me.drawT = performance.now(); }   // el escudo se sube al momento, aunque llevaras el arma guardada
   on = !!on && started && me.mode === 'fight' && hasShield() && me.hp > 0;
-  if (me.blocking === on) return; me.blocking = on; if (on) sfx('stone', .3);   // ya no se cancela el ataque: al soltar el escudo, si sigues apuntando, atacas al instante
+  if (me.blocking === on) return; me.blocking = on; publish(); if (on) sfx('stone', .3);   // ya no se cancela el ataque: al soltar el escudo, si sigues apuntando, atacas al instante
   if (!on) { me.nextAct = Math.min(me.nextAct || 0, performance.now()); me.lastAtkT = performance.now(); }
   const b = el('blockBtn'); if (b) b.classList.toggle('held', on); publish();
 }
@@ -3581,15 +3586,24 @@ function renderBank(body, gl) {
       if (n > 1) { const b2 = document.createElement('button'); b2.textContent = 'Todo'; b2.addEventListener('click', () => bankPut(k, n)); r.append(b2); } body.append(r); }
   }
 }
+// REPUTACIÓN de cada ciudad (Weacher City 'f', Rock City 'd'): sube con los encargos cumplidos. Con más reputación, en esa ciudad
+// te venden más barato (hasta −20 %) y te pagan más por lo que vendes (hasta +25 %).
+const repOf = c => ((me.rep || {})[c] || 0);
+const repCity = () => { if (me.a === 'w') me.repC = questRegion(me.x, me.y); return me.repC || 'f'; };
+const repBuyF = () => 1 - Math.min(.2, repOf(repCity())*.004), repSellF = () => 1 + Math.min(.25, repOf(repCity())*.005);
+const pB = v => Math.max(1, Math.round(v*repBuyF()));
+const repName = c => c === 'd' ? 'Rock City' : 'Weacher City';
+const repTxt = () => { const c = repCity(), r = repOf(c); return '⭐ Reputación en ' + repName(c) + ': ' + r + (r ? ' (compras −' + Math.round((1 - repBuyF())*100) + ' %, ventas +' + Math.round((repSellF() - 1)*100) + ' %)' : ' · cumple encargos para subirla'); };
 function talkClerk(b) {
-  const who = (b && b.name) || (me.a === 'w' && Math.hypot(me.x - OASIS.x, me.y - OASIS.y) < OASIS.R + 2 ? 'Zahra, la escribana' : who);
+  const who = (b && b.name) || (me.a === 'w' && Math.hypot(me.x - OASIS.x, me.y - OASIS.y) < OASIS.R + 2 ? 'Zahra, la escribana' : 'Mirna, la escribana');   // (antes se nombraba a sí misma y fallaba)
   const done = (me.quests || []).filter(questDone);
   if (!done.length) return showDialog((me.quests || []).length ? ['Aún no has terminado ninguno de tus encargos.', 'Cuando lo tengas, vuelve y te pago en el acto. Nunca falto a mi palabra.'] : ['¿Buscas trabajo? Echa un vistazo al tablón de aquí al lado.', 'Los encargos cambian cada hora. Puedes llevar hasta tres a la vez.'], null, who);
   let gold = 0;
-  for (const q of done) { if (q.t === 'bring') takeMats({ [q.k]:q.n }); gold += q.g; }
+  me.rep = me.rep || { f:0, d:0 }; const repG = {};
+  for (const q of done) { if (q.t === 'bring') takeMats({ [q.k]:q.n }); gold += q.g; const c = /-d\d+$/.test(q.id) ? 'd' : 'f', g = Math.max(2, Math.round(q.g/4)); me.rep[c] = (me.rep[c] || 0) + g; repG[c] = (repG[c] || 0) + g; }
   me.quests = me.quests.filter(q => !done.includes(q)); me.gold += gold; me.st = me.st || {}; me.st.quests = (me.st.quests || 0) + done.length;
   sfx('coin'); sfx('quest', .8); confettiFX(); fx(me.x, me.y, '+' + gold, '#ffd166'); updateStats(); renderInv(); save();
-  showDialog(['¡Trabajo bien hecho! ' + done.length + (done.length > 1 ? ' encargos cumplidos.' : ' encargo cumplido.'), 'Aquí tienes: 🪙 ' + gold + '. Vuelve cuando quieras.'], null, who);
+  showDialog(['¡Trabajo bien hecho! ' + done.length + (done.length > 1 ? ' encargos cumplidos.' : ' encargo cumplido.'), 'Aquí tienes: 🪙 ' + gold + '. Vuelve cuando quieras.', ...Object.keys(repG).map(c => '⭐ Tu reputación en ' + repName(c) + ' sube +' + repG[c] + ' (ahora ' + me.rep[c] + '). Los comerciantes de allí ya te tratan mejor.')], null, who);
 }
 function cycleTarget() {
   const W = WPN[me.weapon], L = foeList(W.ranged ? W.r + .5 : 8);
@@ -3599,7 +3613,8 @@ function cycleTarget() {
 }
 function bushNear() {   // un arbusto con algo que recoger, a tu lado o debajo
   if (me.a !== 'w') return null; const T = curTurn();
-  for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) { const bu = bushAt(me.x + dx, me.y + dy, T); if (bu) return bu; }
+  const d = me.dir || [0, 0], fd = [Math.sign(d[0]), Math.sign(d[1])];   // primero el que tienes debajo y el que tienes delante (hacia donde miras / te mueves)
+  for (const [dx, dy] of [[0,0], fd, [fd[0], 0], [0, fd[1]], [1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) { if (!dx && !dy && (fd[0] || fd[1]) && 0) continue; const bu = bushAt(me.x + dx, me.y + dy, T); if (bu) return bu; }
   return null;
 }
 function aimTick() {
@@ -3673,7 +3688,7 @@ function pickNear() {
 }
 let pickSig = '';
 function pickBtnTick() {
-  const L = lootNear(), bush = me.mode === 'fight' && !L.length ? bushNear() : null, on = L.length > 0 || !!bush, b = el('pickBtn');   // un solo botón de recoger (las manos): botín del suelo y, con el arma fuera, también arbustos
+  const L = lootNear(), bush = !L.length ? bushNear() : null, on = L.length > 0 || !!bush, b = el('pickBtn');   // un solo botón de recoger (las manos): botín del suelo y, con el arma fuera, también arbustos
   if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
   if (!on) { pickSig = ''; return; }
   if (!L.length) { const sg = 'bush'; if (sg !== pickSig) { pickSig = sg; el('pickWhat').textContent = '🌿'; } return; }
@@ -3926,6 +3941,7 @@ function publish() {
   const p = { lk:[L.s, L.h, L.hc, L.e, L.es, L.b], name:me.name, color:me.color, a:me.a, x:me.x, y:me.y, m:me.mode, hp:me.hp, t:me.turn, w:me.weapon, ab:me.ab, rc:me.rc || null, fe:me.fe || null, duel:me.duelReq || null, pull:me.pull || null, rem:me.rem || null, title:me.title || null, hit:me.hit, nh:me.nh, ac:me.ac || null, sky:skyOn ? 1 : 0, u:uid || null, eq:eqPack(), vo:me.voN, yw:me.ywN, adm:window.URM_IS_ADMIN ? 1 : null, hid:(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.inv) ? 1 : null, tp:me.tpN || null, say:me.say || null };
   p.pid = me.pid || null; p.pinv = me.pinv || null; p.pdis = me.pdis || null; p.pl = plOut; p.dg = me.pid ? dmgPack() : null;
   p.ts = Math.round(Date.now() + (window.URM_TOFF || 0)); p.fx = Math.round(me.fx*100)/100; p.fy = Math.round(me.fy*100)/100; p.fl = me.fl ? 1 : 0; p.rr = me.rear ? 1 : 0; p.vw = me.view || null; p.mv = performance.now() - (me.walkT || 0) < 130 ? 1 : 0;   // posición exacta y hacia dónde miras: los demás te ven moverte suave
+  if (me.blocking) p.bk = 1;
   p.pv = 3;   // versión del protocolo: 2 = enemigos por su propio canal (npc/); 3 = presencia y PNJ por zonas
   if (isHost) { p.H = 1; const pn = performance.now(); const legacy = !(room && room.npcWrite) || [...others.values()].some(o => !o.lite && o.pr && o.pr.pv !== 3);   // RED (Fase 2b): solo si queda alguien con la versión vieja van los enemigos dentro de la presencia
     if (legacy) { if (!npcPackC || pn - npcPackT > 160) { npcPackC = npcPack(); npcPackT = pn; } p.npc = npcPackC; } p.ev = evList.slice(-6); p.wb = [WBS.k, WBS.x, WBS.y, WBS.until, WBS.next, WBS.n, WBS.last]; }
@@ -5403,6 +5419,7 @@ function currentAction() {
   if (atExit()) return { label:'🚪 Salir', run:exitHouse };
   if (me.a === 'w' && have('cana') && !swimAt(me.a, me.fx, me.fy) && fishSpot()) return { label:'🎣 Pescar', run:fishCast };
   if (isHouse(me.a) && interiors[+me.a.slice(1)].shop && neighbors((x, y) => { const f = furnitureAt(+me.a.slice(1), x, y); return f && f.e === '🪙'; })) return { label:'💰 Comerciar', run:openShop };
+  if (isHouse(me.a) && interiors[+me.a.slice(1)].guild && neighbors((x, y) => { const f = furnitureAt(+me.a.slice(1), x, y); return f && f.board; })) return { label:'📋 Misiones', run:openBoard };
   if (isHouse(me.a) && interiors[+me.a.slice(1)].tavern && neighbors((x, y) => { const f = furnitureAt(+me.a.slice(1), x, y); return f && f.e === '🍺'; })) return { label:'🍺 Tabernera', run:openTavern };
   if (isHouse(me.a)) { const pf = neighbors((x, y) => { const f = furnitureAt(+me.a.slice(1), x, y); return f && f.pat ? f : null; }); if (pf) return { label:'❓ Hablar', run:() => talkPatron(pf) }; }
   if (isHouse(me.a) && interiors[+me.a.slice(1)].healer && neighbors((x, y) => { const f = furnitureAt(+me.a.slice(1), x, y); return f && f.e === '🧪'; })) return { label:'🧴 Curandera', run:openHealer };
@@ -5863,7 +5880,7 @@ const closedMsg = who => { toast('🌙 ' + who + ' ya ha cerrado. Vuelve de día
 const openSmith = () => nightNow() ? closedMsg('La herrería') : dressed() ? openPanel('smith', '⚒️ ' + KN('smith', 'Jekins, el herrero').toUpperCase()) : refuse('artisan');
 const openSmelter = () => nightNow() ? closedMsg('El horno de ' + KN('smelter', 'Brandt, el fundidor').split(',')[0]) : dressed() ? openPanel('smelter', '🔥 ' + KN('smelter', 'Brandt, el fundidor').toUpperCase()) : refuse('artisan');
 const SMITH_MATS = ['hierro', 'piedra', 'hielo', 'pvolc', 'mena'];
-const isSmithRecipe = r => Object.keys(r.m).some(k => SMITH_MATS.includes(k));   // metal o mineral → herrero; cuero, madera y tela → artesana
+const isSmithRecipe = r => !r.art && Object.keys(r.m).some(k => SMITH_MATS.includes(k));   // los escudos (art) los hace la artesana aunque lleven metal   // metal o mineral → herrero; cuero, madera y tela → artesana
 const openHealer = () => (me.a === 'h9' && storyAmira()) ? null : openPanel('healer', '🧴 ' + KN('healer', 'Tiara, la curandera').toUpperCase());
 const openMage = () => openPanel('mage', '🔮 ELOWEN, LA MAGA');
 function goRoom() {
@@ -5893,13 +5910,14 @@ const PATRON_TIPS = [
   'Los animales huyen corriendo: solo puedes cazarlos con el arco, que se lleva a la espalda.' ];
 const PATRON_CHAT = ['¿Una partida de dados? ¿No? Pues déjame beber en paz.', 'Hip… ¿decías algo?', 'Esta cerveza está aguada. Como siempre.', 'Ayer vi a un tipo desnudo por la plaza. Este mundo está loco.', 'Hoy no tengo ganas de hablar, forastero.'];
 function talkPatron(f) { sfx('ui'); if (f.pat.lines) return showDialog([f.pat.lines[(Math.random()*f.pat.lines.length)|0]], null, f.pat.name); showDialog([Math.random() < .65 ? PATRON_TIPS[(Math.random()*PATRON_TIPS.length)|0] : PATRON_CHAT[(Math.random()*PATRON_CHAT.length)|0]], null, f.pat.name); }
-function buyTavern(k) { if (me.gold < TAVERN[k]) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa'); me.gold -= TAVERN[k]; sfx('coin'); give(k, 1); toast('🍺 Compras: ' + ITEMS[k].n); updateStats(); renderPanel(); renderInv(); save(); }
+function buyTavern(k) { if (me.gold < pB(TAVERN[k])) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa'); me.gold -= pB(TAVERN[k]); sfx('coin'); give(k, 1); toast('🍺 Compras: ' + ITEMS[k].n); updateStats(); renderPanel(); renderInv(); save(); }
 function openCook(b) { openPanel('cook', b && b.hostile ? '🔥 HOGUERA DEL CAMPAMENTO' : '🔥 HOGUERA DE LA ALDEA'); }
 const matText = m => Object.entries(m).map(([k, n]) => ITEMS[k].icon + ' ' + n + ' ' + ITEMS[k].n.toLowerCase() + ' (' + have(k) + ')').join(' · ');
 const hasMats = m => Object.entries(m).every(([k, n]) => have(k) >= n);
 const takeMats = m => { for (const [k, n] of Object.entries(m)) { me.inv[k] -= n; if (me.inv[k] <= 0) { delete me.inv[k]; delete me.dur[k]; } } };
 // todos los comerciantes compran: materiales a su precio y lo demás a un 40 % de lo que cuesta
-function sellPrice(k) {
+function sellPrice(k) { const v = sellPrice0(k); return v ? Math.max(1, Math.round(v*repSellF())) : 0; }   // con reputación en la ciudad, te pagan más
+function sellPrice0(k) {
   if (ITEMS[k] && ITEMS[k].kind === 'cloth') return 0;   // la ropa de tela del principio no se vende
   if (SELL[k]) return SELL[k];
   const r = RECIPES.find(q => q.o === k), base = SHOP[k] || (r ? r.g + Object.entries(r.m).reduce((a, [m, n]) => a + (SELL[m] || 1)*n, 0) : 0) || TAVERN[k] || HEAL_SHOP[k] || 0;
@@ -5956,7 +5974,7 @@ function renderPanel() {
   else if (panelKind === 'shop') {
     gl.innerHTML = '«¿Qué te llevas, forastero?» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
     addTabs(body, 'Comprar');
-    if (shopTab === 'buy') for (const k in SHOP) { const it = ITEMS[k]; body.append(row('#' + k, it.n + (SHOP_QTY[k] ? ' ×' + SHOP_QTY[k] : '') + ' — 🪙 ' + SHOP[k], it.d + (have(k) ? ' (tienes ' + have(k) + ')' : ''), 'Comprar', () => buy(k), me.gold < SHOP[k])); }
+    if (shopTab === 'buy') for (const k in SHOP) { const it = ITEMS[k]; body.append(row('#' + k, it.n + (SHOP_QTY[k] ? ' ×' + SHOP_QTY[k] : '') + ' — 🪙 ' + pB(SHOP[k]), it.d + (have(k) ? ' (tienes ' + have(k) + ')' : ''), 'Comprar', () => buy(k), me.gold < pB(SHOP[k]))); }
     else sellRows(body);
   } else if (panelKind === 'artisan') {
     gl.innerHTML = '«Cuero, madera y buena costura: mochilas, arcos, escudos y armaduras ligeras.» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
@@ -5973,7 +5991,7 @@ function renderPanel() {
     addTabs(body, 'Comprar');
     if (shopTab === 'sell') return sellRows(body);
     { const ok = (me.roomUntil || 0) > curTurn(); body.append(row('🗝️', 'Habitación para descansar — 🪙 ' + ROOM_PRICE, ok ? 'Ya tienes una habitación pagada hasta mañana. Sube por la escalera.' : 'Una cama limpia durante un día entero. Descansando allí te curas mucho más rápido.', ok ? 'Pagada' : 'Alquilar', rentRoom, ok || me.gold < ROOM_PRICE)); }
-    for (const k in TAVERN) { const it = ITEMS[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + TAVERN[k], it.d + ' (+' + it.food + '% comida)' + (have(k) ? ' · tienes ' + have(k) : ''), 'Comprar', () => buyTavern(k), me.gold < TAVERN[k])); }
+    for (const k in TAVERN) { const it = ITEMS[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + pB(TAVERN[k]), it.d + ' (+' + it.food + '% comida)' + (have(k) ? ' · tienes ' + have(k) : ''), 'Comprar', () => buyTavern(k), me.gold < pB(TAVERN[k]))); }
   } else if (panelKind === 'bin') {
     gl.innerHTML = 'Lo que tires aquí desaparece a los <b>5 minutos</b>. Hasta entonces puedes sacarlo.';
     const h = t => { const d = document.createElement('div'); d.className = 'stsec'; d.textContent = t; body.append(d); };
@@ -5987,19 +6005,19 @@ function renderPanel() {
       if (free > 1) body.lastChild.append(Object.assign(document.createElement('button'), { textContent:'Todo', onclick:() => binThrow(k, free) })); }
     if (!any) body.append(row('🤷', 'No llevas nada que tirar', 'Lo que tienes puesto o en la mano no se tira.'));
   } else if (panelKind === 'board') {
-    gl.innerHTML = 'Llevas <b></b> de 3 encargos · el tablón cambia cada hora'; gl.querySelector('b').textContent = (me.quests || []).length;
+    gl.innerHTML = 'Llevas <b></b> de 3 encargos · el tablón cambia cada hora<br><small></small>'; gl.querySelector('b').textContent = (me.quests || []).length; gl.querySelector('small').textContent = repTxt();
     const mine = me.quests || [];
     for (const q of mine) body.append(row('📌', questName(q) + ' — 🪙 ' + q.g, (q.t === 'kill' ? 'Llevas ' + q.got + '/' + q.n : 'Tienes ' + Math.min(have(q.k), q.n) + '/' + q.n) + (questDone(q) ? ' · ✔ Listo: ve a ver a la escribana' : ''), 'Dejar', () => { me.quests = mine.filter(x => x !== q); save(); renderPanel(); }));
     for (const q of questsOpen()) { if (mine.some(x => x.id === q.id)) continue;
       body.append(row('📜', questName(q) + ' — 🪙 ' + q.g, q.t === 'kill' ? 'Cuenta a partir de que lo aceptes.' : 'Tráeselo a la escribana, junto al tablón.', 'Aceptar', () => { if (mine.length >= 3) return toast('📋 Ya llevas 3 encargos'); me.quests = mine.concat([Object.assign({}, q, { got:0 })]); sfx('ui'); toast('📋 Aceptas: ' + questName(q)); save(); renderPanel(); }, mine.length >= 3)); }
   } else if (panelKind === 'mage') {
     gl.innerHTML = '«La magia no es para cualquiera. Ni para cualquier bolsillo.» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
-    for (const k in MAGE_SHOP) { const it = ITEMS[k], sp = MAGIC_W[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + MAGE_SHOP[k], (sp ? SPELLS[sp].ic + ' ' + SPELLS[sp].n + ' (vuelve en ' + SPELLS[sp].cd + ' s) · ' : '') + it.d + (have(k) ? ' (lo tienes)' : ''), 'Comprar', () => buyMage(k), me.gold < MAGE_SHOP[k])); }
+    for (const k in MAGE_SHOP) { const it = ITEMS[k], sp = MAGIC_W[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + pB(MAGE_SHOP[k]), (sp ? SPELLS[sp].ic + ' ' + SPELLS[sp].n + ' (vuelve en ' + SPELLS[sp].cd + ' s) · ' : '') + it.d + (have(k) ? ' (lo tienes)' : ''), 'Comprar', () => buyMage(k), me.gold < pB(MAGE_SHOP[k]))); }
   } else if (panelKind === 'healer') {
     gl.innerHTML = '«Hierbas, vendas y paciencia, criatura.» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
     addTabs(body, 'Comprar');
     if (shopTab === 'sell') return sellRows(body);
-    for (const k in HEAL_SHOP) { if (k === 'antidoto' && !(isHouse(me.a) && interiors[+me.a.slice(1)].antidote)) continue; const it = ITEMS[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + HEAL_SHOP[k], it.d + (have(k) ? ' (tienes ' + have(k) + ')' : ''), 'Comprar', () => buyHeal(k), me.gold < HEAL_SHOP[k])); }
+    for (const k in HEAL_SHOP) { if (k === 'antidoto' && !(isHouse(me.a) && interiors[+me.a.slice(1)].antidote)) continue; const it = ITEMS[k]; body.append(row('#' + k, it.n + ' — 🪙 ' + pB(HEAL_SHOP[k]), it.d + (have(k) ? ' (tienes ' + have(k) + ')' : ''), 'Comprar', () => buyHeal(k), me.gold < pB(HEAL_SHOP[k]))); }
     const cost = healCost();
     body.append(row('💚', 'Que te cure ella — 🪙 ' + cost, me.hp >= MAXHP ? 'Estás sano como una manzana.' : 'Te deja la vida al máximo y te cierra las heridas.', 'Curarme', healMe, me.hp >= MAXHP && !me.bleed || me.gold < cost));
   } else if (panelKind === 'guild') { renderGuildPanel(body, gl);
@@ -6038,18 +6056,18 @@ function cookFireAnim(cv) {   // la hoguera del menú de cocina, ardiendo de ver
   }
   requestAnimationFrame(draw);
 }
-function buyHeal(k) { if (me.gold < HEAL_SHOP[k]) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa'); me.gold -= HEAL_SHOP[k]; sfx('coin'); give(k, 1); toast('🧴 Compras: ' + ITEMS[k].n); updateStats(); renderPanel(); renderInv(); save(); }
+function buyHeal(k) { if (me.gold < pB(HEAL_SHOP[k])) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa'); me.gold -= pB(HEAL_SHOP[k]); sfx('coin'); give(k, 1); toast('🧴 Compras: ' + ITEMS[k].n); updateStats(); renderPanel(); renderInv(); save(); }
 const healCost = () => { const m = Math.max(0, MAXHP - me.hp); return Math.max(1, Math.ceil(m*.5 + m*m*.06)); };   // cuanto más herido, más cara (y más que proporcional)
 function healMe() { const cost = healCost(); if (me.gold < cost) return; me.gold -= cost; me.hp = MAXHP; me.bleed = false; sfx('coin'); fx(me.x, me.y, '💚', '#9fe0b0'); toast('💚 La curandera te deja como nuevo'); updateStats(); renderPanel(); publish(); save(); }
 function buyMage(k) {
-  if (me.gold < MAGE_SHOP[k]) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa');
-  me.gold -= MAGE_SHOP[k]; give(k, 1); sfx('coin'); toast('🔮 Elowen te entrega ' + ITEMS[k].icon + ' ' + ITEMS[k].n + (MAGIC_W[k] ? '. Equípatelo como arma y usa ✨' : '')); updateStats(); renderInv(); renderPanel(); save();
+  if (me.gold < pB(MAGE_SHOP[k])) return; if (!fits(k, 1)) return toast('🎒 No te cabe en la bolsa');
+  me.gold -= pB(MAGE_SHOP[k]); give(k, 1); sfx('coin'); toast('🔮 Elowen te entrega ' + ITEMS[k].icon + ' ' + ITEMS[k].n + (MAGIC_W[k] ? '. Equípatelo como arma y usa ✨' : '')); updateStats(); renderInv(); renderPanel(); save();
 }
 function buy(k) {
-  if (me.gold < SHOP[k]) return;
+  if (me.gold < pB(SHOP[k])) return;
   const q = SHOP_QTY[k] || 1;
   if (!fits(k, q)) return toast('🎒 No te cabe en la bolsa. Haz hueco primero');
-  me.gold -= SHOP[k]; sfx('coin'); give(k, q); toast('🛒 Compras: ' + ITEMS[k].n + (q > 1 ? ' ×' + q : ''));
+  me.gold -= pB(SHOP[k]); sfx('coin'); give(k, q); toast('🛒 Compras: ' + ITEMS[k].n + (q > 1 ? ' ×' + q : ''));
   // ya no se equipa solo: lo eliges tú desde la mochila
   updateStats(); renderPanel(); renderInv(); renderQuick(); publish(); save();
 }
@@ -8240,9 +8258,12 @@ function drawHuman(c, S, opt) {
   if (opt.sheath) drawSheath(opt.sheath, rear);
   if (opt.toolHang) drawToolHang(opt.toolHang, rear);
   if ((!rear || opt.heldOnTop) && opt.front) opt.front();   // el arma en la mano se ve aunque estés de espaldas (cuchillo, palo…)
+  if (opt.blocking && opt.shield) blockShield(opt);   // BLOQUEANDO: el escudo, sea cual sea, grande y delante del cuerpo, con un destello de barrera
+  else {
   if (opt.guard && opt.shield && !opt.rear) { ctx.save(); if (opt.blocking) { ctx.translate(9, -4); ctx.scale(1.45, 1.45); ctx.translate(2, 3); } else { ctx.translate(4.5, -1.5); ctx.scale(1.18, 1.18); ctx.translate(2, 3); } }   // en guardia: el escudo alzado delante del pecho (bloqueando: adelantado y más grande)
   if (opt.shield && shKind(opt)) knightShield(opt); else if (opt.shield) { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.arc(-11, -20, 6.5, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(-11, -20, 2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a727c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(-11, -20, 6, 0, 7); ctx.stroke(); } }
   if (opt.guard && opt.shield && !opt.rear) ctx.restore();
+  }
   if (opt.cover) { ctx.fillStyle = rgb(opt.skin); ctx.fillRect(-7, -39, 6, 4); ctx.fillRect(1, -39, 6, 4); ctx.fillRect(-9, -36, 3, 10); ctx.fillRect(6, -36, 3, 10);
     if (!INK) { ctx.fillStyle = 'rgba(230,60,70,.7)'; ctx.fillRect(-6, -33, 3, 2); ctx.fillRect(3, -33, 3, 2); ctx.fillStyle = '#9fd0ff'; ctx.fillRect(8, -44 + (performance.now()/60 % 8), 2, 3); } }
   if (opt.vomit && !INK) { ctx.fillStyle = '#9ab83a'; ctx.fillRect(1, -31, 4, 3); }
@@ -8272,6 +8293,16 @@ function drawSheath(w, rear) {
   if (!INK) { ctx.fillStyle = '#2e1c0c'; ctx.beginPath(); ctx.arc(hx, hy, 1.8, 0, 7); ctx.fill(); }   // anilla que lo sujeta
 }
 // el aspecto del escudo lo da el propio escudo (0 madera, 1 hierro, 2 hielo, 3 fuego); los PNJ caballeros, como siempre
+function roundShield() { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.arc(-11, -20, 6.5, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(-11, -20, 2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a727c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(-11, -20, 6, 0, 7); ctx.stroke(); } }
+function blockShield(opt) {
+  const t = performance.now()/1000, k = shKind(opt);
+  ctx.save(); ctx.translate(opt.flip ? -2 : 2, -21); ctx.scale(1.7, 1.7); ctx.translate(11, 20);   // el escudo, centrado delante del pecho y más grande
+  if (k) knightShield(Object.assign({}, opt, { shield:true })); else roundShield();
+  ctx.restore();
+  if (!INK) { const a = .45 + .25*Math.sin(t*10);   // la barrera: un arco de luz delante del escudo
+    ctx.save(); ctx.strokeStyle = 'rgba(210,235,255,' + a.toFixed(2) + ')'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(opt.flip ? -2 : 2, -21, 15, 18, 0, -1.2, 1.2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (a*.6).toFixed(2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(opt.flip ? -2 : 2, -21, 18, 21, 0, -1, 1); ctx.stroke(); ctx.restore(); }
+}
 const shKind = opt => opt.shK !== undefined ? opt.shK : opt.knight ? (opt.fire ? 3 : opt.ice ? 2 : 1) : 0;
 function knightShield(opt) {   // escudo de caballero en forma de blasón
   if (!opt.shield) return;
@@ -8593,7 +8624,7 @@ function drawPerson(o, x, y, you) {
     }
   }
   opt.flip = !!o.fl; opt.rear = !!o.rear; if (o === me && me.view) opt.view = me.view;   // mira hacia donde va: en 8 direcciones
-  if (o === me && me.blocking && m === 'fight') opt.blocking = true;
+  if ((o === me ? me.blocking : !!(o.pr && o.pr.bk === 1)) && m === 'fight') opt.blocking = true;   // los demás también te ven bloquear
   if (m === 'fight' && !opt.bowAim) { opt.guard = true; if (w === 'fist' && !opt.handBusy0) { opt.box = true; opt.front = null; opt.handBusy = false; opt.heldOnTop = false; } }   // desenvainado: en guardia (sin arma, de boxeo)
   if (o === me && rolling()) { opt.roll = (performance.now() - me.rollT0)/ROLL_MS; opt.rollBack = (me.rollFlip !== !!opt.flip); opt.guard = false; opt.moving = false; opt.ball = opt.roll > .2 && opt.roll < .8; }
   opt.run = m !== 'fight' && moving;   // en modo pelea anda con el arma en la mano; si no, corre con ella guardada
@@ -8680,7 +8711,12 @@ function drawPerson(o, x, y, you) {
       ctx.restore(); }
     if (you) drawCasting();
     if (you && (me.aegisUntil || 0) > Date.now()) { const pu = .5 + .5*Math.sin(performance.now()/180); ctx.save(); ctx.strokeStyle = 'rgba(190,225,255,' + (.55 + .3*pu) + ')'; ctx.fillStyle = 'rgba(160,210,255,.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 18, 17, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
-    if (you) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(base[0], base[1], 11, 5, 0, 0, 7); ctx.stroke(); }
+    if (you) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(base[0], base[1], 11, 5, 0, 0, 7); ctx.stroke();
+      // hacia dónde miras: una flecha en el borde del círculo, en la dirección de tu último paso (en el suelo, en perspectiva)
+      const d = me.dir || [0, 1], L = Math.hypot(d[0], d[1]) || 1, ux = d[0]/L, uy = d[1]/L, sx = (ux - uy)*.7071, sy = (ux + uy)*.7071*.5, n = Math.hypot(sx, sy) || 1, ax = sx/n, ay = sy/n;
+      const ex = base[0] + (ux - uy)*.7071*12.5, ey = base[1] + (ux + uy)*.7071*6, px = -ay, py = ax;
+      ctx.fillStyle = 'rgba(255,236,170,.95)'; ctx.strokeStyle = 'rgba(40,26,10,.85)'; ctx.lineWidth = 1.1; ctx.beginPath();
+      ctx.moveTo(ex + ax*6, ey + ay*6); ctx.lineTo(ex + px*3.4, ey + py*3.4); ctx.lineTo(ex - px*3.4, ey - py*3.4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   });
 }
 // los enemigos se giran hacia quien tienen más cerca (tú u otro jugador) cuando están en pelea
@@ -9245,7 +9281,10 @@ function drawInterior(hid, list, now) {
       K ? { armor:kn ? 2 : 1, helm:kn ? 2 : 1, legsA:kn ? 2 : 1, knight:kn, shield:kn && (f.x + f.y) % 2 === 1, beltOn:true, sheath:f.pat.bow ? null : (kn ? 'espada' : 'cuchillo'), bowBack:!!f.pat.bow, quiver:!!f.pat.bow }
         : { handBusy:true, front:() => { ctx.fillStyle = '#d8a440'; ctx.fillRect(6, -26, 6, 8); ctx.fillStyle = '#fff6dc'; ctx.fillRect(6, -27, 6, 2); } }));
     if (!INK) overlays.push(() => label(p, f.pat.name.split(',')[0], '#f3d58a', 46));
-  }}); else list.push({ k: f.x + f.w + f.y + f.d - 1.1, x: f.x, draw: () => drawFurn(f, now) });
+  }}); else list.push({ k: f.x + f.w + f.y + f.d - 1.1, x: f.x, draw: () => { drawFurn(f, now);
+    if (f.board) { const c = iso(f.x + .5, f.y + .5), t = up(c, f.h + 2);   // el tablón: papeles clavados y su rótulo
+      if (!INK) { for (const [dx, dy, col] of [[-6, -6, '#f3ead0'], [1, -8, '#e8d8b0'], [-3, 1, '#f6efe0'], [4, 0, '#efe2c2']]) { ctx.fillStyle = col; ctx.fillRect(t[0] + dx, t[1] + dy, 5, 6); ctx.fillStyle = '#c0392b'; ctx.fillRect(t[0] + dx + 2, t[1] + dy, 1.2, 1.2); }
+        overlays.push(() => label(c, '📋 Misiones', '#ffd166', f.h + 22)); } } } });
   if (it.shop) list.push({ k: 1 + 2.5 - .5, x: 2.5, draw: () => { // el mercader detrás del mostrador
     const p = iso(3.5, 1.5);
     const sh = dlg && shopShameWho === 'merchant';
@@ -10854,7 +10893,7 @@ function padPress(dx, dy) {   // con el teclado el pomo se inclina hacia esa dir
   el('spellBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); castSpell(); });
   { const B = el('blockBtn'); B.addEventListener('pointerdown', e => { e.preventDefault(); try { B.setPointerCapture(e.pointerId); } catch (er) {} setBlock(true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) B.addEventListener(ev, () => setBlock(false)); }
   el('tgtBtn').addEventListener('pointerdown', e => { e.preventDefault(); cycleTarget(); });
-  el('pickBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (pickNear()) return; const bu = me.mode === 'fight' && bushNear(); if (bu) { toolFight = true; try { gather(bu); } finally { toolFight = false; } } });
+  el('pickBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (pickNear()) return; const bu = bushNear(); if (bu) { toolFight = true; try { gather(bu); } finally { toolFight = false; } } });
   el('talkBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); talkNear(); });
   el('qbag').addEventListener('click', e => { e.stopPropagation(); el('invBtn').click(); });
   el('gatherBtn').addEventListener('pointerdown', e => { e.preventDefault(); if (pickNear()) return; const bu = bushNear(); if (bu) { toolFight = true; try { gather(bu); } finally { toolFight = false; } } });
