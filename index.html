@@ -2110,7 +2110,12 @@ const interiors = [
     Object.assign(F(0,4,1,1,0,'#000','',''), { pat:{ name:'Gorvald, el viejo minero', skin:[210,160,120], coat:[96,84,70], hair:'#bbbbbb' } }),
     Object.assign(F(6,4,1,1,0,'#000','',''), { pat:{ name:'Lyssandra, la cazadora', skin:[190,140,100], coat:[70,96,62], hair:'#6a3a1a' } }),
     Object.assign(F(0,2,1,1,0,'#000','',''), { pat:{ name:'Kaelen, el mercenario', skin:[176,124,90], coat:[120,48,40], hair:'#2a1a10' } }) ]}];
+// El tablón de misiones y Mirna, la escribana, se mudan dentro de la Casa del Gremio (los objetos de fuera se quedan sin colocar,
+// para no cambiar el número de los demás)
+for (const o of [BOARD, CLERK]) if (o) { if (OB[idx(o.x, o.y)] === o.id) OB[idx(o.x, o.y)] = -1; o.gone = true; }
 interiors.push({ floor:'#6e5a48', wall:'#cfc6b4', guild:true, items:[   // 6: casa del gremio
+    Object.assign(F(3,0,1,1,26,'#8a5a30','📋','El tablón de misiones. Los encargos cambian cada hora.'), { board:true }),
+    Object.assign(F(4,0,1,1,0,'#000','',''), { pat:{ name:'Mirna, la escribana', skin:[226,186,150], coat:[70,96,130], hair:'#8a4a22', kit:'', clerk:true, lines:null } }),
     F(1,2,4,1,16,'#5a3a22','📜','El registro del gremio. Aquí se fundan los gremios y se apuntan sus miembros.'),
     F(0,0,1,2,30,'#5a5048','🏦','La caja fuerte del banco del gremio. Ohara te guarda aquí hasta 50 huecos de cosas.'),
     F(6,0,1,1,34,'#7d7d85','🔥','La chimenea del salón del gremio.'),
@@ -2455,7 +2460,10 @@ const ITEMS = {
   bsol:{ n:'Bastón del Sol', icon:'🌞', dur:1200, kind:'weapon', d:'El bastón de Ra. Lanza bolas de fuego hasta 5 casillas sin gastar flechas. Su daño crece con tu Magia, que sube usándolo. Se lleva con las dos manos.' },
   arco:{ n:'Arco', icon:'🏹', dur:60, kind:'weapon', d:'Daño 2-3. Dispara hasta 5 casillas. Gasta flechas. Se lleva a la espalda y es lo único con lo que puedes cazar animales.' },
   flechas:{ n:'Flechas', icon:'➶', kind:'mat', d:'Munición del arco.' },
-  escudo:{ n:'Escudo', icon:'🛡️', dur:40, kind:'gear', d:'Con el arma desenvainada bloquea a veces un golpe entero. No con armas de dos manos.' },
+  escudo:{ n:'Escudo de madera', icon:'🛡️', dur:40, kind:'gear', d:'Con el arma desenvainada para el 15 % de los golpes sin bloquear, y todos si mantienes pulsado 🛡️. No con armas de dos manos. Hay versiones de hierro, hielo y fuego en la herrería.' },
+  escudoh:{ n:'Escudo de hierro', icon:'🛡️', dur:70, kind:'gear', d:'Blasón de acero. Para más golpes que el de madera (20 % sin bloquear) y aguanta más. Se forja en la herrería.' },
+  escudohi:{ n:'Escudo de hielo', icon:'🛡️', dur:100, kind:'gear', d:'Hielo encantado. Para el 22 % de los golpes sin bloquear y aguanta mucho más que el de hierro. Se forja en la herrería.' },
+  escudof:{ n:'Escudo de fuego', icon:'🛡️', dur:130, kind:'gear', d:'Obsidiana con brasas. El mejor: para el 25 % de los golpes sin bloquear y es el que más dura. Se forja en la herrería.' },
   acuero:{ n:'Armadura de cuero', icon:'🦺', dur:40, kind:'gear', d:'Pieza del pecho. Protege un poco (con casco y pantalones de cuero, casi 1 de daño menos por golpe). Abriga: necesaria en la nieve.' },
   ccuero:{ n:'Casco de cuero', icon:'🪖', dur:30, kind:'gear', d:'Protege la cabeza. Suma a la armadura.' },
   lcuero:{ n:'Pantalones de cuero', icon:'👖', dur:30, kind:'gear', d:'Protegen las piernas. Suman a la armadura.' },
@@ -2610,6 +2618,7 @@ const RECIPES = [
   { o:'lcuero',   g:4,  m:{ cuero:2, fibra:1 } },
   { o:'gcuero',   g:3,  m:{ cuero:1, fibra:1 } },
   { o:'ahierro',  g:30, m:{ hierro:5, cuero:2 } },
+  { o:'escudoh',  g:18, m:{ hierro:3, madera:2, cuero:1 } },
   { o:'chierro',  g:12, m:{ hierro:2, cuero:1 } },
   { o:'lhierro',  g:12, m:{ hierro:2, cuero:1 } },
   { o:'ghierro',  g:9,  m:{ hierro:1, cuero:1 } },
@@ -2620,12 +2629,14 @@ const RECIPES = [
   { o:'ehielo',   g:16, m:{ hielo:3, hierro:1, cuero:1 } },
   { o:'hhielo',   g:14, m:{ hielo:3, madera:2 } },
   { o:'ahielo',   g:28, m:{ hielo:6, hierro:2, cuero:2 } },
+  { o:'escudohi', g:24, m:{ hielo:4, hierro:2, cuero:1 } },
   { o:'chielo',   g:12, m:{ hielo:2, hierro:1 } },
   { o:'lhielo',   g:12, m:{ hielo:2, hierro:1 } },
   { o:'ghielo',   g:10, m:{ hielo:1, hierro:1 } },
   { o:'evolc',    g:24, m:{ pvolc:4, hielo:1, hierro:1 } },
   { o:'hvolc',    g:20, m:{ pvolc:4, hielo:1, madera:2 } },
   { o:'avolc',    g:40, m:{ pvolc:8, hielo:2, cuero:2 } },
+  { o:'escudof',  g:34, m:{ pvolc:5, hierro:2, cuero:1 } },
   { o:'cvolc',    g:16, m:{ pvolc:3, hielo:1 } },
   { o:'lvolc',    g:16, m:{ pvolc:3, hielo:1 } },
   { o:'gvolc',    g:14, m:{ pvolc:2, hielo:1 } } ];   // la ropa normal ya no la hace el artesano (te la da Thoren)
@@ -3217,7 +3228,7 @@ function makeTorch() {   // sin herramientas, en cualquier sitio
 function setTorch(on) {
   if (on && !have('antorcha')) return;
   if (on && (NOSHIELD.includes(me.weapon) || (WPN[me.weapon] && WPN[me.weapon].two))) return toast('🔦 Con un arma de dos manos no puedes llevar la antorcha');
-  me.torch = !!on; if (on) { sfx('stepWood'); toast('🔥 Enciendes la antorcha' + (have('escudo') ? ': el escudo va a la espalda' : '')); } else toast('🌑 Apagas la antorcha');
+  me.torch = !!on; if (on) { sfx('stepWood'); toast('🔥 Enciendes la antorcha' + (shieldItem() ? ': el escudo va a la espalda' : '')); } else toast('🌑 Apagas la antorcha');
   if (on && me.blocking) setBlock(false); invSel = null; renderInv(); publish(); save();
 }
 setInterval(() => { if (!started || !torchLit() || me.hp <= 0) return;   // la antorcha se consume mientras arde (unos 5 minutos: una noche)
@@ -4681,13 +4692,13 @@ function hurtMe(d, msg, opt) {
   if (d > 0) impactFX(me.fx, me.fy, 'hurt', d);
   if ((opt.npc || opt.pvp || opt.trap) && (me.aegisUntil || 0) > Date.now()) { me.aegisUntil = 0; fx(me.x, me.y, '🛡️', '#cfe6ff'); sfx('clang', .7); { const p = iso(me.fx + .5, me.fy + .5); sparkBurst(p[0], p[1] - 22, 18, 'rgba(200,230,255,A)'); } return toast('🛡️ La égida para el golpe y se deshace'); }
   if (performance.now() < (me.invulnUntil || 0)) return;   // recién revivido: nada te toca durante unos segundos
-  if ((opt.npc || opt.pvp) && me.mode === 'fight' && hasShield() && (me.blocking || Math.random() < .15)) {   // bloqueando con el escudo paras el golpe entero (sin bloquear, a veces)
+  if ((opt.npc || opt.pvp) && me.mode === 'fight' && hasShield() && (me.blocking || Math.random() < (SHIELD_P[shieldItem()] || .15))) {   // bloqueando con el escudo paras el golpe entero (sin bloquear, a veces)
     effects.push({ x:me.x, y:me.y, text:'¡BLOCK!', color:'#9fd0ff', t0:performance.now(), a:me.a, big:true }); shake(3); { const sp = iso(me.fx + .5, me.fy + .5); sparkBurst(sp[0] - 8, sp[1] - 22, 8, 'rgba(200,230,255,A)'); }
-    wear('escudo'); wear('escudo'); if (d >= 4) wear('escudo'); sfx('stone', .8); /* parar un golpe castiga el escudo */ fx(me.x, me.y, '🛡️', '#fff'); word(me.x, me.y, 'stone'); toast('🛡️ ¡Bloqueas el golpe con el escudo!'); return;
+    { const sk = shieldItem(); wear(sk); wear(sk); if (d >= 4) wear(sk); } sfx('stone', .8); /* parar un golpe castiga el escudo */ fx(me.x, me.y, '🛡️', '#fff'); word(me.x, me.y, 'stone'); toast('🛡️ ¡Bloqueas el golpe con el escudo!'); return;
   }
   const ar = armorOf();
   if ((opt.npc || opt.pvp || opt.trap) && (ar || helmOf() || legsOf() || glovesOf())) { /* cualquier pieza protege, también los guantes solos */ const cut = armorCut(); if (cut > 0) { d = Math.max(1, d - cut); sfx('stone', .35); } wearPieces(); }   // la armadura quita daño pero cada golpe hace al menos 1
-  if (opt.npc || opt.pvp) { if (have('cinturon')) wear('cinturon'); if (have('mochila') && Math.random() < .6) wear('mochila'); if (have('panuelo') && Math.random() < .6) wear('panuelo'); if (me.mode === 'fight' && hasShield() && Math.random() < .5) wear('escudo'); }   // los golpes gastan el cinturón, y el escudo aunque no pare
+  if (opt.npc || opt.pvp) { if (have('cinturon')) wear('cinturon'); if (have('mochila') && Math.random() < .6) wear('mochila'); if (have('panuelo') && Math.random() < .6) wear('panuelo'); if (me.mode === 'fight' && hasShield() && Math.random() < .5) wear(shieldItem()); }   // los golpes gastan el cinturón, y el escudo aunque no pare
   me.hp -= d; me.lastHurtT = curTurn(); me.lastCause = String(msg || ''); skyOn = false; shake(4 + d*2);
   sfx('chof'); sfx('hurt'); bloodSpray(me.x, me.y, 8 + d*5); hurtFlash = performance.now(); try { if (navigator.vibrate && VIBRA) navigator.vibrate(40 + d*15); } catch (e) {}
   fx(me.x, me.y, '-' + d, '#ff6b7a'); toast(msg + ' (-' + d + ')');
@@ -4940,13 +4951,16 @@ const FIRE_FOE = k => k === 'slime' || k === 'fuego' || k === 'golem';
 const icePieces = () => [armorOf(), helmOf(), legsOf(), glovesOf()].filter(k => k && /hielo$/.test(k)).length;   // cada pieza de hielo, también los guantes, resta 1 al daño de las criaturas de fuego
 const NOSHIELD = ['arco', 'lanza', 'lpiedra'];   // el arco y las lanzas se usan con las dos manos: sin escudo
 const torchLit = () => !!me.torch && have('antorcha') > 0;
-const hasShield = () => have('escudo') && !torchLit() && !(WPN[me.weapon] && WPN[me.weapon].two) && !NOSHIELD.includes(me.weapon);
+// ESCUDOS: el de madera, el de hierro, el de hielo y el de fuego. Se lleva el mejor que tengas; su aspecto es el suyo (antes el de madera cambiaba según la armadura)
+const SHIELDS = ['escudof', 'escudohi', 'escudoh', 'escudo'], SHIELD_P = { escudo:.15, escudoh:.2, escudohi:.22, escudof:.25 };
+const shieldItem = () => SHIELDS.find(k => have(k)) || null;
+const hasShield = () => !!shieldItem() && !torchLit() && !(WPN[me.weapon] && WPN[me.weapon].two) && !NOSHIELD.includes(me.weapon);
 const eqPackX = () => [have('mochila') ? 1 : 0];
 const eqPack = () => {
   const belt = have('cinturon') ? 1 : 0, bi = belt ? me.belt : [];
   const hip = bi.includes('evolc') && me.weapon !== 'evolc' ? 3 : bi.includes('hvolc') && me.weapon !== 'hvolc' ? 4 : bi.includes('espada') && me.weapon !== 'espada' ? 2 : bi.includes('cuchillo') && me.weapon !== 'cuchillo' ? 1 : 0;
-  return [have('camisa') ? 1 : 0, have('pantalones') ? 1 : 0, have('zapatos') ? 1 : 0, ({ avolc:3, ahierro:2, acuero:1, ahielo:4, agarra:0, aescama:2, aascua:3, aoso:1, acobra:2 })[armorOf()] || 0, hasShield() ? 1 : have('escudo') ? 2 : 0,
-          belt, have('flechas') ? 1 : 0, have('arco') && !me.bowOff && me.weapon !== 'arco' ? 1 : 0, hip, bi.some(k => k && ITEMS[k].kind === 'food') ? 1 : 0, have('mochila') ? 1 : 0, have('panuelo') ? 1 : 0, PIECE_CODE(helmOf()), PIECE_CODE(legsOf()), toolOn('hacha') ? 1 : toolOn('pico') ? 2 : 0, PIECE_CODE(glovesOf()), torchLit() ? 1 : 0, ({ aaprendiz:1, ahechicero:2, aarchimago:3 })[armorOf()] || 0, ({ aoso:1, acobra:2 })[armorOf()] || 0, (me.cos && me.cos.pet) || 0, (me.cos && me.cos.aura) || 0, ({ caprendiz:1, chechicero:2, carchimago:3 })[helmOf()] || 0, armorOf() === 'agarra' ? 1 : 0];
+  return [have('camisa') ? 1 : 0, have('pantalones') ? 1 : 0, have('zapatos') ? 1 : 0, ({ avolc:3, ahierro:2, acuero:1, ahielo:4, agarra:0, aescama:2, aascua:3, aoso:1, acobra:2 })[armorOf()] || 0, hasShield() ? 1 : shieldItem() ? 2 : 0,
+          belt, have('flechas') ? 1 : 0, have('arco') && !me.bowOff && me.weapon !== 'arco' ? 1 : 0, hip, bi.some(k => k && ITEMS[k].kind === 'food') ? 1 : 0, have('mochila') ? 1 : 0, have('panuelo') ? 1 : 0, PIECE_CODE(helmOf()), PIECE_CODE(legsOf()), toolOn('hacha') ? 1 : toolOn('pico') ? 2 : 0, PIECE_CODE(glovesOf()), torchLit() ? 1 : 0, ({ aaprendiz:1, ahechicero:2, aarchimago:3 })[armorOf()] || 0, ({ aoso:1, acobra:2 })[armorOf()] || 0, (me.cos && me.cos.pet) || 0, (me.cos && me.cos.aura) || 0, ({ caprendiz:1, chechicero:2, carchimago:3 })[helmOf()] || 0, armorOf() === 'agarra' ? 1 : 0, ({ escudoh:1, escudohi:2, escudof:3 })[shieldItem()] || 0];   // 23: qué escudo es
 };
 window.giveItem = (...a) => give(...a);
 function give(k, n, noDrop) {
@@ -5353,6 +5367,8 @@ function talkTarget() {
   if (isHouse(me.a)) {
     const hid = +me.a.slice(1), I = interiors[hid];
     return neighbors((x, y) => { const f = furnitureAt(hid, x, y); if (!f) return null;
+      if (f.pat && f.pat.clerk) return { f, run:() => talkClerk({ name:f.pat.name }) };
+      if (f.board) return { f, run:openBoard };
       if (f.pat) return { f, run:() => talkPatron(f) };
       if (I.shop && f.e === '🪙') return { f, run:openShop }; if (I.smith && f.e === '🔨') return { f, run:openSmith }; if (I.smith && f.e === '🔥') return { f, run:openSmelter }; if (I.artisan && f.e === '🧵') return { f, run:openArtisan };
       if (I.mage && f.e === '🔮') return { f, run:openMage }; if (I.auction && f.e === '⚖️') return { f, run:talkAuction }; if (I.bank && f.e === '🏦') return { f, run:openBank };
@@ -5498,11 +5514,12 @@ function row(icon, name, sub, btnLabel, onClick, disabled) {
 // =====================================================================
 //  BOLSA CON ESPACIO LIMITADO Y EQUIPO
 // =====================================================================
-const WEARABLE = ['camisa','pantalones','zapatos','cinturon','mochila','escudo','panuelo'];
+const WEARABLE = ['camisa','pantalones','zapatos','cinturon','mochila','escudo','escudoh','escudohi','escudof','panuelo'];
 const STACK = k => ITEMS[k].dur ? 1 : k === 'flechas' ? 30 : 20;
 const bagCap = () => have('mochila') ? 20 : 10;
 function wornCount(k) {
   const n = have(k); if (!n) return 0;
+  if (SHIELDS.includes(k)) return shieldItem() === k ? 1 : 0;   // solo el escudo que llevas; los demás van en la bolsa
   if (WEARABLE.includes(k)) return 1;
   if (k === 'antorcha' && torchLit()) return 1;   // la antorcha encendida va en la mano
   if (k === 'cristal') return n;   // el cristal de regreso va en el HUD: no ocupa sitio en la bolsa
@@ -5703,7 +5720,7 @@ function renderInv() {
   const pv = document.createElement('div'); pv.className = 'pvwrap'; drawEqPreview(); pv.append(pvCv);
   const slots = document.createElement('div'); slots.className = 'eqslots';
   const S = (label, k, ph) => { const c = invCell(k && have(k) ? k : null, 1, { label, ph, sel:'eq:' + k, cls:'eq' }); c.dataset.slot = label; c.disabled = false; slots.append(c); };
-  S('Arma', me.weapon !== 'fist' ? me.weapon : null, '👊'); S('Espalda', have('arco') && !me.bowOff && me.weapon !== 'arco' ? 'arco' : null, '🗡️'); S('Herramienta', toolOn(me.tool) ? me.tool : null, '⛏️'); S('Escudo', 'escudo', '🛡️'); S('Casco', helmOf(), '🪖'); S('Armadura', armorOf(), '🦺'); S('Piernas', legsOf(), '👖'); S('Guantes', glovesOf(), '🧤');
+  S('Arma', me.weapon !== 'fist' ? me.weapon : null, '👊'); S('Espalda', have('arco') && !me.bowOff && me.weapon !== 'arco' ? 'arco' : null, '🗡️'); S('Herramienta', toolOn(me.tool) ? me.tool : null, '⛏️'); S('Escudo', shieldItem() || 'escudo', '🛡️'); S('Casco', helmOf(), '🪖'); S('Armadura', armorOf(), '🦺'); S('Piernas', legsOf(), '👖'); S('Guantes', glovesOf(), '🧤');
   S('Cinturón', 'cinturon', '🎗️'); S('Mochila', 'mochila', '🎒'); S('Cara', 'panuelo', '🧣');
   eq.append(pv, slots); body.append(eq);
   if (have('cinturon')) { const br = document.createElement('div'); br.className = 'beltrow'; br.innerHTML = '<span>Cinturón</span>'; me.belt.forEach((k, j) => { const c = invCell(k && have(k) ? k : null, k ? Math.min(have(k), ITEMS[k].kind === 'food' ? 5 : have(k)) : 0, { ph:'·', sel:'eq:' + k, cls:'small' }); c.dataset.belt = j; br.append(c); }); body.append(br); }
@@ -7972,7 +7989,7 @@ function drawHuman(c, S, opt) {
   if (opt.back2) { ctx.save(); ctx.translate(PK ? 3 : 1, PK ? -3 : 0); drawWeapon([0, 0], opt.back2, false); ctx.restore(); }   // segunda arma, cruzada a la espalda
   if (opt.back && !PK) opt.back();
   if (opt.shieldBack) { ctx.save(); if (PK) { ctx.translate(11, -1.5); ctx.scale(.95, .95); } else { ctx.translate(-3, -1); ctx.rotate(-.18); }
-    if (opt.knight) knightShield(Object.assign({}, opt, { shield:true }));
+    if (shKind(opt)) knightShield(Object.assign({}, opt, { shield:true }));
     else { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.arc(-11, -21, 7.5, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#6e4624'; ctx.fillRect(-18, -22, 14, 1.4); ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(-11, -21, 2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a727c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(-11, -21, 7, 0, 7); ctx.stroke(); } }
     ctx.restore();
     if (PK) { if (!INK && rear) for (const sx of [-4.5, 3.5]) { ctx.fillStyle = '#4a2e14'; ctx.fillRect(sx, -30, 1.6, 15); ctx.fillStyle = '#e0b44a'; ctx.fillRect(sx - .5, -24, 2.6, 2.2); } }   // atado encima de la mochila con sus correas
@@ -8211,7 +8228,7 @@ function drawHuman(c, S, opt) {
   if (opt.toolHang) drawToolHang(opt.toolHang, rear);
   if ((!rear || opt.heldOnTop) && opt.front) opt.front();   // el arma en la mano se ve aunque estés de espaldas (cuchillo, palo…)
   if (opt.guard && opt.shield && !opt.rear) { ctx.save(); if (opt.blocking) { ctx.translate(9, -4); ctx.scale(1.45, 1.45); ctx.translate(2, 3); } else { ctx.translate(4.5, -1.5); ctx.scale(1.18, 1.18); ctx.translate(2, 3); } }   // en guardia: el escudo alzado delante del pecho (bloqueando: adelantado y más grande)
-  if (opt.shield && opt.knight) knightShield(opt); else if (opt.shield) { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.arc(-11, -20, 6.5, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(-11, -20, 2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a727c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(-11, -20, 6, 0, 7); ctx.stroke(); } }
+  if (opt.shield && shKind(opt)) knightShield(opt); else if (opt.shield) { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.arc(-11, -20, 6.5, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(-11, -20, 2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a727c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(-11, -20, 6, 0, 7); ctx.stroke(); } }
   if (opt.guard && opt.shield && !opt.rear) ctx.restore();
   if (opt.cover) { ctx.fillStyle = rgb(opt.skin); ctx.fillRect(-7, -39, 6, 4); ctx.fillRect(1, -39, 6, 4); ctx.fillRect(-9, -36, 3, 10); ctx.fillRect(6, -36, 3, 10);
     if (!INK) { ctx.fillStyle = 'rgba(230,60,70,.7)'; ctx.fillRect(-6, -33, 3, 2); ctx.fillRect(3, -33, 3, 2); ctx.fillStyle = '#9fd0ff'; ctx.fillRect(8, -44 + (performance.now()/60 % 8), 2, 3); } }
@@ -8241,8 +8258,11 @@ function drawSheath(w, rear) {
   ctx.restore();
   if (!INK) { ctx.fillStyle = '#2e1c0c'; ctx.beginPath(); ctx.arc(hx, hy, 1.8, 0, 7); ctx.fill(); }   // anilla que lo sujeta
 }
+// el aspecto del escudo lo da el propio escudo (0 madera, 1 hierro, 2 hielo, 3 fuego); los PNJ caballeros, como siempre
+const shKind = opt => opt.shK !== undefined ? opt.shK : opt.knight ? (opt.fire ? 3 : opt.ice ? 2 : 1) : 0;
 function knightShield(opt) {   // escudo de caballero en forma de blasón
   if (!opt.shield) return;
+  { const k = shKind(opt); opt = Object.assign({}, opt, { fire:k === 3, ice:k === 2 }); }
   ctx.save(); ctx.translate(-12, -22);
   ctx.fillStyle = opt.fire ? '#2a2226' : opt.ice ? '#bfeaf8' : '#d8dee6'; ctx.beginPath(); ctx.moveTo(-6.5, -8); ctx.lineTo(6.5, -8); ctx.lineTo(6.5, 1); ctx.quadraticCurveTo(6, 7, 0, 11); ctx.quadraticCurveTo(-6, 7, -6.5, 1); ctx.closePath(); ctx.fill();
   if (!INK) { ctx.fillStyle = opt.fire ? '#4a1410' : opt.ice ? '#1f6a9a' : '#24407a'; ctx.beginPath(); ctx.moveTo(-5.2, -6.8); ctx.lineTo(5.2, -6.8); ctx.lineTo(5.2, .8); ctx.quadraticCurveTo(4.8, 5.8, 0, 9.4); ctx.quadraticCurveTo(-4.8, 5.8, -5.2, .8); ctx.closePath(); ctx.fill();
@@ -8299,7 +8319,7 @@ function wizardHat(R, rear, mvA) {   // sombrero de mago sin punta: ala ancha qu
 const ROBES = [null, { c:[38,54,112], d:[20,26,58], l:[96,120,180], t:'#a8b4c8', tier:1, glow:'110,160,255', gem:'#5a9ae8' }, { c:[124,20,30], d:[52,10,16], l:[190,80,70], t:'#c9a24a', tier:2, glow:'255,120,40', gem:'#ff6a2a' }, { c:[222,216,200], d:[120,112,98], l:[245,240,225], t:'#d4aa4a', tier:3, glow:'140,210,255', gem:'#6ad0ff' }];   // túnicas de mago (sin sombrero)   // túnicas de mago
 function lookOpt(o, moving) {
   const L = normLook(o.look), eq = o === me ? eqPack() : (o.eq || []);
-  return { moving, naked:true, shirt:eq[0] ? '#e2d6b4' : null, pantsOn:!!eq[1], pants:eq[1] ? [96,78,140] : null, shoes:!!eq[2], armor:eq[3], shield:eq[4] === 1, shieldBack:eq[4] === 2, beltOn:!!eq[5], quiver:!!eq[6], bowBack:!!eq[7], hip:eq[8] || 0, pouch:!!eq[9], pack:!!eq[10], mask:!!eq[11], helm:eq[12] || 0, legsA:eq[13] || 0, toolHang:[null, 'hacha', 'pico'][eq[14]] || null, gloves:eq[15] || 0, torch:!!eq[16], robe:ROBES[eq[17]] || null, wizHat:ROBES[eq[21]] || null, beast:!!eq[22], epic:eq[18] || 0, knight:eq[3] >= 2, fire:eq[3] === 3, ice:eq[3] === 4, skin:LOOK.skin[L.s], hair:L.h, hairCol:LOOK.hairCol[L.hc], eyes:LOOK.eyes[L.e], eyeShape:L.es, beard:L.b };
+  return { moving, naked:true, shirt:eq[0] ? '#e2d6b4' : null, pantsOn:!!eq[1], pants:eq[1] ? [96,78,140] : null, shoes:!!eq[2], armor:eq[3], shield:eq[4] === 1, shieldBack:eq[4] === 2, shK:Number.isInteger(eq[23]) ? eq[23] : 0, beltOn:!!eq[5], quiver:!!eq[6], bowBack:!!eq[7], hip:eq[8] || 0, pouch:!!eq[9], pack:!!eq[10], mask:!!eq[11], helm:eq[12] || 0, legsA:eq[13] || 0, toolHang:[null, 'hacha', 'pico'][eq[14]] || null, gloves:eq[15] || 0, torch:!!eq[16], robe:ROBES[eq[17]] || null, wizHat:ROBES[eq[21]] || null, beast:!!eq[22], epic:eq[18] || 0, knight:eq[3] >= 2, fire:eq[3] === 3, ice:eq[3] === 4, skin:LOOK.skin[L.s], hair:L.h, hairCol:LOOK.hairCol[L.hc], eyes:LOOK.eyes[L.e], eyeShape:L.es, beard:L.b };
 }
 // destello que recorre una hoja de metal
 function glint(x0, y0, x1, y1) { if (INK || !Q.fx) return; const g = (performance.now()/700) % 1.8; if (g > 1) return; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.3; const a = Math.max(0, g - .12), b = Math.min(1, g + .12); ctx.beginPath(); ctx.moveTo(x0 + (x1-x0)*a, y0 + (y1-y0)*a); ctx.lineTo(x0 + (x1-x0)*b, y0 + (y1-y0)*b); ctx.stroke(); }
@@ -10022,13 +10042,22 @@ const ICON_EMOJI = new Set(['cetro','garrasrey','bfuego','bhielo','bnatura','lsa
 let ICON_DEF = false;   // drawItemIcon no tenía dibujo propio para ese objeto
 const ROBE_ICON = { aaprendiz:1, ahechicero:2, aarchimago:3 }, HAT_ICON = { caprendiz:1, chechicero:2, carchimago:3 };
 const iconIsWeapon = k => ITEMS[k] && ITEMS[k].kind === 'weapon' && !['fist','arco','lsanar','legida','ldestello'].includes(k);
-const ICON_CUSTOM = { pmalduk:1, garrasrey:1, aoso:1, acobra:1, mabismo:1, quemado:1, manzana:1 };
+const ICON_CUSTOM = { pmalduk:1, garrasrey:1, aoso:1, acobra:1, mabismo:1, quemado:1, manzana:1, escudoh:1, escudohi:1, escudof:1 };
 function iconFallback(g, k) {   // objetos sin dibujo propio: las armas se dibujan tal cual se ven en la mano; las túnicas, con su forma; el resto, con su emoji
   const it = ITEMS[k]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96);
   if (ICON_CUSTOM[k]) { g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; const INKC = '#1a1210';
     const P = (pts, c, st) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); if (st !== false) { g.strokeStyle = INKC; g.lineWidth = 3; g.stroke(); } g.fillStyle = c; g.fill(); };
     const E = (x, y, rx, ry, c, st) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); if (st !== false) { g.strokeStyle = INKC; g.lineWidth = 3; g.stroke(); } g.fillStyle = c; g.fill(); };
-    if (k === 'manzana') {   // una manzana roja con brillo, rabito y hoja
+    if (k === 'escudoh' || k === 'escudohi' || k === 'escudof') {   // los escudos de blasón: hierro (azul y oro), hielo (escarcha) y fuego (obsidiana con brasas)
+      const C3 = k === 'escudoh' ? ['#d8dee6', '#24407a', '#e8c04a'] : k === 'escudohi' ? ['#bfeaf8', '#1f6a9a', '#e8fbff'] : ['#2a2226', '#5a1410', '#ff8a2a'];
+      const sh = (sc, col) => { const pts = [[-13, -15], [13, -15], [13, 2], [0, 18], [-13, 2]].map(([x, y]) => [24 + x*sc, 23 + y*sc]); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(pts[2][0], pts[2][1]);
+        g.quadraticCurveTo(24 + 12*sc, 23 + 12*sc, pts[3][0], pts[3][1]); g.quadraticCurveTo(24 - 12*sc, 23 + 12*sc, pts[4][0], pts[4][1]); g.closePath(); return g; };
+      sh(1, null); g.strokeStyle = INKC; g.lineWidth = 3; g.stroke(); g.fillStyle = C3[0]; g.fill();
+      sh(.78, null); g.fillStyle = C3[1]; g.fill();
+      g.fillStyle = C3[2]; g.fillRect(22, 10, 4, 26); g.fillRect(14, 18, 20, 4);
+      if (k === 'escudohi') { g.fillStyle = 'rgba(255,255,255,.7)'; for (const [x, y] of [[16, 12], [31, 29], [18, 31]]) { g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x + 1, y); g.lineTo(x, y + 3); g.lineTo(x - 1, y); g.fill(); } }
+      if (k === 'escudof') { g.fillStyle = '#ffcf6a'; for (const [x, y] of [[16, 13], [32, 13], [30, 30]]) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); } }
+    } else if (k === 'manzana') {   // una manzana roja con brillo, rabito y hoja
       E(24, 28, 14, 13, '#c8262a'); g.fillStyle = '#e84a3a'; g.beginPath(); g.ellipse(19, 25, 6, 7, -.4, 0, 7); g.fill(); g.fillStyle = '#8a1418'; g.beginPath(); g.ellipse(30, 33, 6, 5, .3, 0, 7); g.fill();
       g.fillStyle = 'rgba(255,240,230,.85)'; g.beginPath(); g.ellipse(18, 22, 2.6, 4, -.5, 0, 7); g.fill();
       g.strokeStyle = '#4a2a14'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(24, 17); g.quadraticCurveTo(25, 11, 28, 8); g.stroke();
@@ -11223,9 +11252,10 @@ setInterval(() => {   // 10 veces por segundo: aguante, ahogarse, hielo y tiburo
     if (Date.now() - swimSndT > (performance.now() - (me.walkT || 0) < 300 ? 520 : 1300) && AC && sndOn) { swimSndT = Date.now(); const t = AC.currentTime, g = .7 + Math.random()*.3;   // brazadas: chapoteo
       noiz(.28, .1*g, 1100 + Math.random()*600, null, t, 'bandpass'); noiz(.18, .06*g, 3600, null, t + .05, 'highpass'); tone(150 + Math.random()*50, .14, 'sine', .035*g, 1.9, null, t + .03); }
   } else { if (me.swimming) { me.swimming = false; } me.swimT = Math.max(0, (me.swimT || 0) - dt*2.5); }
+const SHARKS_ON = false;   // los tiburones se han quitado del juego
   // tiburones: si alguien se acerca al borde del mapa por el agua, salen uno o dos; si vuelve hacia dentro a tiempo, le dejan
   const ed = edgeDist(x, y);
-  if (deep && ed <= 7 && SHARKS.filter(k => !k.leave).length === 0) {
+  if (SHARKS_ON && deep && ed <= 7 && SHARKS.filter(k => !k.leave).length === 0) {
     const n = 1 + (Math.random() < .55 ? 1 : 0); for (let k = 0; k < n; k++) { const a = Math.random()*6.28; SHARKS.push({ fx:me.fx + Math.cos(a)*5, fy:me.fy + Math.sin(a)*5, ang:a, bite:Date.now() + 1500 + k*600, t0:performance.now() }); }
     toast('🦈 ¡Tiburones! Estás demasiado lejos de la costa: vuelve hacia dentro'); effects.push({ x, y, text:'¡TIBURONES!', color:'#ff5a3c', t0:performance.now(), a:'w', big:true });
   }
