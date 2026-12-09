@@ -5167,9 +5167,10 @@ function attack(t) { me.lastAtkT = performance.now();
   fx(t.x, t.y, '⚔️', '#fff'); toast('⚔️ Atacas a ' + t.o.name); publish();
 }
 function chop(pl) {
-  if (me.mode === 'fight' && !toolFight) return toast('🛡️ Envaina el arma para usar las herramientas');
+  if (me.mode === 'fight' && !toolFight) { if (me.blocking) setBlock(false); setMode('run', true); }   // ya no hay botón de envainar: al usar una herramienta, el arma se guarda sola
   const vAxe = me.weapon === 'hvolc' && have('hvolc') > 0;   // el hacha de fuego tala si la llevas como arma
   hitShake(pl.i); leafBurst(pl);
+  if (!toolOn('hacha') && !vAxe && have('hacha')) equipTool('hacha');   // si llevas el hacha en la bolsa, la coges tú solo
   if (!toolOn('hacha') && !vAxe) return toast(have('hacha') ? '🪓 Equípate el hacha para talar (🎒 Mochila → Hacha → Equipar)' : '🪓 Necesitas un hacha. Cómprala al mercader de la aldea');
   if (tired()) return tiredMsg();
   if (!spendAll()) return waitMsg();
@@ -5186,12 +5187,14 @@ function chop(pl) {
 }
 function volcHeat() {   // devuelve true si el calor te ha quemado
   if (heatProof()) return false;
-  const ar = armorOf();
-  hurtMe(2, ar ? '🔥 El calor de la roca pone tu ' + ITEMS[ar].n.toLowerCase() + ' al rojo. Necesitas la armadura de hielo' : '🔥 La roca arde y te quemas las manos. Necesitas la armadura de hielo');
+  const ar = armorOf(), iceBag = ['ahielo', 'chielo', 'lhielo', 'ghielo'].filter(k => have(k) && wornCount(k) === 0);
+  if (iceBag.length) { hurtMe(1, '🔥 ¡Quema! Llevas ' + ITEMS[iceBag[0]].n.toLowerCase() + ' en la bolsa sin ponértela: 🎒 Mochila → tócala → «Ponerme…»'); return true; }   // la tenía guardada sin ponérsela
+  hurtMe(2, ar ? '🔥 El calor de la roca pone tu ' + ITEMS[ar].n.toLowerCase() + ' al rojo. Necesitas el peto de hielo o 2 piezas de hielo (casco, pantalones o guantes)' : '🔥 La roca arde y te quemas las manos. Necesitas el peto de hielo o 2 piezas de hielo (casco, pantalones o guantes)');
   effects.push({ x:me.x, y:me.y, text:'¡QUEMA!', color:'#ff7a2a', t0:performance.now(), a:me.a, big:true }); return true;
 }
 function mineVolc(o) {
-  if (!toolOn('pico')) return toast(have('pico') ? '⛏️ Equípate el pico (🎒 Mochila → Pico → Equipar)' : '⛏️ Necesitas un pico para romper la piedra volcánica');
+  if (!toolOn('pico') && have('pico')) equipTool('pico');
+  if (!toolOn('pico')) return toast('⛏️ Necesitas un pico para romper la piedra volcánica');
   if (curTurn() - o.t0 < 6) return toast('🔥 Todavía está al rojo vivo. Espera a que se enfríe un poco');
   if (!spendAll()) return waitMsg();
   swing('pico'); publish(); useTool('pico'); hitShake(o.i); if (volcHeat()) return;
@@ -5201,9 +5204,10 @@ function mineVolc(o) {
   else {}   // sin contar golpes: solo el sonido
 }
 function mine(o) {
-  if (me.mode === 'fight' && !toolFight) return toast('🛡️ Envaina el arma para usar las herramientas');
+  if (me.mode === 'fight' && !toolFight) { if (me.blocking) setBlock(false); setMode('run', true); }   // ya no hay botón de envainar: al usar una herramienta, el arma se guarda sola
   if (o.volc) {
-    if (!toolOn('pico')) return toast(have('pico') ? '⛏️ Equípate el pico (🎒 Mochila → Pico → Equipar)' : '⛏️ Necesitas un pico para romper la piedra volcánica');
+    if (!toolOn('pico') && have('pico')) equipTool('pico');   // si lo llevas en la bolsa, lo coges tú solo
+    if (!toolOn('pico')) return toast('⛏️ Necesitas un pico para romper la piedra volcánica');
     if (!spendAll()) return waitMsg();
     swing('pico'); publish(); useTool('pico'); hitShake(idx(o.x, o.y)); if (volcHeat()) return;
     if (Math.random() >= hitChance('work')) { missFx(o.x, o.y); gainAttr('fue', .03); return toast('⛏️ El pico rebota en la roca'); }
@@ -5212,6 +5216,7 @@ function mine(o) {
     else {}   // sin contar golpes: solo el sonido
     return;
   }
+  if (!toolOn('pico') && have('pico')) equipTool('pico');
   if (!toolOn('pico')) return toast(have('pico') ? '⛏️ Equípate el pico (🎒 Mochila → Pico → Equipar)' : '⛏️ Necesitas un pico. Cómpralo al mercader de la aldea');
   if (tired()) return tiredMsg();
   if (!spendAll()) return waitMsg();
@@ -5228,7 +5233,7 @@ function mine(o) {
   } else {}   // sin contar golpes: solo el sonido
 }
 function dig(i) {
-  if (me.mode === 'fight' && !toolFight) return toast('🛡️ Envaina el arma para usar las herramientas');
+  if (me.mode === 'fight' && !toolFight) { if (me.blocking) setBlock(false); setMode('run', true); }   // ya no hay botón de envainar: al usar una herramienta, el arma se guarda sola
   if (!have('pala')) return toast('🪏 Aquí hay algo enterrado. Necesitas una pala');
   if (tired()) return tiredMsg();
   if (!spendAll()) return waitMsg();
@@ -5247,7 +5252,7 @@ const tombFull = (o, T) => { const m = minedMap.get(idx(o.x, o.y)); return m ===
 function digTomb(o) {
   const T = curTurn();
   if (!tombFull(o, T)) return toast('🪦 Esta tumba ya está saqueada. La tierra está removida');
-  if (me.mode === 'fight' && !toolFight) return toast('🛡️ Envaina el arma para usar las herramientas');
+  if (me.mode === 'fight' && !toolFight) { if (me.blocking) setBlock(false); setMode('run', true); }   // ya no hay botón de envainar: al usar una herramienta, el arma se guarda sola
   if (!have('pala')) return toast('🪦 Una tumba antigua. Para excavarla necesitas una pala (la hace Jekins o la vende Olmuz)');
   if (!spendAll()) return waitMsg();
   swing('pala'); publish(); useTool('pala');
@@ -5304,7 +5309,7 @@ function pickFruit(pl) {
 const bushReady = (i, T) => { const m = pickMap.get(i); return m === undefined || T - m >= BUSH_REGROW; };
 function bushAt(x, y, T) { const pl = plantAt(x, y, T); return pl && pl.kind === 'bush' && pl.stage >= 1 && pl.stage <= 2 && bushReady(pl.i, T) ? pl : null; }
 function gather(pl) {
-  if (me.mode === 'fight' && !toolFight) return toast('🛡️ Envaina el arma para usar las herramientas');
+  if (me.mode === 'fight' && !toolFight) { if (me.blocking) setBlock(false); setMode('run', true); }   // ya no hay botón de envainar: al usar una herramienta, el arma se guarda sola
   if (tired()) return tiredMsg();
   if (!spend(1)) return waitMsg();
   const T = curTurn(), x = pl.i % N, y = (pl.i / N) | 0, f = 1;
@@ -8827,22 +8832,29 @@ setInterval(() => {
   npcs.push(n); sfx('chof', .8); effects.push({ x, y, text:'¡SPLASH!', color:'#bfe8ff', t0:now, a:'w', big:true }); toast('🐊 ¡Un caimán salta del agua a por ti!');
 }, 20000);
 function drawViper(base, n, now, moving) {   // víbora: cuerpo en S que repta; antes de lanzarse levanta la cabeza
+  // colores: la víbora es marrón (tierra y canela, con rombos oscuros) para no confundirla con las cobras, que siguen doradas
+  const VB = n.k === 'viper', C1 = VB ? '#a8743e' : C1, C2 = VB ? '#4e2e16' : C2, CH = VB ? '#6a4224' : CH, CT = VB ? '#d0a878' : CT, CE = VB ? '#2a1608' : '#2a2008';
   const t = now/1000 + n.id, fl = n.fl ? -1 : 1, coil = n.st === 2 ? 1 : 0, lg = n.dash ? 1 : 0;
   shadowAt(base, 13, 4);
   ctx.save(); ctx.translate(base[0], base[1] - 2); ctx.scale(fl, 1);
   const pts = []; for (let k = 0; k <= 12; k++) { const u = k/12, x = -14 + u*24*(lg ? 1.25 : 1), y = Math.sin(u*7 - t*(moving || lg ? 9 : 2))*(3.5 - u*1.5)*(lg ? .4 : 1); pts.push([x, y - (k > 9 ? coil*(k - 9)*4 : 0)]); }
-  for (let k = 0; k < pts.length; k++) { const [x, y] = pts[k], r = 2.2 + Math.sin(k/12*Math.PI)*1.6; ctx.fillStyle = k % 2 ? '#a89040' : '#6a5a24'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }   // escamas en bandas
+  for (let k = 0; k < pts.length; k++) { const [x, y] = pts[k], r = 2.2 + Math.sin(k/12*Math.PI)*1.6; ctx.fillStyle = k % 2 ? C1 : C2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }   // escamas en bandas
+  if (VB && !INK) for (let k = 2; k < pts.length - 1; k += 3) { const [x, y] = pts[k]; ctx.fillStyle = '#2e1a0c'; ctx.beginPath(); ctx.moveTo(x, y - 1.8); ctx.lineTo(x + 1.6, y); ctx.lineTo(x, y + 1.8); ctx.lineTo(x - 1.6, y); ctx.fill(); }   // rombos oscuros en el lomo
   // cuello que se alza y capucha de cobra desplegada (más alta cuando va a lanzarse)
   const [nx0, ny0] = pts[pts.length - 1], up = lg ? 5 : moving ? 9 : 14 + coil*5 + Math.sin(t*2)*1.2, hood = lg ? .75 : moving ? .85 : 1 + coil*.2;
   const hx = nx0 + 3, hy = ny0 - up;
-  for (let k = 0; k <= 6; k++) { const u = k/6, x = nx0 + u*3 + Math.sin(u*3 + t*3)*.6, y = ny0 - u*up, r = 2.9 - u*.4; ctx.fillStyle = k % 2 ? '#a89040' : '#6a5a24'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }   // cuello erguido
-  ctx.save(); ctx.translate(hx - 1, hy + 4); ctx.scale(hood, 1);
-  ctx.fillStyle = '#7a6a2a'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.bezierCurveTo(7.5, -6, 8, 4, 2.4, 8); ctx.lineTo(-2.4, 8); ctx.bezierCurveTo(-8, 4, -7.5, -6, 0, -7); ctx.fill();   // capucha
-  if (!INK) { ctx.fillStyle = '#c8b060'; ctx.beginPath(); ctx.ellipse(0, 1.5, 3.2, 5, 0, 0, 7); ctx.fill();   // garganta clara
-    ctx.strokeStyle = '#2a2008'; ctx.lineWidth = .9; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(-1.6, -1, 1.05, 0, 7); ctx.moveTo(2.65, -1); ctx.arc(1.6, -1, 1.05, 0, 7); ctx.moveTo(-.6, -1); ctx.lineTo(.6, -1); ctx.stroke();   // las «gafas» de la cobra
+  for (let k = 0; k <= 6; k++) { const u = k/6, x = nx0 + u*3 + Math.sin(u*3 + t*3)*.6, y = ny0 - u*up, r = 2.9 - u*.4; ctx.fillStyle = k % 2 ? C1 : C2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }   // cuello erguido
+  if (VB) { ctx.save(); ctx.translate(hx - 1, hy + 4); }   // la víbora no tiene capucha: solo la garganta clara
+  else { ctx.save(); ctx.translate(hx - 1, hy + 4); ctx.scale(hood, 1); }
+  if (!VB) ctx.fillStyle = CH, ctx.beginPath(), ctx.moveTo(0, -7), ctx.bezierCurveTo(7.5, -6, 8, 4, 2.4, 8), ctx.lineTo(-2.4, 8), ctx.bezierCurveTo(-8, 4, -7.5, -6, 0, -7), ctx.fill();
+  if (false) { ctx.fillStyle = CH; ctx.beginPath(); ctx.moveTo(0, -7); ctx.bezierCurveTo(7.5, -6, 8, 4, 2.4, 8); ctx.lineTo(-2.4, 8); ctx.bezierCurveTo(-8, 4, -7.5, -6, 0, -7); ctx.fill(); }   // capucha (solo las cobras)
+  if (VB && !INK) { ctx.fillStyle = CT; ctx.beginPath(); ctx.ellipse(0, 2.5, 2.2, 3.4, 0, 0, 7); ctx.fill(); }
+  if (!INK && !VB) { ctx.fillStyle = CT; ctx.beginPath(); ctx.ellipse(0, 1.5, 3.2, 5, 0, 0, 7); ctx.fill();   // garganta clara
+    ctx.strokeStyle = CE; ctx.lineWidth = .9; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(-1.6, -1, 1.05, 0, 7); ctx.moveTo(2.65, -1); ctx.arc(1.6, -1, 1.05, 0, 7); ctx.moveTo(-.6, -1); ctx.lineTo(.6, -1); ctx.stroke();   // las «gafas» de la cobra
     ctx.strokeStyle = 'rgba(40,30,8,.5)'; ctx.lineWidth = .6; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k*1.6, 3.5); ctx.lineTo(k*2.1, 7); ctx.stroke(); } }
   ctx.restore();
-  ctx.fillStyle = '#6a5a24'; ctx.beginPath(); ctx.ellipse(hx + 1.5, hy - 1.5, 3.4, 2.4, -.15, 0, 7); ctx.fill();   // cabeza
+  ctx.fillStyle = C2; ctx.beginPath(); ctx.ellipse(hx + 1.5, hy - 1.5, 3.4, 2.4, -.15, 0, 7); ctx.fill();   // cabeza
+  if (VB) { ctx.fillStyle = CH; ctx.beginPath(); ctx.moveTo(hx - 1.5, hy - 3.6); ctx.lineTo(hx + 4.6, hy - 1.6); ctx.lineTo(hx - 1.5, hy + .6); ctx.fill(); }   // cabeza en punta de flecha, como las víboras de verdad
   if (!INK) { ctx.fillStyle = '#ffd24a'; ctx.fillRect(hx + 2, hy - 3, 1.4, 1.2); ctx.fillStyle = '#111'; ctx.fillRect(hx + 2.6, hy - 3, .5, 1.2);   // ojo de pupila fina
     if (Math.sin(t*7) > 0 || coil || lg) { ctx.strokeStyle = '#c0283a'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(hx + 4.8, hy - 1); ctx.lineTo(hx + 8.5, hy - .6); ctx.lineTo(hx + 10, hy - 1.8); ctx.moveTo(hx + 8.5, hy - .6); ctx.lineTo(hx + 10, hy + .6); ctx.stroke(); }   // lengua
     if (lg || coil) { ctx.fillStyle = '#fff'; ctx.fillRect(hx + 3.6, hy - .4, .6, 1.6); ctx.fillRect(hx + 2.4, hy - .3, .6, 1.4); } }   // colmillos
