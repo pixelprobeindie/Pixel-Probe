@@ -1231,6 +1231,7 @@ window.FIREBASE_CONFIG = {
       <button id="fsBtn" class="topb">⛶ Pantalla completa</button>
       <button id="mapBtn" class="topb">🗺️ Minimapa</button>
       <button id="mnStore" class="topb">🛍️ Tienda</button>
+      <button id="mnWard" class="topb">👗 Vestuario</button>
       <button id="mnQuests" class="topb">📋 Mis misiones</button>
       <button id="mnStuck" class="topb">🆘 Desatascarme</button>
       <button id="mnPlaces" class="topb">🧭 Lugares descubiertos</button>
@@ -2062,7 +2063,16 @@ let CORPSES = corpsesOf(curTurn()), corpseEpoch = Math.floor(curTurn()/CORPSE_EP
 const ORE_REGROW = 300, BUSH_REGROW = 80, VOLC_REGROW = 900;
 const rockAlive = (o, T) => { const m = minedMap.get(idx(o.x, o.y)); return m === undefined || T - m >= (o.volc ? VOLC_REGROW : o.ice ? 600 : (o.ore || o.coal) ? ORE_REGROW : ROCK_REGROW); };
 // los cofres de las aldeas hostiles se rellenan cuando la aldea vuelve a poblarse
-const chestFull = (o, T) => { const m = chestMap.get(o.cid); if (o.vil !== undefined) return m === undefined || (T - m >= VIL_RESPAWN && npcs.some(n => n.vil === o.vil && n.dead < 0)); return m === undefined || T - m >= CHEST_REFILL; };
+// COFRE DEL JEFE: solo aparece con el jefe muerto, se abre una vez y desaparece hasta que el jefe vuelva y lo derrotes otra vez
+const BOSS_FL = new Map(); const bossOfFloor = f => { let b = BOSS_FL.get(f); if (b === undefined) { b = npcs.find(n => n.a === 'd' + f && (NPCDEF[n.k].gboss || NPCDEF[n.k].boss)) || null; if (b || npcs.length) BOSS_FL.set(f, b); } return b; };   // (se busca una vez por piso)
+function bossChestState(f, T) {   // null: no es sala de jefe · 'alive': jefe vivo (no hay cofre) · 'full': para abrir · 'taken': ya abierto en esta muerte
+  const F = DUN[f]; if (!F || !F.chestObj) return null; const b = bossOfFloor(f); if (!b) return null;
+  if (b.dead < 0) return 'alive'; const m = chestMap.get(F.chestObj.cid); if (m === undefined) return 'full';
+  if (b.dead > 2) return m < b.dead ? 'full' : 'taken';   // el anfitrión sabe el turno exacto de la muerte
+  return T - m >= (NPCDEF[b.k].respawn || NPC_RESPAWN) ? 'full' : 'taken';   // los demás: un cofre por cada vez que el jefe puede volver
+}
+const chestShown = (f, T) => { const st = bossChestState(f, T); return st === null || st === 'full'; };
+const chestFull = (o, T) => { if (o.dun) { const st = bossChestState(o.dun, T); if (st !== null) return st === 'full'; } const m = chestMap.get(o.cid); if (o.vil !== undefined) return m === undefined || (T - m >= VIL_RESPAWN && npcs.some(n => n.vil === o.vil && n.dead < 0)); return m === undefined || T - m >= CHEST_REFILL; };
 
 const VROCK_LIFE = 200, vrocks = new Map();   // rocas volcánicas: casilla -> turno en que cayó la bomba
 function vrockAlive(i, T) { const t = vrocks.get(i); if (t === undefined || T - t >= VROCK_LIFE || T < t) return false; const m = minedMap.get(i); return m === undefined || m < t; }
@@ -2438,7 +2448,7 @@ const CRY0 = 12, CRYN = 4, LAV0 = 16, LAVN = 4;
 for (let k = 1; k <= CRYN; k++) DUN.push(genFloor(CRY0 + k - 1, { last:CRY0 + CRYN - 1, d:k, ice:true }));
 for (let k = 1; k <= LAVN; k++) DUN[LAV0 + k - 1] = genFloor(LAV0 + k - 1, { last:LAV0 + LAVN - 1, d:k, lava:true });   // 16-19: la Forja del Abismo
 const dcell = (f, x, y) => x < 0 || y < 0 || x >= DW || y >= DH ? 0 : DUN[f].g[y*DW + x];
-const dWalk = (f, x, y) => { const c = dcell(f, x, y); return c !== DG.WALL && !(DUN[f].chest && DUN[f].chest.x === x && DUN[f].chest.y === y); };
+const dWalk = (f, x, y) => { const c = dcell(f, x, y); return c !== DG.WALL && !(DUN[f].chest && DUN[f].chest.x === x && DUN[f].chest.y === y && chestShown(f, curTurn())); };
 const spikeUp = (x, y, T) => (T + x*3 + y) % 4 === 0;
 const spikeSoon = (x, y, T) => (T + 1 + x*3 + y) % 4 === 0;
 const knownDarts = new Set();
@@ -2783,7 +2793,7 @@ function applyWorldDocs(docs) {
     chunkKnown.add(d.id); const v = d.data() || {};
     for (const [m, f] of [[cutMap,'cut'],[minedMap,'mined'],[dugMap,'dug']]) if (v[f] && typeof v[f] === 'object') for (const k in v[f]) { const n = Number(v[f][k]); if (Number.isFinite(n)) m.set(Number(k), n); }
     if (v.pick && typeof v.pick === 'object') for (const k in v.pick) { const n = Number(v.pick[k]); if (Number.isFinite(n)) pickMap.set(Number(k), n); }
-    if (v.chest && typeof v.chest === 'object') for (const k in v.chest) { const n = Number(v.chest[k]); if (Number.isFinite(n) && /^k\d+$/.test(k)) chestMap.set(k, n); }
+    if (v.chest && typeof v.chest === 'object') for (const k in v.chest) { const n = Number(v.chest[k]); if (Number.isFinite(n) && /^(k|dg)\d+$/.test(k)) chestMap.set(k, n); }   // (también los de mazmorra: antes se olvidaban y se podían volver a abrir)
   }
   CORPSES = corpsesOf(curTurn());
 }
@@ -3518,6 +3528,29 @@ const AURAS = { 1:{ n:'Aura de hojas', icon:'🍃', g:300, d:'Hojas verdes que g
   3:{ n:'Aura del Vacío', icon:'🌌', pay:'1,99 €', d:'Un remolino morado de estrellas.' }, 4:{ n:'Aura dorada', icon:'✨', pay:'1,99 €', d:'Un círculo de luz dorada con runas.' } };
 const STORE_TITLES = { 'Coleccionista':{ g:150, d:'Para quien lo quiere todo.' }, 'Fundador':{ pay:'4,99 €', d:'Título dorado para los primeros que apoyaron Urmaline.' } };
 const PREMIUM_PACKS = [{ n:'Pack de apoyo', icon:'💝', pay:'4,99 €', d:'Título «Fundador», el Fénix bebé y el Aura dorada. Ayuda a que Urmaline siga creciendo.' }, { n:'+20 huecos de banco', icon:'🏦', pay:'1,99 €', d:'Tu banco pasa de 50 a 70 huecos, en las dos ciudades.' }];
+// VESTUARIO: cambia cuando quieras tu aspecto, la mascota, el aura y el título (lo que ya tienes; lo nuevo se compra en la Tienda)
+let wardTab = 'look';
+function openWard() { me.cos = me.cos || { pets:[], pet:0, auras:[], aura:0 }; closePanels(); openPanel('ward', '👗 VESTUARIO'); }
+function renderWard(body, gl) {
+  const C = me.cos = me.cos || { pets:[], pet:0, auras:[], aura:0 };
+  gl.innerHTML = 'Cambia tu aspecto, tu mascota, tu aura y tu título cuando quieras. Es gratis.';
+  const tabs = document.createElement('div'); tabs.className = 'tabs';
+  for (const [k, l] of [['look', '🧍 Aspecto'], ['pets', '🐾 Mascota'], ['auras', '✨ Aura'], ['titles', '🏅 Título']]) { const b = document.createElement('button'); b.textContent = l; b.classList.toggle('on', wardTab === k); b.addEventListener('click', () => { wardTab = k; renderPanel(); }); tabs.append(b); }
+  body.append(tabs);
+  const shop = txt => body.append(row('🛍️', txt, 'En la Tienda (menú ☰) hay más para comprar con oro.', 'Ir a la Tienda', () => { storeTab = wardTab === 'titles' ? 'titles' : wardTab; openStore(); }));
+  if (wardTab === 'look') {
+    body.append(row('🧍', 'Cambiar aspecto', 'Piel, peinado, color de pelo, ojos y todo lo del creador de personaje. Tu nombre, tu equipo y tu progreso no cambian.', 'Cambiar', () => { closePanels(); me.editLook = true; openCreator(); }));
+    return; }
+  if (wardTab === 'pets' || wardTab === 'auras') { const L = wardTab === 'pets' ? PETS : AURAS, own = wardTab === 'pets' ? C.pets : C.auras, cur = wardTab === 'pets' ? 'pet' : 'aura';
+    body.append(row(wardTab === 'pets' ? '🚫' : '⭕', wardTab === 'pets' ? 'Sin mascota' : 'Sin aura', '', C[cur] ? 'Elegir' : '✔ Puesto', () => { C[cur] = 0; sfx('ui'); save(); publish(); renderPanel(); }, !C[cur]));
+    for (const id of own) { const it = L[id]; if (!it) continue; body.append(row(it.icon, it.n, it.d, C[cur] === +id ? '✔ Puesto' : 'Elegir', () => { C[cur] = +id; sfx('ui'); save(); publish(); renderPanel(); toast((wardTab === 'pets' ? '🐾 Ahora te acompaña: ' : '✨ Ahora llevas: ') + it.n); }, C[cur] === +id)); }
+    if (!own.length) body.append(row('ℹ️', wardTab === 'pets' ? 'Aún no tienes mascotas' : 'Aún no tienes auras', ''));
+    shop(wardTab === 'pets' ? 'Más mascotas' : 'Más auras'); return; }
+  if (wardTab === 'titles') {
+    for (const t of ['', ...(me.titles || [])]) body.append(row(t ? '🏅' : '🚫', t ? '«' + escH(t) + '»' : 'Sin título', '', (me.title || '') === t ? '✔ Puesto' : 'Elegir', () => { me.title = t; save(); publish(); renderPanel(); toast(t ? '🏅 Ahora llevas el título «' + t + '»' : '🏅 Te quitas el título'); }, (me.title || '') === t));
+    if (!(me.titles || []).length) body.append(row('ℹ️', 'Aún no tienes títulos', 'Se ganan derrotando jefes, completando la historia, con el bestiario… o comprándolos.'));
+    shop('Más títulos'); }
+}
 let storeTab = 'pets';
 function openStore() { me.cos = me.cos || { pets:[], pet:0, auras:[], aura:0 }; closePanels(); openPanel('store', '🛍️ TIENDA DE URMALINE'); }
 function renderStore(body, gl) {
@@ -3534,7 +3567,7 @@ function renderStore(body, gl) {
       else body.append(row(it.icon, it.n + ' — 🪙 ' + it.g, it.d, 'Comprar', () => { if (me.gold < it.g) return toast('🪙 Te falta oro'); me.gold -= it.g; own.push(+id); C[cur] = +id; sfx('levelup', .6); updateStats(); save(); publish(); toast('🛍️ ¡' + it.n + ' es tuyo!'); renderPanel(); }, me.gold < it.g)); } }
   if (storeTab === 'titles') for (const t in STORE_TITLES) { const it = STORE_TITLES[t], has = (me.titles || []).includes(t);
     if (it.pay && !has) { locked('🏅', '«' + t + '»', it.d, it.pay); continue; }
-    body.append(row('🏅', '«' + t + '»' + (has ? '' : ' — 🪙 ' + it.g), it.d + (has ? ' Ya es tuyo: elígelo en tus estadísticas.' : ''), has ? 'Llevarlo' : 'Comprar', () => { if (!has) { if (me.gold < it.g) return toast('🪙 Te falta oro'); me.gold -= it.g; me.titles = me.titles || []; me.titles.push(t); sfx('levelup', .6); } me.title = t; updateStats(); save(); publish(); renderPanel(); }, !has && me.gold < it.g)); }
+    body.append(row('🏅', '«' + t + '»' + (has ? '' : ' — 🪙 ' + it.g), it.d + (has ? ' Ya es tuyo: elígelo en el Vestuario.' : ''), has ? 'Llevarlo' : 'Comprar', () => { if (!has) { if (me.gold < it.g) return toast('🪙 Te falta oro'); me.gold -= it.g; me.titles = me.titles || []; me.titles.push(t); sfx('levelup', .6); } me.title = t; updateStats(); save(); publish(); renderPanel(); }, !has && me.gold < it.g)); }
   if (storeTab === 'prem') { for (const P of PREMIUM_PACKS) locked(P.icon, P.n, P.d, P.pay); body.append(row('💡', 'Los pagos aún no están activos', 'Cuando se abran, aquí podrás apoyar el juego. Nada de pago da ventaja en combate.')); }
 }
 function drawAura(id, c) {   // aura a los pies
@@ -5490,9 +5523,11 @@ function openChest(o) {
   if (!spendAll()) return waitMsg();
   me.st = me.st || {}; me.st.chests = (me.st.chests || 0) + 1; sfx('chest'); { const p = iso(o.x + .5, o.y + .5); sparkBurst(p[0], p[1] - 14, 16, 'rgba(255,225,120,A)'); }
   if (o.dun) {
+    { const st = bossChestState(o.dun, T); if (st === 'alive') return toast('⚔️ El tesoro aparece cuando derrotes al jefe'); if (st === 'taken') return; }
     const f = o.dun, gg = f === DFL ? 100 + Math.floor(Math.random()*61) : 8 + f*7 + Math.floor(Math.random()*f*5);
     markChest(o, T); me.gold += gg; fx(o.x, o.y, '+' + gg, '#ffd166'); sfx('coin'); swing('atk'); const extra = [];
     give('unguento', f >= 4 ? 2 : 1); extra.push('🧴 ×' + (f >= 4 ? 2 : 1)); give('flechas', 6); extra.push('➶ ×6'); if (f >= 6) { give('hierro', 3); extra.push('⛓️ ×3'); } if (f === DFL) { give('ahierro', 1); extra.push('🥋 armadura de hierro'); }
+    if (bossOfFloor(f)) { const p = iso(o.x + .5, o.y + .5); sparkBurst(p[0], p[1] - 10, 26, 'rgba(255,240,170,A)'); extra.push('el cofre se desvanece'); }
     toast('📦 ' + o.label + ': 🪙 ' + gg + ' · ' + extra.join(' · ')); updateStats(); renderInv(); save(); return;
   }
   const g = o.tier === 2 ? 15 + Math.floor(Math.random()*21) : o.tier === 1 ? 10 + Math.floor(Math.random()*16) : 5 + Math.floor(Math.random()*11);
@@ -5571,7 +5606,7 @@ function tryStep(dx, dy, auto) {
     moveTo(nx, ny);
   } else if (isDun(me.a)) {
     const f = +me.a.slice(1), c = dcell(f, nx, ny), F = DUN[f];
-    if (F.chest && nx === F.chest.x && ny === F.chest.y) { if (f === DFL && npcs.some(n => n.k === 'faraon' && n.dead < 0)) return toast('☀️ Ra protege su tesoro. Derrótalo primero'); return openChest(F.chestObj); }
+    if (F.chest && nx === F.chest.x && ny === F.chest.y && chestShown(f, curTurn())) return openChest(F.chestObj);
     if (c === DG.WALL) return toast('🧱 Muros de piedra antigua');
     const n = npcAt(me.a, nx, ny); if (n && NPCDEF[n.k].sage) return talkSage(n); if (n) return toast('⚠️ ' + NPCDEF[n.k].name + '. Desenvaina (⚔️) para luchar');
     if (playerAt(me.a, nx, ny)) return toast('Hay otro explorador ahí');
@@ -6178,6 +6213,7 @@ function renderPanel() {
   const body = el('shopBody'); body.innerHTML = '';
   const gl = document.createElement('div'); gl.className = 'goldline'; body.append(gl);
   if (panelKind === 'store') renderStore(body, gl);
+  if (panelKind === 'ward') renderWard(body, gl);
   else if (panelKind === 'bank') renderBank(body, gl);
   else if (panelKind === 'shop') {
     gl.innerHTML = '«¿Qué te llevas, forastero?» · Tu oro: <b></b>'; gl.querySelector('b').innerHTML = coinify('🪙 ' + me.gold);
@@ -9781,7 +9817,7 @@ function drawDungeon(f, list, now) {
     } else if (h > .93 && f <= 6) { ctx.fillStyle = 'rgba(230,220,200,.7)'; ctx.fillRect(cc[0] - 6, cc[1] - 1, 7, 2); ctx.fillRect(cc[0] + 2, cc[1] + 1, 4, 2); }   // huesos
     ctx.globalAlpha = 1;
   }
-  if (F.chestObj && Math.hypot(F.chest.x - me.x, F.chest.y - me.y) < 10) list.push({ k:F.chest.x + F.chest.y + .9, x:F.chest.x, draw:() => drawChest(F.chestObj, chestFull(F.chestObj, T)) });
+  if (F.chestObj && Math.hypot(F.chest.x - me.x, F.chest.y - me.y) < 10 && chestShown(f, T)) list.push({ k:F.chest.x + F.chest.y + .9, x:F.chest.x, draw:() => drawChest(F.chestObj, chestFull(F.chestObj, T)) });
   for (const n of npcs) if (n.dead < 0 && n.a === me.a && Math.hypot(n.x - me.x, n.y - me.y) < 10) list.push({ k:n.fx + n.fy + 1.04, x:n.fx, draw:() => drawNpc(n, n.fx, n.fy, now) });
   for (const n of npcs) if (n.rise0 && n.dead >= 0 && n.a === me.a && performance.now() - n.rise0 < RISE_MS) list.push({ k:n.fx + n.fy + 1.04, x:n.fx, draw:() => drawRise(n, now) });   // la Aberración levantándose
 }
@@ -11158,6 +11194,7 @@ el('dkMap').addEventListener('click', () => { if (started) openBigMap(); });
 el('mnPlaces').addEventListener('click', () => { el('topMenu').classList.remove('show'); openInfo('places'); });
 el('mnQuests').addEventListener('click', () => { el('topMenu').classList.remove('show'); openInfo('quests'); });
 el('mnStore').addEventListener('click', () => { el('topMenu').classList.remove('show'); openStore(); });
+el('mnWard').addEventListener('click', () => { el('topMenu').classList.remove('show'); openWard(); });
 el('mnPlayers').addEventListener('click', () => { el('topMenu').classList.remove('show'); openInfo('players'); });
 el('mnMap').addEventListener('click', () => { el('topMenu').classList.remove('show'); if (started) openBigMap(); });
 // con una ventana abierta en pantalla completa se ocultan las barras que quedarían encima
@@ -12234,7 +12271,9 @@ function buildCreator() {
 function openCreator() {
   draft = { look: normLook(me.look || { s:Math.floor(Math.random()*6), h:Math.floor(Math.random()*5), hc:Math.floor(Math.random()*8), e:Math.floor(Math.random()*6), es:0 }) };
   el('cname').value = window.URM_NICK || (me.look && !me.reborn ? me.name : ''); el('cname').disabled = !!window.URM_NICK;
-  el('enterBtn').textContent = me.reborn ? 'Renacer' : 'Entrar al mundo';
+  el('enterBtn').textContent = me.editLook ? '✔ Guardar aspecto' : me.reborn ? 'Renacer' : 'Entrar al mundo';
+  { let cb = el('lookCancel'); if (me.editLook && !cb) { cb = document.createElement('button'); cb.id = 'lookCancel'; cb.className = el('enterBtn').className; cb.textContent = 'Cancelar'; cb.style.marginTop = '8px'; cb.style.background = 'linear-gradient(#9a8a6a,#6e604a)'; cb.style.width = '100%'; cb.addEventListener('click', () => { me.editLook = false; el('creator').classList.remove('show'); cb.remove(); }); el('enterBtn').after(cb); } if (!me.editLook && cb) cb.remove(); }
+  if (me.editLook) el('cname').disabled = true;
   el('title').classList.remove('show'); el('creator').classList.add('show'); buildCreator();
 }
 function startGame() {
@@ -12318,6 +12357,7 @@ el('rotR').addEventListener('click', () => { prevView = (prevView + 1) % 8; draw
 el('enterBtn').addEventListener('click', () => {
   const nm = (window.URM_NICK || el('cname').value.trim()).slice(0, 16);
   if (!nm) { el('cname').focus(); el('cname').placeholder = 'Escribe un nombre para continuar'; return; }
+  if (me.editLook) { me.editLook = false; me.look = normLook(draft.look); store.set('look', JSON.stringify(me.look)); el('creator').classList.remove('show'); el('lookCancel') && el('lookCancel').remove(); save(); publish(); sfx('levelup', .5); toast('🧍 ¡Nuevo aspecto!'); return; }   // desde el Vestuario: solo cambia el aspecto
   me.name = nm; me.look = normLook(draft.look); me.reborn = false; save(); startGame();
 });
 
