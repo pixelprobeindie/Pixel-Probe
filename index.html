@@ -3125,10 +3125,10 @@ function bump(cell, d, intent) {   // empujas contra algo: haz lo que toque (tal
   if (!ox && !oy) return;
   if (canWalk(ox, oy)) return;   // por ahí sí se puede pasar: no hay nada que hacer
   const key = me.a + ':' + (me.x + ox) + ',' + (me.y + oy), t = performance.now(), T = curTurn();
-  const busy = attackableAt(me.x + ox, me.y + oy) || (me.a === 'w' && typeof staticBlock(me.x + ox, me.y + oy, T) === 'object');   // talar, picar o pelear se repite mientras empujas
+  const busy = attackableAt(me.x + ox, me.y + oy) || (me.a === 'w' && (b0 => !!b0 && typeof b0 === 'object')(staticBlock(me.x + ox, me.y + oy, T)));   // talar, picar o pelear se repite mientras empujas
   if (me.bumpKey === key && !(busy && t - (me.bumpT || 0) > 650)) return;
   if (!intent && me.a === 'w') { const b = staticBlock(me.x + ox, me.y + oy, T);   // RECURSOS: ya no se talan, pican ni recogen solo por chocar con ellos; hace falta el botón (o tocarlos)
-    if (b === 'corpse' || (typeof b === 'object' && (b.tree || b.kind === 'bush' || b.t === 'rock' || b.t === 'vrock' || b.t === 'tomb'))) { me.bumpKey = key; me.bumpT = t; if (typeof b === 'object' && b.tree) treeShake(b); return; } }
+    if (b === 'corpse' || (b && typeof b === 'object' && (b.tree || b.kind === 'bush' || b.t === 'rock' || b.t === 'vrock' || b.t === 'tomb'))) { me.bumpKey = key; me.bumpT = t; if (b && typeof b === 'object' && b.tree) treeShake(b); return; } }   // (b puede ser null: p. ej. cuando te choca otro jugador)
   me.bumpKey = key; me.bumpT = t; tryStep(ox, oy);
 }
 // ---------- esquivar rodando ----------
