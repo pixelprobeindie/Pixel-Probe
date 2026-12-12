@@ -2630,7 +2630,7 @@ const ITEMS = {
   hachagel:{ n:'Hacha de Grimskar', icon:'🪓', dur:1300, kind:'weapon', d:'Épico. El hacha del Troll de Escarcha, tallada en hielo que nunca se derrite. Daño 7-10, el doble contra criaturas de fuego. Cada golpe tiene un 25 % de congelar al enemigo unos 2 segundos (a los jefes no). Dos manos.' },
   hachaesc:{ n:'Hacha de la Ventisca', icon:'🪓', dur:1200, kind:'weapon', d:'Épico. El hacha que Ted, el Mascahuesos, le arrancó a un leñador. Helada para siempre. Daño 6-9, el doble contra criaturas de fuego. También tala. Una mano.' },
   aoso:{ n:'Manto del Oso Rey', icon:'🦺', dur:900, kind:'gear', d:'Épico. La piel de Úrsaroth sobre una cota de cuero: protege casi como la de fuego y abriga muchísimo.' },
-  acobra:{ n:'Escamas de la Emperatriz', icon:'🥋', dur:900, kind:'gear', d:'Épico. Armadura de las escamas doradas de Nagra. Protege casi como la de fuego y el veneno apenas te hace nada.' },
+  acobra:{ n:'Túnica de la Emperatriz', icon:'🥋', dur:900, kind:'gear', d:'Épico. Túnica de oro con bordados de plata, tejida con las escamas de Nagra. Protege casi como la armadura de fuego y el veneno apenas te hace nada.' },
   cristal:{ n:'Cristal de regreso', icon:'💎', kind:'use', d:'Rómpelo y vuelves a la plaza de la aldea desde cualquier parte, incluso desde la pirámide. Gasta tu turno y se rompe al usarlo.' } };
 for (const k in ITEMS) { const it = ITEMS[k]; if (it.dur && it.dur < 1000 && k !== 'antorcha' && !it.noDurX && /^(weapon|tool|gear|cloth)$/.test(it.kind)) { it.dur = Math.round(it.dur*DUR_X); it.durX = 1; } }   // las legendarias (≥ 1000) y la antorcha, igual
 const BELTOK = k => k === 'hachaesc' || k === 'ecolmillo' || k === 'eescama' || k === 'eascua' || k === 'cuchillo' || k === 'espada' || k === 'epiedra' || k === 'palo' || k === 'evolc' || k === 'hvolc' || k === 'ehielo' || k === 'hhielo' || (ITEMS[k] && (ITEMS[k].kind === 'food' || ITEMS[k].kind === 'med'));   // comida, vendas y ungüentos
@@ -5238,8 +5238,8 @@ const eqPackX = () => [have('mochila') ? 1 : 0];
 const eqPack = () => {
   const belt = have('cinturon') ? 1 : 0, bi = belt ? me.belt : [];
   const hip = bi.includes('evolc') && me.weapon !== 'evolc' ? 3 : bi.includes('hvolc') && me.weapon !== 'hvolc' ? 4 : bi.includes('espada') && me.weapon !== 'espada' ? 2 : bi.includes('cuchillo') && me.weapon !== 'cuchillo' ? 1 : 0;
-  return [have('camisa') ? 1 : 0, have('pantalones') ? 1 : 0, have('zapatos') ? 1 : 0, ({ avolc:3, ahierro:2, acuero:1, ahielo:4, agarra:0, aescama:2, aascua:3, aoso:1, acobra:2 })[armorOf()] || 0, hasShield() ? 1 : shieldItem() ? 2 : 0,
-          belt, have('flechas') ? 1 : 0, backBow() && !me.bowOff && !isBow(me.weapon) ? 1 : 0, hip, bi.some(k => k && ITEMS[k].kind === 'food') ? 1 : 0, have('mochila') ? 1 : 0, have('panuelo') ? 1 : 0, PIECE_CODE(helmOf()), PIECE_CODE(legsOf()), toolOn('hacha') ? 1 : toolOn('pico') ? 2 : 0, PIECE_CODE(glovesOf()), torchLit() ? 1 : 0, ({ aaprendiz:1, ahechicero:2, aarchimago:3 })[armorOf()] || 0, ({ aoso:1, acobra:2 })[armorOf()] || 0, (me.cos && me.cos.pet) || 0, (me.cos && me.cos.aura) || 0, ({ caprendiz:1, chechicero:2, carchimago:3 })[helmOf()] || 0, armorOf() === 'agarra' ? 1 : 0, ({ escudoh:1, escudohi:2, escudof:3 })[shieldItem()] || 0];   // 23: qué escudo es
+  return [have('camisa') ? 1 : 0, have('pantalones') ? 1 : 0, have('zapatos') ? 1 : 0, ({ avolc:3, ahierro:2, acuero:1, ahielo:4, agarra:0, aescama:2, aascua:3, aoso:1 })[armorOf()] || 0, hasShield() ? 1 : shieldItem() ? 2 : 0,
+          belt, have('flechas') ? 1 : 0, backBow() && !me.bowOff && !isBow(me.weapon) ? 1 : 0, hip, bi.some(k => k && ITEMS[k].kind === 'food') ? 1 : 0, have('mochila') ? 1 : 0, have('panuelo') ? 1 : 0, PIECE_CODE(helmOf()), PIECE_CODE(legsOf()), toolOn('hacha') ? 1 : toolOn('pico') ? 2 : 0, PIECE_CODE(glovesOf()), torchLit() ? 1 : 0, ({ aaprendiz:1, ahechicero:2, aarchimago:3, acobra:4 })[armorOf()] || 0, ({ aoso:1 })[armorOf()] || 0, (me.cos && me.cos.pet) || 0, (me.cos && me.cos.aura) || 0, ({ caprendiz:1, chechicero:2, carchimago:3 })[helmOf()] || 0, armorOf() === 'agarra' ? 1 : 0, ({ escudoh:1, escudohi:2, escudof:3 })[shieldItem()] || 0];   // 23: qué escudo es
 };
 window.giveItem = (...a) => give(...a);
 function give(k, n, noDrop) {
@@ -6492,7 +6492,7 @@ function vomitFx(x, y) {
 // ---------- veneno (víboras) y quemaduras (charcos de lava) ----------
 const poisoned = () => Date.now() < (me.poisonUntil || 0);
 function poisonMe() {
-  if (armorOf() === 'acobra') { fx(me.x, me.y, '🐍', '#e0b030'); return toast('🐍 El veneno resbala por las escamas de la Emperatriz'); }
+  if (armorOf() === 'acobra') { fx(me.x, me.y, '🐍', '#e0b030'); return toast('🐍 El veneno resbala por la túnica de la Emperatriz'); }
   const was = poisoned(); me.poisonUntil = Date.now() + 10000;   // los estados duran 10 s if (!was) me.poisonNext = Date.now() + 2000;
   effects.push({ x:me.x, y:me.y, text:'¡ENVENENADO!', color:'#8fe04a', t0:performance.now(), a:me.a, big:true });
   setTimeout(() => toast('🐍 ¡Te ha envenenado! Pierdes vida poco a poco durante un rato. Un antídoto 💚 lo cura'), 400);
@@ -8715,7 +8715,8 @@ function wizardHat(R, rear, mvA) {   // sombrero de mago sin punta: ala ancha qu
   if (tier >= 3) { ctx.fillStyle = R.gem || '#fff'; ctx.beginPath(); ctx.moveTo(6.2, -45.2); ctx.lineTo(7, -44); ctx.lineTo(6.2, -42.8); ctx.lineTo(5.4, -44); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(' + R.glow + ',' + (.18 + .12*Math.sin(tn/800)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(6.2, -44, 2.2, 0, 7); ctx.fill(); ctx.restore(); }
 }
-const ROBES = [null, { c:[38,54,112], d:[20,26,58], l:[96,120,180], t:'#a8b4c8', tier:1, glow:'110,160,255', gem:'#5a9ae8' }, { c:[124,20,30], d:[52,10,16], l:[190,80,70], t:'#c9a24a', tier:2, glow:'255,120,40', gem:'#ff6a2a' }, { c:[222,216,200], d:[120,112,98], l:[245,240,225], t:'#d4aa4a', tier:3, glow:'140,210,255', gem:'#6ad0ff' }];   // túnicas de mago (sin sombrero)   // túnicas de mago
+const ROBES = [null, { c:[38,54,112], d:[20,26,58], l:[96,120,180], t:'#a8b4c8', tier:1, glow:'110,160,255', gem:'#5a9ae8' }, { c:[124,20,30], d:[52,10,16], l:[190,80,70], t:'#c9a24a', tier:2, glow:'255,120,40', gem:'#ff6a2a' }, { c:[222,216,200], d:[120,112,98], l:[245,240,225], t:'#d4aa4a', tier:3, glow:'140,210,255', gem:'#6ad0ff' },
+  { c:[206,162,44], d:[120,88,18], l:[222,228,238], t:'#eef2f8', tier:2, glow:'255,226,130', gem:'#2fd08a' }];   // 4: túnica de oro y plata de la Emperatriz (ligera de dibujar)   // túnicas de mago (sin sombrero)   // túnicas de mago
 function lookOpt(o, moving) {
   const L = normLook(o.look), eq = o === me ? eqPack() : (o.eq || []);
   return { moving, naked:true, shirt:eq[0] ? '#e2d6b4' : null, pantsOn:!!eq[1], pants:eq[1] ? [96,78,140] : null, shoes:!!eq[2], armor:eq[3], shield:eq[4] === 1, shieldBack:eq[4] === 2, shK:Number.isInteger(eq[23]) ? eq[23] : 0, beltOn:!!eq[5], quiver:!!eq[6], bowBack:!!eq[7], hip:eq[8] || 0, pouch:!!eq[9], pack:!!eq[10], mask:!!eq[11], helm:eq[12] || 0, legsA:eq[13] || 0, toolHang:[null, 'hacha', 'pico'][eq[14]] || null, gloves:eq[15] || 0, torch:!!eq[16], robe:ROBES[eq[17]] || null, wizHat:ROBES[eq[21]] || null, beast:!!eq[22], epic:eq[18] || 0, knight:eq[3] >= 2, fire:eq[3] === 3, ice:eq[3] === 4, skin:LOOK.skin[L.s], hair:L.h, hairCol:LOOK.hairCol[L.hc], eyes:LOOK.eyes[L.e], eyeShape:L.es, beard:L.b };
@@ -9188,7 +9189,7 @@ every(() => {
 }, 20000);
 function drawViper(base, n, now, moving) {   // víbora: cuerpo en S que repta; antes de lanzarse levanta la cabeza
   // colores: la víbora es marrón (tierra y canela, con rombos oscuros) para no confundirla con las cobras, que siguen doradas
-  const VB = n.k === 'viper', C1 = VB ? '#a8743e' : C1, C2 = VB ? '#4e2e16' : C2, CH = VB ? '#6a4224' : CH, CT = VB ? '#d0a878' : CT, CE = VB ? '#2a1608' : '#2a2008';
+  const VB = n.k === 'viper', C1 = VB ? '#a8743e' : '#a89040', C2 = VB ? '#4e2e16' : '#6a5a24', CH = VB ? '#6a4224' : '#7a6a2a', CT = VB ? '#d0a878' : '#c8b060', CE = VB ? '#2a1608' : '#2a2008';
   const t = now/1000 + n.id, fl = n.fl ? -1 : 1, coil = n.st === 2 ? 1 : 0, lg = n.dash ? 1 : 0;
   shadowAt(base, 13, 4);
   ctx.save(); ctx.translate(base[0], base[1] - 2); ctx.scale(fl, 1);
@@ -10562,9 +10563,9 @@ const ICON_TINT = { arcosol:['arco','#ffd84a'], arcocr:['arco','#5a3a1e'], arcoh
   aascua:['ahielo','#ff6a1a'], cascua:['chielo','#ff6a1a'], lascua:['lhielo','#ff6a1a'], gascua:['ghielo','#ff6a1a'], eascua:['evolc','#ff9a3a'] };
 const ICON_EMOJI = new Set(['gcura','estrella','gmagma','cetro','garrasrey','bfuego','bhielo','bnatura','lsanar','legida','ldestello','aaprendiz','ahechicero','aarchimago','caprendiz','chechicero','carchimago','colmillo','garra','pielpolar','diente','tela','escama','pluma','nucleo','hueso','cuerda','pinones','escarcha','pocion','pocionm','libro1','libro2','libro3']);
 let ICON_DEF = false;   // drawItemIcon no tenía dibujo propio para ese objeto
-const ROBE_ICON = { aaprendiz:1, ahechicero:2, aarchimago:3 }, HAT_ICON = { caprendiz:1, chechicero:2, carchimago:3 };
+const ROBE_ICON = { aaprendiz:1, ahechicero:2, aarchimago:3, acobra:4 }, HAT_ICON = { caprendiz:1, chechicero:2, carchimago:3 };
 const iconIsWeapon = k => ITEMS[k] && ITEMS[k].kind === 'weapon' && !['fist','arco','arcosol','arcocr','arcohielo','arcofuego','lsanar','legida','ldestello','gmagma','gcura'].includes(k);
-const ICON_CUSTOM = { pmalduk:1, garrasrey:1, aoso:1, acobra:1, mabismo:1, quemado:1, manzana:1, escudoh:1, escudohi:1, escudof:1 };
+const ICON_CUSTOM = { pmalduk:1, garrasrey:1, aoso:1, mabismo:1, quemado:1, manzana:1, escudoh:1, escudohi:1, escudof:1 };
 function iconFallback(g, k) {   // objetos sin dibujo propio: las armas se dibujan tal cual se ven en la mano; las túnicas, con su forma; el resto, con su emoji
   const it = ITEMS[k]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96);
   if (ICON_CUSTOM[k]) { g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; const INKC = '#1a1210';
