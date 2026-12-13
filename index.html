@@ -2566,15 +2566,15 @@ let TMB_E = { x:CEN[0].x | 0, y:CEN[0].y | 0 }, TMBGATE = null, CURSED_PEAK = nu
     const deco = CITY_DECOR.filter(o => Math.hypot(o.x + .5 - C.x, o.y + .5 - C.y) < C.R);
     for (let y = Math.floor(C.y - C.R); y <= C.y + C.R; y++) for (let x = Math.floor(C.x - C.R); x <= C.x + C.R; x++) {
       if (!inside(x, y) || Math.hypot(x + .5 - C.x, y + .5 - C.y) > C.R - 1.2) continue; const i = idx(x, y);
-      if ((GR[i] !== G.LAND && GR[i] !== G.SAND) || OB[i] >= 0) continue;
-      const garden = st === 1 && (deco.some(o => Math.hypot(o.x - x, o.y - y) < 1.6) || vnoise(x, y, 3.2, 77) > .74);   // en el desierto, todo piedra
+      if ((GR[i] !== G.LAND && GR[i] !== G.SAND) || (OB[i] >= 0 && ['house', 'adobe', 'tipi', 'landmark'].includes(objs[OB[i]].t))) continue;   // también bajo farolas, árboles y puestos
+      const garden = false;   // las dos ciudades, todo de piedra (sin jardines)
       if (garden) { GR[i] = G.LAND; continue; }   // jardín
       GR[i] = G.PATH; PAVE[i] = st; NOPLANT[i] = 1; LAYER[i] = 0; const s = hash(x, y, 5);
       COL[i] = st === 1 ? [150 + 18*s, 148 + 16*s, 142 + 14*s] : [214 + 16*s, 184 + 14*s, 132 + 12*s];
     } }
   // 8c) suelo sin casillas: se suaviza el color de cada casilla con sus vecinas del mismo tipo (dos pasadas), así ninguna destaca como un bloque
   for (let pass = 0; pass < 2; pass++) { const nc = new Array(N*N);
-    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = idx(x, y), g = GR[i]; if (g !== G.LAND && g !== G.SAND && g !== G.ICE && g !== G.PATH) continue;
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = idx(x, y), g = GR[i]; if ((g !== G.LAND && g !== G.SAND && g !== G.ICE && g !== G.PATH) || PAVE[i]) continue;
       let r = 0, gg = 0, b = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = idx(x + dx, y + dy); if (GR[j] !== g || BIO[j] !== BIO[i] || CURSED[j] !== CURSED[i]) continue; const c = COL[j], w = dx || dy ? 1 : 2; r += c[0]*w; gg += c[1]*w; b += c[2]*w; n += w; }
       nc[i] = [r/n, gg/n, b/n]; }
     for (let i = 0; i < N*N; i++) if (nc[i]) COL[i] = nc[i]; }
@@ -6774,7 +6774,8 @@ const mainCtx = cv.getContext('2d');
 const QLEV = [ { n:'baja', sw:480, bloom:false, refl:false, fx:false, life:false }, { n:'media', sw:560, bloom:false, refl:true, fx:true, life:true },
                { n:'alta', sw:640, bloom:true, refl:true, fx:true, life:true }, { n:'máxima', sw:720, bloom:true, refl:true, fx:true, life:true }, { n:'ultra', sw:960, bloom:true, refl:true, fx:true, life:true, ultra:true } ];
 let QI = 3, Q = QLEV[QI];
-let DET = (() => { try { const v = localStorage.getItem('mundo_v3_det'); return v === '0' ? 0 : v === '2' ? 2 : 1; } catch (e) { return 1; } })();   // detalles: 0 bajo, 1 medio (lo normal al empezar), 2 alto
+let DET = (() => { try { if (localStorage.getItem('mundo_v3_detmax') !== '1') { localStorage.setItem('mundo_v3_detmax', '1'); localStorage.removeItem('mundo_v3_det'); localStorage.removeItem('mundo_v3_qmode2'); localStorage.removeItem('mundo_v3_fpscap'); }   // una vez: todos empiezan con lo más alto
+  const v = localStorage.getItem('mundo_v3_det'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch (e) { return 2; } })();   // detalles: 0 bajo, 1 medio (lo normal al empezar), 2 alto
 let SW = 720, SH = 560, SC = SW / CW;                 // el mundo se pinta aquí y luego pasa por el filtro de tinta
 const sceneCv = document.createElement('canvas'); sceneCv.width = SW; sceneCv.height = SH;
 // RENDIMIENTO: si hay WebGL, la escena se dibuja en la tarjeta gráfica (antes se forzaba a dibujar con el procesador para poder leer
@@ -6795,7 +6796,7 @@ function perfTick(now) {
   if (now - perf.t0 > 3000) {
     const fps = perf.n * 1000 / (now - perf.t0); perf.t0 = now; perf.n = 0; perf.fps = fps; if (el('setPanel').classList.contains('show')) renderSettings();
     recTuneTick(fps, now);
-    if (fps < 16 && DET > 0 && now - perf.last > 8000) { DET--; try { localStorage.setItem('mundo_v3_det', String(DET)); } catch (e) {} perf.last = now; toast('⚙️ El juego iba muy lento (los controles dejaban de responder): bajo los detalles a ' + ['bajos', 'medios'][DET]); }   // si subes los detalles y el móvil no puede, se bajan solos
+    if (false && fps < 16 && DET > 0 && now - perf.last > 8000) { DET--; try { localStorage.setItem('mundo_v3_det', String(DET)); } catch (e) {} perf.last = now; toast('⚙️ El juego iba muy lento (los controles dejaban de responder): bajo los detalles a ' + ['bajos', 'medios'][DET]); }   // si subes los detalles y el móvil no puede, se bajan solos
     else if (qAuto && fps < 36 && QI > 0 && now - perf.last > 5000) { setQuality(QI - 1); perf.last = now; toast('⚙️ Calidad gráfica ajustada a ' + Q.n + ' para que vaya fluido'); }
   }
 }
@@ -7009,7 +7010,7 @@ function postShaders(now, T) {
     // un poco más de contraste en los medios tonos y luces doradas
     ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = 'rgba(128,120,110,.10)'; ctx.fillRect(0, 0, W, H);
   }
-  if (out && dk < .3 && b !== 9) {   // color "de cuadro": algo más de saturación y una bruma azulada arriba, como la lejanía de un paisaje pintado
+  if (out && dk < .3 && b !== 9 && Q.bloom) {   // color "de cuadro": algo más de saturación y una bruma azulada arriba, como la lejanía de un paisaje pintado
     const day = 1 - dk/.3;
     ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(255,40,40,' + (.12*day).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'screen'; const hz = ctx.createLinearGradient(0, 0, 0, H*.5); hz.addColorStop(0, 'rgba(150,190,230,' + (.22*day).toFixed(3) + ')'); hz.addColorStop(1, 'rgba(150,190,230,0)'); ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H*.5);
@@ -7258,8 +7259,7 @@ function nearHouse(x, y) {
   return inside(x, y) && NEARH[idx(x, y)] === 1;
 }
 const PAVC = new Map();
-function drawPaved(x, y, st) {   // calle empedrada: se pinta una vez por variante y luego se copia (en las ciudades hay cientos de losas a la vista)
-  if (!DET) return;
+function drawPaved(x, y, st) {   // calle empedrada: se pinta una vez por variante y luego se copia (en las ciudades hay cientos de losas a la vista); también en detalle bajo
   const v = (hash(x, y, 733)*6)|0, vx = 11 + v*4, vy = 7 + st*13, c0 = iso(x, y);
   const e = spriteOf(PAVC, st + '|' + v, TW + 4, TH + 4, TW/2 + 2, 2, () => { const oOX = OX, oOY = OY, z = iso(vx, vy); OX -= z[0]; OY -= z[1]; try { drawPavedRaw(vx, vy, st); } finally { OX = oOX; OY = oOY; } }, 64);
   ctx.drawImage(e.cv, c0[0] - e.ax, c0[1] - e.ay, e.W, e.H);
@@ -7362,11 +7362,11 @@ const PAINT_N = new Float32Array(128*128), PAINT_N2 = new Float32Array(128*128);
       a += w*((v(ix, iy)*(1 - ux) + v(ix + 1, iy)*ux)*(1 - uy) + (v(ix, iy + 1)*(1 - ux) + v(ix + 1, iy + 1)*ux)*uy);
       const v2 = (p, q) => r(((p % M) + M) % M, ((q % M) + M) % M, 950 + sd); if (sc >= 8) b += w*((v2(ix, iy)*(1 - ux) + v2(ix + 1, iy)*ux)*(1 - uy) + (v2(ix, iy + 1)*(1 - ux) + v2(ix + 1, iy + 1)*ux)*uy); }
     PAINT_N[y*128 + x] = a; PAINT_N2[y*128 + x] = b*1.4; } }
-const PAINT_A = [0, .05, 0, .09, .05, .06, .16, .05, .13, .15], PAINT_H = [0, 0, 0, 8, 3, -4, 18, -8, -9, 8];   // por tipo: agua, lava, arena, camino, hielo, hierba, nieve (matiz azul), tumba (violeta), ceniza (cálida)
+const PAINT_A = [0, .05, 0, .09, 0, .06, .16, .05, .13, .15], PAINT_H = [0, 0, 0, 8, 3, -4, 18, -8, -9, 8];   // por tipo: agua, lava, arena, camino, hielo, hierba, nieve (matiz azul), tumba (violeta), ceniza (cálida)
 const tileKind = (x, y) => { if (!inside(x, y)) return 1; const i = idx(x, y), g = GR[i]; return g === G.WATER || g === G.DEEP ? 1 : g === G.BRIDGE ? 1 : g === G.LAVA ? 2 : g === G.SAND ? 3 : g === G.PATH ? 4 : g === G.ICE ? 5 : CURSED[i] ? 8 : BIO[i] === 0 ? 7 : BIO[i] === 1 ? 9 : 6; };   // la tierra según el bioma: hierba, nieve, tumba, ceniza
 function drawUnderlay(x0, y0, x1, y1, vis, now, bg) {
   if (!DEPTH) depthMap();
-  const W = x1 - x0 + 1, H = y1 - y0 + 1, S = Q.fx ? UND_S : 4, t = now/1000, key = x0 + ',' + y0 + ',' + W + ',' + H + ',' + me.x + ',' + me.y + ',' + Math.floor(now/110) + ',' + (explored ? exploredN : 0);
+  const LITE = !Q.fx, W = x1 - x0 + 1, H = y1 - y0 + 1, S = LITE ? 3 : UND_S, t = now/1000, key = x0 + ',' + y0 + ',' + W + ',' + H + ',' + me.x + ',' + me.y + ',' + Math.floor(now/(LITE ? 400 : 110)) + ',' + (explored ? exploredN : 0);   // en calidad baja: menos píxeles y se rehace menos a menudo
   if (underCv.width !== W*S || underCv.height !== H*S) { underCv.width = W*S; underCv.height = H*S; underKey = ''; }
   if (key !== underKey) { underKey = key;
     const n = W*H, K = new Uint8Array(n), R = new Float32Array(n), Gc = new Float32Array(n), B = new Float32Array(n), V = new Float32Array(n);
@@ -7378,7 +7378,7 @@ function drawUnderlay(x0, y0, x1, y1, vis, now, bg) {
         const a = j0*W + i0, b = a + 1, c = a + W, e = c + 1, wa = (1 - fx)*(1 - fy), wb = fx*(1 - fy), wc = (1 - fx)*fy, we = fx*fy;
         // el tipo de suelo que más pesa en este punto
         const ka = K[a], kb = K[b], kc = K[c], ke = K[e], o = (py*PW + px)*4, v = V[a]*wa + V[b]*wb + V[c]*wc + V[e]*we;
-        const gx = x0*S + px, gy = y0*S + py; let nz = PAINT_N[(gy & 127)*128 + (gx & 127)]; const nz2 = PAINT_N2[(gy & 127)*128 + (gx & 127)];   // textura pintada a mano (manchas y matices)
+        const gx = (x0*S + px)*(6/S) | 0, gy = (y0*S + py)*(6/S) | 0; let nz = PAINT_N[(gy & 127)*128 + (gx & 127)]; const nz2 = PAINT_N2[(gy & 127)*128 + (gx & 127)];   // textura pintada a mano (manchas y matices)
         if (ka === 1) nz = PAINT_N[((gy + WT) & 127)*128 + ((gx + WT*2) & 127)];   // el agua: la textura se desliza (brillos que se mueven)
         else if (ka === 3) nz += Math.sin(gx*.5 + gy*.22 + nz*4)*.45;   // la arena: ondas de duna
         if (ka === kb && ka === kc && ka === ke) {   // lo normal: las cuatro casillas son del mismo suelo
@@ -7410,7 +7410,8 @@ function drawGround(x, y, now) {
     c = [255, 80 + 90*f, 20 + 22*f];   // la lava late en ondas suaves, no casilla a casilla
   }
   if (!flat) { let cs = rgb(c); const sl = slopeTile(x, y);
-    if (sl) { const a = i*4, p0 = isoH(x, y, TCH[a]), p2 = isoH(x + 1, y + 1, TCH[a + 2]); cs = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);   // pendiente: la luz cambia suave de esquina a esquina
+    if (sl && !Q.fx) cs = shade(c, (TCL[i*4] + TCL[i*4 + 1] + TCL[i*4 + 2] + TCL[i*4 + 3])/4);   // calidad baja: un solo tono por casilla (sin degradado)
+    else if (sl) { const a = i*4, p0 = isoH(x, y, TCH[a]), p2 = isoH(x + 1, y + 1, TCH[a + 2]); cs = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);   // pendiente: la luz cambia suave de esquina a esquina
       cs.addColorStop(0, shade(c, TCL[a])); cs.addColorStop(.5, shade(c, (TCL[a + 1] + TCL[a + 3])/2)); cs.addColorStop(1, shade(c, TCL[a + 2])); }
     if (sl) { const a = i*4, P = [isoH(x, y, TCH[a]), isoH(x + 1, y, TCH[a + 1]), isoH(x + 1, y + 1, TCH[a + 2]), isoH(x, y + 1, TCH[a + 3])], mx = (P[0][0] + P[2][0])/2, my = (P[0][1] + P[1][1] + P[2][1] + P[3][1])/4;
       poly(P.map(q => { const dx = q[0] - mx, dy = q[1] - my, d = Math.hypot(dx, dy) || 1; return [q[0] + dx/d*.9, q[1] + dy/d*.9]; }), cs); drawRockWalls(x, y, i, c); }   // un pelín más grande, sin borde: no quedan rendijas ni líneas entre casillas
@@ -7491,7 +7492,7 @@ function groundDetail(x, y, i, b, gc) {
 }
 // --- caché de dibujos del suelo: lo que no se mueve se pinta una vez en una imagen y luego solo se copia (menos trabajo para el móvil) ---
 const GDC = new Map(), TUC = new Map(); let GDC_K = '';
-function cacheKeyCheck() { const k = SC + '|' + DET + '|' + (Q.fx ? 1 : 0); if (k !== GDC_K) { GDC_K = k; GDC.clear(); TUC.clear(); TREEC.clear(); if (typeof BIGC !== 'undefined') BIGC.clear(); if (typeof PAVC !== 'undefined') PAVC.clear(); } }
+function cacheKeyCheck() { const k = SC + '|' + DET + '|' + (Q.fx ? 1 : 0); if (k !== GDC_K) { GDC_K = k; GDC.clear(); TUC.clear(); TREEC.clear(); ROCKC.clear(); PLANTC.clear(); if (typeof BIGC !== 'undefined') BIGC.clear(); if (typeof PAVC !== 'undefined') PAVC.clear(); } }
 function spriteOf(map, key, W, H, ax, ay, paint, cap) {   // W×H en unidades de la escena; (ax, ay): dónde cae el punto de anclaje dentro del dibujo
   let e = map.get(key);
   if (e) { map.delete(key); map.set(key, e); return e; }   // LRU: lo usado pasa al final
@@ -7554,7 +7555,7 @@ function drawGrassTile(x, y, i, b, now, gc) {
   const gcol = gc || COL[i], fades = GPAL[b].map(col => [.2, .45, .7].map(t => rgb(lerpC(gcol, col, t))));   // la base se funde con el suelo, poco a poco
   if (b === 3 || vnoise(x + 31, y + 17, 4, 77) < GTHR[b] - .04) return;   // en el desierto no hay hierba                 // la hierba crece a manchas, no en todas partes
   const pal = GPS[b], T = curTurn(), wk = windy(T) ? 1.55 : raining(T) ? .8 : .42, pp = iso(me.fx + .5, me.fy + .5), lod = !Q.fx;
-  for (let k = 0; k < (DET ? GCL[b] : 1); k++) {
+  for (let k = 0; k < (DET && Q.fx ? GCL[b] : 1); k++) {   // calidad baja: una sola mata por casilla
     const v = hash(x, y, 620 + k), ph = hash(x, y, 630 + k)*6.28, wx = x + .15 + hash(x, y, 600 + k)*.7, wy = y + .15 + hash(x, y, 610 + k)*.7, c = iso(wx, wy);
     const dx = wx - (me.fx + .5), dy = wy - (me.fy + .5), d = Math.hypot(dx, dy), key = i*4 + k;
     const f = me.a === 'w' && d < 1.1 ? 1 - d/1.1 : 0, sq = Math.max(f, (grassSq.get(key) || 0)*.975);
@@ -7578,11 +7579,15 @@ function drawPlant(pl, x, y) {
   const c = iso(x+.5, y+.5), wd = windAt(x, y), big = pl.kind === 'oak' || pl.kind === 'pine' || pl.kind === 'palm', soft = pl.kind === 'flower' || pl.kind === 'bush' || pl.kind === 'shroom';
   let push = 0;
   if (me.a === 'w' && !big) { const d = Math.hypot(x + .5 - (me.fx + .5), y + .5 - (me.fy + .5)); if (d < 1.3) push = (Math.sign(c[0] - iso(me.fx + .5, me.fy + .5)[0]) || 1)*(1 - d/1.3)*.32; }
-  const shear = Math.sin(performance.now()/(big ? 1100 : 800) + x*.7 + y*.3)*(big ? .01 : .025) + wd*(big ? .012 : .03) + push;
-  ctx.save(); ctx.transform(1, 0, -shear, 1, shear*c[1], 0);                 // se dobla más arriba que abajo, como en un shader de vértices
-  if (TREE_CACHE[pl.kind] && pl.stage >= 1 && !INK && !SPRITE_MODE) {   // los árboles grandes se pintan una vez (con todo su detalle) y luego se copian
-    const sz = Math.round(hash(pl.i, 3, 41)*3), key = pl.kind + '|' + pl.stage + '|' + BIO[pl.i] + '|' + sz + '|' + (pl.i % 3) + '|' + (appleTree(pl) ? 1 : 0);
-    const e = spriteOf(TREEC, key, 150, 190, 75, 160, () => drawPlantRaw(pl, x, y, 0, [0, 0]), 90); paintFinish(e, 1);
+  const LITE = !Q.fx, shear = LITE && !push ? 0 : Math.sin(performance.now()/(big ? 1100 : 800) + x*.7 + y*.3)*(big ? .01 : .025) + wd*(big ? .012 : .03) + push;   // calidad baja: sin vaivén (sale mucho más barato)
+  ctx.save(); if (shear) ctx.transform(1, 0, -shear, 1, shear*c[1], 0);                 // se dobla más arriba que abajo, como en un shader de vértices
+  if (SMALL_CACHE[pl.kind] && pl.stage >= 1 && pl.stage <= 2 && !INK && !SPRITE_MODE && !CURSED[pl.i]) {   // flores, matas y setas: también se pintan una vez y se copian
+    const look = Math.floor(hash(x, y, 913)*2), key = pl.kind + '|' + pl.stage + '|' + BIO[pl.i] + '|' + (pl.col || 0) + '|' + look + (pl.kind === 'bush' && BIO[pl.i] === 2 && pl.stage === 2 && !pl.noBerry && bushReady(pl.i, curTurn()) ? 'B' : '');   // con o sin bayas
+    const e = spriteOf(PLANTC, key, 60, 60, 30, 50, () => drawPlantRaw(pl, x, y, 0, [0, 0]), 220);
+    ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H);
+  } else if (TREE_CACHE[pl.kind] && pl.stage >= 1 && !INK && !SPRITE_MODE) {   // los árboles grandes se pintan una vez (con todo su detalle) y luego se copian
+    const sz = Math.round(hash(pl.i, 3, 41)*2), key = pl.kind + '|' + pl.stage + '|' + BIO[pl.i] + '|' + sz + '|' + (pl.i % 2) + '|' + (appleTree(pl) ? 1 : 0);   // pocas variantes: caben todas en la caché (si no, se repintarían sin parar)
+    const e = spriteOf(TREEC, key, 116, 146, 58, 124, () => drawPlantRaw(pl, x, y, 0, [0, 0]), 150); paintFinish(e, 1);
     ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H);
   } else drawPlantRaw(pl, x, y, wd);
   ctx.restore();
@@ -7617,7 +7622,7 @@ function foliage(x, y, r, col, seed) {
   for (let k = 0; k < 4; k++) { const a = hash(seed, k, 951)*6.28, rr = r*(.3 + hash(k, seed, 952)*.45), px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr*.7; ctx.moveTo(px - 1.4, py); ctx.quadraticCurveTo(px, py - 1.6, px + 1.4, py); }
   ctx.stroke();
 }
-const TREEC = new Map(), TREE_CACHE = { oak:1, pine:1, palm:1 };
+const TREEC = new Map(), TREE_CACHE = { oak:1, pine:1, palm:1 }, PLANTC = new Map(), SMALL_CACHE = { flower:1, bush:1, shroom:1 };
 function drawPlantRaw(pl, x, y, wd, c0) {
   const c = c0 || iso(x+.5, y+.5), b = BIO[pl.i], s = [.35, .7, 1, .95][pl.stage]*(pl.tree && !pl.deco ? .86 + Math.round(hash(pl.i, 3, 41)*3)/3*.3 : 1)*(pl.kind === 'oak' || pl.kind === 'pine' ? 1.25 : 1);   // cada árbol con su tamaño (y más grandes: bosque frondoso)
   const T = col => pl.stage === 3 ? lerpC(col, [168,120,50], .65) : col;
@@ -7708,11 +7713,45 @@ function drawPlantRaw(pl, x, y, wd, c0) {
 }
 
 // --- objetos estáticos ---
-function drawRock(o) {   // peña redondeada (ya no es un cubo): contorno irregular, luz desde arriba a la izquierda, grietas y musgo o nieve
+function drawRock(o) {   // (se pinta una vez por variante y se copia)
+  if (o.ice || o.umbra || INK || SPRITE_MODE) return drawRockRaw(o);
+  const c = iso(o.x + .5, o.y + .5), e = spriteOf(ROCKC, [o.coal ? 'c' : o.ore ? 'o' : o.cursed ? 'u' : o.b, o.size, o.id % 5].join('|'), 90, 90, 45, 70, () => drawRockRaw(o, [0, 0]), 80);
+  ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H);
+  if (o.b === 1) { const f = .5 + .5*Math.sin(performance.now()/250 + o.id), s = [.55, .85, 1.3][o.size]; ctx.fillStyle = 'rgb(255,' + (90 + f*100|0) + ',30)'; ctx.fillRect(c[0] - 6, c[1] - 12*s, 3, 8); }
+}
+const ROCKC = new Map();
+// ROCAS QUE SALEN DEL SUELO: un montículo de tierra alrededor, piedrecitas sueltas, el borde de tierra que tapa la base de la roca
+// (parece medio enterrada) y hierba, nieve o ceniza rodeándola según el bioma
+const SOIL = o => o.cursed ? [62,52,70] : o.b === 0 ? [206,216,230] : o.b === 1 ? [52,42,42] : o.b === 3 ? [196,158,104] : [92,72,48];
+function groundSeat(o, c, s, rx) {
+  const sc = SOIL(o), g = ctx.createRadialGradient(c[0], c[1] - 1, rx*.3, c[0], c[1] - 1, rx*1.6);
+  g.addColorStop(0, 'rgba(' + sc.join(',') + ',.95)'); g.addColorStop(.6, 'rgba(' + sc.join(',') + ',.55)'); g.addColorStop(1, 'rgba(' + sc.join(',') + ',0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 1, rx*1.6, rx*.72, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(c[0] + rx*.2, c[1] + 1, rx*1.05, rx*.38, 0, 0, 7); ctx.fill();   // sombra de contacto
+  for (let j = 0; j < 5; j++) { const a = hash(o.id, j, 420)*6.283, d = rx*(1 + hash(j, o.id, 421)*.5), px = c[0] + Math.cos(a)*d, py = c[1] - 1 + Math.sin(a)*d*.42, r = (1.2 + hash(o.id, j, 422)*1.8)*Math.max(.7, s);
+    ctx.fillStyle = shade(o.cursed ? [80,70,88] : o.b === 1 ? [70,58,58] : [128,122,116], .8 + hash(j, j, 423)*.4); ctx.beginPath(); ctx.ellipse(px, py, r, r*.7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(px - r*.5, py - r*.5, r*.6, r*.3); }   // piedrecitas
+}
+function groundLip(o, c, s, rx) {   // la tierra tapa la base: la roca sale del suelo
+  const sc = SOIL(o); ctx.fillStyle = 'rgb(' + sc.map(v => v*.9 | 0).join(',') + ')'; ctx.beginPath(); ctx.ellipse(c[0], c[1] + 1, rx*1.08, rx*.26, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - rx*.08, rx*.98, rx*.16, 0, Math.PI, 0); ctx.fill();
+  if (o.b === 2 && !o.cursed) { ctx.strokeStyle = 'rgba(70,120,48,.95)'; ctx.lineWidth = 1.1; ctx.beginPath();   // hierba que crece pegada a la roca
+    for (let j = 0; j < 9; j++) { const u = (j/8 - .5)*2.1, bx = c[0] + u*rx, by = c[1] + 1 + Math.sqrt(Math.max(0, 1 - u*u/1.2))*rx*.2, h = (4 + hash(o.id, j, 430)*6)*Math.max(.8, s);
+      ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + (hash(j, o.id, 431) - .5)*3, by - h*.6, bx + (hash(o.id, j, 432) - .5)*5, by - h); } ctx.stroke(); }
+  else if (o.b === 0 && !o.cursed) { ctx.fillStyle = 'rgba(244,248,255,.95)'; ctx.beginPath(); ctx.ellipse(c[0] - rx*.3, c[1], rx*.6, rx*.18, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(c[0] + rx*.5, c[1] + 1, rx*.4, rx*.14, 0, 0, 7); ctx.fill(); }   // nieve amontonada
+}
+function oreVeins(o, c, s, rx, ry, cy) {   // vetas de mineral metidas en la roca (no cuadrados): grietas con el metal y sus brillos
+  const col = o.coal ? ['#141010', '#3a3434'] : ['#b8682e', '#f4c88a'];
+  for (let j = 0; j < 3; j++) { const x0 = c[0] + (hash(o.id, j, 440) - .5)*rx*1.1, y0 = cy - ry*(.55 - j*.25); ctx.lineCap = 'round';
+    const P = [[x0, y0]]; for (let k = 1; k < 5; k++) P.push([x0 + k*rx*.18*(j % 2 ? -1 : 1) + (hash(o.id, j*7 + k, 441) - .5)*4, y0 + k*ry*.06 + (hash(j, k, 442) - .5)*3]);
+    for (const [w, cc] of [[2.6*Math.max(.7, s), col[0]], [1*Math.max(.7, s), col[1]]]) { ctx.strokeStyle = cc; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (const q of P) ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    if (!o.coal) { ctx.fillStyle = '#fff2d0'; const q = P[2]; ctx.fillRect(q[0] - .6, q[1] - .6, 1.4, 1.4); } }
+}
+function drawRockRaw(o, c0) {   // peña redondeada (ya no es un cubo): contorno irregular, luz desde arriba a la izquierda, grietas y musgo o nieve
   if (o.ice || o.umbra) return drawIceOre(o);
-  const k = o.coal ? { d:[40,36,38], m:[66,60,62], l:[96,90,92] } : o.ore ? { d:[80,70,72], m:[110,96,96], l:[140,124,120] } : o.cursed ? { d:[44,38,50], m:[66,58,74], l:[92,84,100] } : RP[o.b], s = [.55, .85, 1.3][o.size], c = iso(o.x+.5, o.y+.5);
-  shadowAt([c[0] + 3*s, c[1] + 1], 22*s, 8*s);
-  const rx = 19*s, ry = 24*s, cy = c[1] - ry*.55, pts = [];
+  const k = o.coal ? { d:[40,36,38], m:[66,60,62], l:[96,90,92] } : o.ore ? { d:[80,70,72], m:[110,96,96], l:[140,124,120] } : o.cursed ? { d:[44,38,50], m:[66,58,74], l:[92,84,100] } : RP[o.b], s = [.55, .85, 1.3][o.size], c = c0 || iso(o.x+.5, o.y+.5);
+  const rx = 19*s, ry = 24*s, cy = c[1] - ry*.42, pts = [];
+  if (!INK) groundSeat(o, c, s, rx);
   for (let j = 0; j < 14; j++) { const an = j/14*6.283, rr = .82 + hash(o.id, j, 404)*.26, flat = Math.sin(an) > .35 ? .55 : 1;   // la base apoyada en el suelo, más plana
     pts.push([c[0] + Math.cos(an)*rx*rr, cy + Math.sin(an)*ry*rr*(Math.sin(an) > 0 ? .62*flat + .3 : 1)]); }
   const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let j = 1; j <= pts.length; j++) { const p0 = pts[j % pts.length], p1 = pts[(j + 1) % pts.length]; ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0])/2, (p0[1] + p1[1])/2); } ctx.closePath(); };
@@ -7727,19 +7766,20 @@ function drawRock(o) {   // peña redondeada (ya no es un cubo): contorno irregu
     else for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.ellipse(c[0] + (hash(o.id, j, 406) - .5)*rx*1.2, cy - ry*.3 + hash(j, o.id, 407)*ry*.6, 3.2*s + 2, 1.8*s + 1, 0, 0, 7); ctx.fill(); } }   // musgo
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(c[0] - rx*.1, cy + ry*.05, rx*.85, 3.6, 4.6); ctx.stroke();   // brillo del canto
-  if (o.coal) { for (const [ox, oy] of [[-6,-10],[4,-16],[-2,-22],[7,-8]]) { ctx.fillStyle = '#121010'; ctx.fillRect(c[0] + ox*s, c[1] + oy*s, 4*s, 3*s); ctx.fillStyle = '#6a6466'; ctx.fillRect(c[0] + ox*s, c[1] + oy*s, 1.2*s, 1.2*s); } }
-  if (o.ore) { for (const [ox, oy] of [[-6,-10],[4,-16],[-2,-22],[7,-8]]) { ctx.fillStyle = '#c8763a'; ctx.fillRect(c[0] + ox*s, c[1] + oy*s, 4*s, 3*s); ctx.fillStyle = '#f0c080'; ctx.fillRect(c[0] + ox*s, c[1] + oy*s, 1.5*s, 1.5*s); } }
-  if (o.b === 1) { const f = .5 + .5*Math.sin(performance.now()/250 + o.id); ctx.fillStyle = 'rgb(255,' + (90 + f*100|0) + ',30)'; ctx.fillRect(c[0] - 6, c[1] - 12*s, 3, 8); }
+  if (o.coal || o.ore) { ctx.save(); path(); ctx.clip(); oreVeins(o, c, s, rx, ry, cy); ctx.restore(); }
+  groundLip(o, c, s, rx);
+  if (o.b === 1 && !c0) { const f = .5 + .5*Math.sin(performance.now()/250 + o.id); ctx.fillStyle = 'rgb(255,' + (90 + f*100|0) + ',30)'; ctx.fillRect(c[0] - 6, c[1] - 12*s, 3, 8); }
 }
 function drawIceOre(o) {   // mena de hielo encantado: cristales azules que brillan
   const c = iso(o.x + .5, o.y + .5), t = performance.now()/1000, pu = .5 + .5*Math.sin(t*2 + o.id);
-  shadowAt(c, 16, 7);
+  if (!INK) groundSeat(o, c, 1, 14); else shadowAt(c, 16, 7);
   const U = o.umbra; { const bc = U ? [70,62,80] : [150,170,190]; ctx.fillStyle = shade(bc, .8); ctx.beginPath(); ctx.ellipse(c[0], c[1] - 3, 15, 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = rgb(bc); ctx.beginPath(); ctx.ellipse(c[0] - 1, c[1] - 5, 13, 5.5, 0, 0, 7); ctx.fill(); }
   const cr = (dx, h, w, lean, col, colL) => { ctx.save(); ctx.translate(c[0] + dx, c[1] - 5); ctx.rotate(lean);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -h*.7); ctx.lineTo(0, -h); ctx.lineTo(w, -h*.7); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
     ctx.fillStyle = colL; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.lineTo(w, -h*.7); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill(); ctx.restore(); };
   if (U) { cr(-8, 16, 3.4, -.35, '#3a1e5a', '#6a3aa0'); cr(7, 14, 3, .4, '#3a1e5a', '#6a3aa0'); cr(0, 24, 4.4, 0, '#4a2470', '#9a5ae0'); cr(-3, 11, 2.6, -.15, '#2a1440', '#5a2a90'); }
   else { cr(-8, 16, 3.4, -.35, '#5ab8e0', '#8fdcf6'); cr(7, 14, 3, .4, '#5ab8e0', '#8fdcf6'); cr(0, 24, 4.4, 0, '#6cc8ec', '#b4ecff'); cr(-3, 11, 2.6, -.15, '#4aa8d8', '#9ae0f8'); }
+  if (!INK) groundLip(o, [c[0], c[1] - 2], 1, 13);
   if (!INK) { ctx.fillStyle = 'rgba(255,255,255,' + (.5 + .5*pu) + ')'; ctx.fillRect(c[0] - 1, c[1] - 24, 2, 7); ctx.fillRect(c[0] + 7, c[1] - 16, 1.4, 4);
     overlays.push(() => { const g = ctx.createRadialGradient(c[0], c[1] - 14, 0, c[0], c[1] - 14, 26); g.addColorStop(0, (U ? 'rgba(180,100,255,' : 'rgba(160,230,255,') + (.18 + .14*pu) + ')'); g.addColorStop(1, 'rgba(160,230,255,0)'); ctx.fillStyle = g; ctx.fillRect(c[0] - 26, c[1] - 40, 52, 52); }); }
 }
@@ -12584,7 +12624,8 @@ el('fsNo').addEventListener('click', () => el('fsChoice').classList.remove('show
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && (document.body.classList.contains('fs') || document.body.classList.contains('fsv'))) setFS(false); }));
 el('guideBtn').addEventListener('click', () => togglePanel('guidePanel'));
 { const lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);   // en un móvil modesto se empieza en calidad baja
-  let qm = store.get('qmode2') || (bigScreen() ? '3' : lowEnd ? '1' : '2'); if (qm === 'auto') qm = bigScreen() ? '3' : '2'; if (qm === 'rec') { let q = null; try { q = JSON.parse(store.get('qrec') || 'null'); } catch (e) {} if (q && q.sw) { applyQ(q); QI = -1; } else setQuality(3); } else setQuality(clamp(+qm || 0, 0, 4)); applyHint(); applyCtrl(); }
+  // todos empiezan en calidad máxima, con detalles altos y 60 fps (lo cambias tú en Ajustes)
+  void lowEnd; let qm = store.get('qmode2') || '3'; if (qm === 'auto') qm = '3'; if (qm === 'rec') { let q = null; try { q = JSON.parse(store.get('qrec') || 'null'); } catch (e) {} if (q && q.sw) { applyQ(q); QI = -1; } else setQuality(3); } else setQuality(clamp(+qm || 0, 0, 4)); applyHint(); applyCtrl(); }
 el('sndBtn').textContent = sndOn ? '🔊 Sonido: sí' : '🔇 Sonido: no';
 
 // =====================================================================
