@@ -7587,7 +7587,7 @@ function drawPlant(pl, x, y) {
     ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H);
   } else if (TREE_CACHE[pl.kind] && pl.stage >= 1 && !INK && !SPRITE_MODE) {   // los árboles grandes se pintan una vez (con todo su detalle) y luego se copian
     const sz = Math.round(hash(pl.i, 3, 41)*2), key = pl.kind + '|' + pl.stage + '|' + BIO[pl.i] + '|' + sz + '|' + (pl.i % 2) + '|' + (appleTree(pl) ? 1 : 0);   // pocas variantes: caben todas en la caché (si no, se repintarían sin parar)
-    const e = spriteOf(TREEC, key, 116, 146, 58, 124, () => drawPlantRaw(pl, x, y, 0, [0, 0]), 150); paintFinish(e, 1);
+    const e = spriteOf(TREEC, key, 116, 146, 58, 124, () => drawPlantRaw(pl, x, y, 0, [0, 0]), 150);
     ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H);
   } else drawPlantRaw(pl, x, y, wd);
   ctx.restore();
@@ -7611,12 +7611,6 @@ function foliage(x, y, r, col, seed) {
   ctx.fillStyle = shade(col, .7); ctx.beginPath(); ctx.ellipse(x + r*.08, y + r*.06, r, r*.78, 0, 0, 7); ctx.fill();
   ctx.fillStyle = rgb(col); ctx.beginPath(); ctx.ellipse(x - r*.06, y - r*.06, r*.9, r*.68, 0, 0, 7); ctx.fill();
   ctx.fillStyle = shade(col, 1.22); ctx.beginPath(); ctx.ellipse(x - r*.32, y - r*.3, r*.42, r*.26, -.3, 0, 7); ctx.fill();
-  if (DET < 1) return;
-  for (let k = 0; k < 6; k++) {   // racimos de hojas: cada uno con su sombra abajo y su luz arriba (volumen de copa pintada)
-    const an = hash(seed, k, 961)*6.28, rr = r*(.25 + hash(k, seed, 962)*.5), px = x + Math.cos(an)*rr, py = y + Math.sin(an)*rr*.62, cr = r*(.22 + hash(seed + k, 3, 963)*.14), up = py < y;
-    ctx.fillStyle = shade(col, up ? 1.12 : .86); ctx.beginPath(); ctx.ellipse(px, py, cr, cr*.72, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = shade(col, up ? 1.32 : 1.04); ctx.beginPath(); ctx.ellipse(px - cr*.25, py - cr*.25, cr*.5, cr*.32, -.4, 0, 7); ctx.fill(); }
-  if (!INK) { ctx.fillStyle = 'rgba(255,240,170,.16)'; ctx.beginPath(); ctx.ellipse(x - r*.45, y - r*.42, r*.36, r*.2, -.5, 0, 7); ctx.fill(); }   // borde iluminado por el sol
   if (DET < 2) return;
   ctx.strokeStyle = shade(col, .62); ctx.lineWidth = .7; ctx.beginPath();
   for (let k = 0; k < 4; k++) { const a = hash(seed, k, 951)*6.28, rr = r*(.3 + hash(k, seed, 952)*.45), px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr*.7; ctx.moveTo(px - 1.4, py); ctx.quadraticCurveTo(px, py - 1.6, px + 1.4, py); }
@@ -7624,18 +7618,16 @@ function foliage(x, y, r, col, seed) {
 }
 const TREEC = new Map(), TREE_CACHE = { oak:1, pine:1, palm:1 }, PLANTC = new Map(), SMALL_CACHE = { flower:1, bush:1, shroom:1 };
 function drawPlantRaw(pl, x, y, wd, c0) {
-  const c = c0 || iso(x+.5, y+.5), b = BIO[pl.i], s = [.35, .7, 1, .95][pl.stage]*(pl.tree && !pl.deco ? .86 + Math.round(hash(pl.i, 3, 41)*3)/3*.3 : 1)*(pl.kind === 'oak' || pl.kind === 'pine' ? 1.25 : 1);   // cada árbol con su tamaño (y más grandes: bosque frondoso)
+  const c = c0 || iso(x+.5, y+.5), b = BIO[pl.i], s = [.35, .7, 1, .95][pl.stage]*(pl.tree && !pl.deco ? .86 + Math.round(hash(pl.i, 3, 41)*3)/3*.3 : 1);   // cada árbol con su tamaño
   const T = col => pl.stage === 3 ? lerpC(col, [168,120,50], .65) : col;
   if (pl.stage === 0) { // brote
     ctx.fillStyle = rgb(P.stemL); ctx.fillRect(c[0]-1, c[1]-8, 3, 8); ctx.fillRect(c[0]-5, c[1]-8, 4, 3); ctx.fillRect(c[0]+2, c[1]-10, 4, 3); return;
   }
   const k = pl.kind;
   if (k === 'oak') {
-    if (!INK) { const g = ctx.createRadialGradient(c[0] + 4*s, c[1] + 1, 2, c[0] + 4*s, c[1] + 1, 30*s); g.addColorStop(0, 'rgba(10,30,10,.38)'); g.addColorStop(1, 'rgba(10,30,10,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0] + 4*s, c[1] + 1, 30*s, 13*s, 0, 0, 7); ctx.fill(); }   // sombra suave de la copa
-    shadowAt(c, 14*s, 6*s);
+    shadowAt(c, 18*s, 8*s);
     trunk(c, s, 22, 3.5, P.bark);
-    if (!INK) { ctx.strokeStyle = shade(P.bark, .9); ctx.lineWidth = 2*s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(c[0], c[1] - 16*s); ctx.quadraticCurveTo(c[0] - 6*s, c[1] - 22*s, c[0] - 11*s, c[1] - 26*s); ctx.moveTo(c[0] + 1, c[1] - 18*s); ctx.quadraticCurveTo(c[0] + 7*s, c[1] - 22*s, c[0] + 12*s, c[1] - 28*s); ctx.stroke(); }   // ramas
-    const L = [[-11,-29,12,T(P.leafD)],[11,-31,12,T(P.leafD)],[0,-31,18,T(P.leafD)],[-8,-40,14,T(P.leafM)],[9,-42,13,T(P.leaf2)],[-2,-46,12,T(P.leafM)],[0,-50,11,T(P.leafL)],[-5,-57,7,T(P.leafH)],[5,-56,7,T(P.leafH)]];
+    const L = [[0,-30,18,T(P.leafD)],[-6,-38,14,T(P.leafM)],[7,-40,13,T(P.leaf2)],[0,-48,11,T(P.leafL)],[3,-54,6,T(P.leafH)]];
     for (const [ox, oy, rr, col] of L) { const sw = wd * (-oy - 24) * .09; foliage(c[0] + ox*s + sw, c[1] + oy*s, rr*s, col, pl.i + ox); }
     if (pl.stage === 2 && hash(pl.i, pl.c, 9) > .6) { ctx.fillStyle = '#c83c46'; ctx.fillRect(c[0]-8*s, c[1]-36*s, 4, 4); ctx.fillRect(c[0]+6*s, c[1]-30*s, 4, 4); }
   } else if (k === 'pine') {
@@ -7724,9 +7716,10 @@ const ROCKC = new Map();
 // (parece medio enterrada) y hierba, nieve o ceniza rodeándola según el bioma
 const SOIL = o => o.cursed ? [62,52,70] : o.b === 0 ? [206,216,230] : o.b === 1 ? [52,42,42] : o.b === 3 ? [196,158,104] : [92,72,48];
 function groundSeat(o, c, s, rx) {
-  const sc = SOIL(o), g = ctx.createRadialGradient(c[0], c[1] - 1, rx*.3, c[0], c[1] - 1, rx*1.6);
-  g.addColorStop(0, 'rgba(' + sc.join(',') + ',.95)'); g.addColorStop(.6, 'rgba(' + sc.join(',') + ',.55)'); g.addColorStop(1, 'rgba(' + sc.join(',') + ',0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 1, rx*1.6, rx*.72, 0, 0, 7); ctx.fill();
+  const sc = SOIL(o), g = ctx.createRadialGradient(c[0] - rx*.3, c[1] - rx*.25, rx*.2, c[0], c[1] - 1, rx*1.3);
+  g.addColorStop(0, 'rgb(' + sc.map(v => Math.min(255, v*1.12) | 0).join(',') + ')'); g.addColorStop(1, 'rgb(' + sc.map(v => v*.82 | 0).join(',') + ')');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 1, rx*1.25, rx*.56, 0, 0, 7); ctx.fill();   // el montón de tierra
+  ctx.strokeStyle = 'rgba(' + sc.map(v => v*.45 | 0).join(',') + ',.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 1, rx*1.25, rx*.56, 0, 0, 7); ctx.stroke();   // contorno de la tierra
   ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(c[0] + rx*.2, c[1] + 1, rx*1.05, rx*.38, 0, 0, 7); ctx.fill();   // sombra de contacto
   for (let j = 0; j < 5; j++) { const a = hash(o.id, j, 420)*6.283, d = rx*(1 + hash(j, o.id, 421)*.5), px = c[0] + Math.cos(a)*d, py = c[1] - 1 + Math.sin(a)*d*.42, r = (1.2 + hash(o.id, j, 422)*1.8)*Math.max(.7, s);
     ctx.fillStyle = shade(o.cursed ? [80,70,88] : o.b === 1 ? [70,58,58] : [128,122,116], .8 + hash(j, j, 423)*.4); ctx.beginPath(); ctx.ellipse(px, py, r, r*.7, 0, 0, 7); ctx.fill();
@@ -7851,24 +7844,29 @@ function drawSkullMark(bx, by, sd) {
   for (let k = 0; k < 4; k++) ctx.fillRect(sx - 3 + k*2, sy + 4.4, .7, 2.2);   // los dientes
   if (!INK) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(sx - 2.8*sd, sy - 4, 2, 1); ctx.strokeStyle = 'rgba(60,40,30,.5)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(sx + 3*sd, sy - 4.5); ctx.lineTo(sx + 1.6*sd, sy - 2.4); ctx.lineTo(sx + 2.4*sd, sy - 1); ctx.stroke(); }   // brillo y grieta
 }
-function drawBag(x, y, b) {
+function drawBag(x, y, b) {   // donde murió alguien: solo su mochila en el suelo y un cráneo al lado
   const c = iso(x+.5, y+.5), left = BAG_LIFE - (curTurn() - b.t), sd = (b.t*7 + x*3 + y) % 2 ? 1 : -1;
   ctx.save(); ctx.globalAlpha = clamp(left/60, .25, 1);
-  // lo que queda del explorador: su calavera con corona rota, la columna y dos huesos cruzados (al coger la bolsa se hacen polvo)
-  { const bx = c[0] - 13*sd, by = c[1] + 3; ctx.save(); ctx.translate(bx, by); ctx.scale(1.45, 1.45); drawSkullMark(0, 0, sd); ctx.restore(); }
-  // la mochila clavada de pie en la tierra, medio hundida, con su montón de tierra
-  const mx = c[0] + 8*sd, my = c[1] + 3;
-  ctx.fillStyle = '#5a3e26'; ctx.beginPath(); ctx.ellipse(mx, my, 10, 4, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(mx, my - 1); ctx.rotate(.18*sd);
-  ctx.fillStyle = '#4a3018'; ctx.fillRect(-7, -15, 14, 15);                   // cuerpo
-  ctx.fillStyle = '#7a5230'; ctx.fillRect(-6, -14, 12, 14);
-  ctx.fillStyle = '#a8763e'; ctx.fillRect(-6.5, -17, 13, 5);                  // solapa
-  ctx.fillStyle = '#5a3a20'; ctx.fillRect(-4.5, -9, 9, 5);                    // bolsillo
-  ctx.fillStyle = '#ffd166'; ctx.fillRect(-1.2, -13.5, 2.4, 2.4);             // hebilla
-  ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-4, -17); ctx.quadraticCurveTo(0, -22, 4, -17); ctx.stroke();   // asa
+  const mx = c[0] + 5*sd, my = c[1] + 2;
+  if (!INK) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(mx + 1, my + 1, 11, 4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(c[0] - 11*sd, c[1] + 4, 6, 2.2, 0, 0, 7); ctx.fill(); }   // sombras en el suelo
+  // la mochila, apoyada en el suelo y algo ladeada
+  ctx.save(); ctx.translate(mx, my); ctx.rotate(.16*sd);
+  ctx.fillStyle = '#3e2814'; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-7.5, -13); ctx.quadraticCurveTo(0, -18, 7.5, -13); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill();   // contorno
+  ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.moveTo(-7, -.8); ctx.lineTo(-6.6, -12.4); ctx.quadraticCurveTo(0, -16.8, 6.6, -12.4); ctx.lineTo(7, -.8); ctx.closePath(); ctx.fill();   // cuerpo de cuero
+  ctx.fillStyle = '#a8763e'; ctx.beginPath(); ctx.moveTo(-6.8, -11); ctx.quadraticCurveTo(0, -17, 6.8, -11); ctx.lineTo(6, -7); ctx.lineTo(-6, -7); ctx.closePath(); ctx.fill();   // solapa
+  ctx.fillStyle = '#5a3a20'; ctx.fillRect(-4.5, -5.5, 9, 4.5); ctx.fillStyle = '#ffd166'; ctx.fillRect(-1.1, -8.4, 2.2, 2.2);   // bolsillo y hebilla
+  ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-3.5, -14.6); ctx.quadraticCurveTo(0, -19.5, 3.5, -14.6); ctx.stroke();   // asa
+  if (!INK) { ctx.strokeStyle = 'rgba(255,230,180,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-5.6, -11); ctx.stroke(); }   // brillo del cuero
   ctx.restore();
-  ctx.fillStyle = '#6b4a2c'; ctx.beginPath(); ctx.ellipse(mx, my + .5, 9, 2.6, 0, 0, Math.PI); ctx.fill();   // tierra que la tapa por delante
-  ctx.fillStyle = '#7d5a36'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(mx - 7 + k*4.5, my + 1 + (k % 2), 1.3, 0, 7); ctx.fill(); }
+  // el cráneo
+  ctx.save(); ctx.translate(c[0] - 11*sd, c[1] + 3); ctx.scale(sd, 1);
+  ctx.fillStyle = '#5a5246'; ctx.beginPath(); ctx.ellipse(0, -5.2, 5.6, 5.2, 0, 0, 7); ctx.fill(); ctx.fillRect(-3.6, -2.5, 7.2, 3.6);   // contorno
+  ctx.fillStyle = '#e8e0cc'; ctx.beginPath(); ctx.ellipse(0, -5.4, 4.8, 4.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#d8cfb8'; ctx.fillRect(-2.9, -2.4, 5.8, 2.6);   // cráneo y mandíbula
+  if (!INK) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-1.6, -7.6, 1.8, 1.1, -.4, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.ellipse(-2, -5, 1.25, 1.4, 0, 0, 7); ctx.ellipse(2, -5, 1.25, 1.4, 0, 0, 7); ctx.fill();   // cuencas
+  ctx.beginPath(); ctx.moveTo(0, -3.4); ctx.lineTo(-.7, -2.3); ctx.lineTo(.7, -2.3); ctx.closePath(); ctx.fill();   // nariz
+  ctx.fillRect(-2.2, -1.3, .6, 1.3); ctx.fillRect(-.3, -1.3, .6, 1.3); ctx.fillRect(1.6, -1.3, .6, 1.3);   // dientes
+  ctx.restore();
   ctx.restore();
 }
 // cara de la pared de la casa: t va de 0 a 2 a lo largo de la base; d = 0 sur, 1 este, 2 norte, 3 oeste
