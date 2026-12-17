@@ -744,6 +744,7 @@ window.FIREBASE_CONFIG = {
   .ajoy.bow .jm{display:none} .ajoy.bow .jknob{left:31px;top:31px;width:70px;height:70px;font-size:30px} .ajoy.bow{background:radial-gradient(circle at 50% 40%,#c0803a,#5e3a1c 75%) !important}
   #dodgeBtn{width:104px;padding:5px 0 !important;border-radius:20px;border:2px solid var(--ink,#15110e);background:linear-gradient(#f3e3bd,#d9bf86);color:#2a1a0c;box-shadow:2px 3px 0 var(--ink,#15110e);font:700 18px Georgia,serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;touch-action:none}
   #dodgeBtn small{font-size:13px} #dodgeBtn.cd{opacity:.55}
+  #jumpBtn{width:44px;height:40px;padding:0 !important;border-radius:50%;border:2px solid var(--ink,#15110e);background:radial-gradient(circle at 35% 28%,#8fe0ff,#2a8ac0 70%,#16507a) !important;color:#fff;box-shadow:2px 3px 0 var(--ink,#15110e);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none} #jumpBtn.arcB{display:flex !important;font-size:32px}
   .fprow{display:flex;gap:6px;align-items:center} #dodgeBtn{width:96px}
   #gatherBtn,#gatherBtn.on{display:none !important}   /* (el botón de la fruta ya no se usa: recoges con el de las manos) */
   #gatherBtn{display:none;padding:4px 8px !important;border-radius:16px;border:2px solid var(--ink,#15110e);background:linear-gradient(#d8f0c0,#9ccc6a);color:#1e3a10;box-shadow:2px 3px 0 var(--ink,#15110e);font:700 15px Georgia,serif;flex-direction:column;align-items:center;line-height:1;touch-action:none}
@@ -1290,7 +1291,7 @@ window.FIREBASE_CONFIG = {
       <div class="setrow"><b>🆘 ¿Te has quedado atascado?</b><small>Te saca a la casilla libre más cercana. Si no hay ninguna, te lleva a tu altar o a la ciudad.</small><div class="chips"><button id="stuckBtn">🆘 Estoy atascado</button></div></div>
       <div class="setrow"><b>📋 Lista de controles</b><div class="chips"><button id="ctlBtn">Ver los controles</button></div>
         <div id="ctlList" style="display:none;margin-top:8px;font-size:13px;line-height:1.5">
-          <b>⌨️ Teclado</b><br>Flechas o WASD: moverte · Q: desenvainar / envainar · Espacio (o Shift): esquivar · C (mantener): bloquear con escudo · Tab: cambiar de objetivo · T: hablar · E: recoger · R: cambiar de arma (mano ↔ espalda) · Intro: acción · 4-8: acciones rápidas · I: mochila · M: minimapa · G: guía · F: pantalla completa · Esc: cerrar ventanas<br>
+          <b>⌨️ Teclado</b><br>Flechas o WASD: moverte · Q: desenvainar / envainar · Espacio: saltar · Shift: esquivar · C (mantener): bloquear con escudo · Tab: cambiar de objetivo · T: hablar · E: recoger · R: cambiar de arma (mano ↔ espalda) · Intro: acción · 4-8: acciones rápidas · I: mochila · M: minimapa · G: guía · F: pantalla completa · Esc: cerrar ventanas<br>
           <b>🖱️ Ratón</b><br>Clic en el suelo: ir hasta ahí · Clic en alguien: hablar o atacar · Con el arma fuera: el personaje mira al cursor y mantener el clic izquierdo ataca hacia él · Clic derecho: bloquear con el escudo (mantenido) o esquivar si no llevas escudo<br>
           <b>🎮 Mando</b><br>Stick izquierdo: moverte · Stick derecho: apuntar con el arma fuera · A: acción · B: esquivar · X: desenvainar / envainar · Y: cambiar de arma · LB / RB: cambiar de objetivo · LT (mantener): bloquear con escudo · RT: atacar · Cruceta ↑ → ↓: cinturón · Cruceta ←: mirar al cielo · Select: mapa · Start: mochila
         </div></div>
@@ -1305,7 +1306,7 @@ window.FIREBASE_CONFIG = {
       <h4>⏳ Turnos</h4><p>El juego va en tiempo real y te mueves con total libertad, hacia cualquier dirección. Caminas manteniendo pulsada la cruceta (o tocando a dónde ir): envainado vas más rápido. Atacar, talar, picar o abrir tiene un pequeño tiempo de recarga, y cada arma golpea a su ritmo. Los enemigos avisan con un destello rojo antes de golpear: si te apartas a tiempo, fallan.</p>
       <h4>💪 Atributos</h4><p>Empiezas flojo en todo. Fuerza (armas, talar, picar, cavar), Tiro con arco (disparar) y Puños (pelear a puñetazos) suben practicando y solo mejoran tu tasa de acierto. El daño y la defensa los da el equipo. El campo de práctica de Brannoc enseña, pero muy despacio.</p>
       <h4>⚔️ Combate</h4><p>Pulsa ⚔️ Desenvainar (tardas un turno en sacar el arma) y toca al enemigo. Con 🛡️ Envainar guardas el arma y el escudo a la espalda para correr. Los enemigos te persiguen corriendo y también fallan. El escudo para golpes. La armadura va en tres piezas (pecho, casco y pantalones) y cada una suma: un conjunto de cuero quita casi 1 de daño por golpe, el de hierro algo más de 1, el de hielo 1-2 y el de fuego unos 2, pero ningún golpe hace menos de 1. Para usar herramientas (hacha, pico, pala) tienes que tener el arma envainada.</p>
-      <h4>🌪️ El Guardián de los Espíritus</h4><p>En la Isla de los Espíritus, al norte, espera Heinz, el tarotista, junto a su altar de cristal. Para llegar, habla con Rumel, el barquero del embarcadero de la aldea: la ida cuesta 🪙 5 y la vuelta es gratis. Si aceptas su desafío, el duelo es 1 contra 1 y nadie más puede meterse. Esquiva según tu arma y cómo vaya el combate; a media vida se vuelve invisible hasta que ataca; si te alejas, lanza un remolino que te arrastra hasta él, y si vuelves a alejarte pronto, embiste y te deja a un golpe. No te mata: cuando te deja a un golpe, el duelo acaba. Si le vences, llevarás sobre tu nombre el título de Guardián de los Espíritus y podrás invocar su remolino cada 10 turnos para atraer a los enemigos.</p>
+      <h4>🌪️ El Guardián de los Espíritus</h4><p>En la Isla de los Espíritus, al norte, espera Heinz, el tarotista, junto a su altar de cristal. Ya no hay barcas: la isla flota sobre el mar. Para llegar, súbete de un salto (⤴️ o Espacio) a una de las mini islas voladoras que salen de la costa y, cuando llegue, salta a la isla. Si fallas el salto caes al agua y vuelves a la orilla. Si aceptas su desafío, el duelo es 1 contra 1 y nadie más puede meterse. Esquiva según tu arma y cómo vaya el combate; a media vida se vuelve invisible hasta que ataca; si te alejas, lanza un remolino que te arrastra hasta él, y si vuelves a alejarte pronto, embiste y te deja a un golpe. No te mata: cuando te deja a un golpe, el duelo acaba. Si le vences, llevarás sobre tu nombre el título de Guardián de los Espíritus y podrás invocar su remolino cada 10 turnos para atraer a los enemigos.</p>
       <h4>🎒 Botín y objetos</h4><p>Lo que sueltan los enemigos y animales queda flotando en el suelo donde caen: pasa por encima para cogerlo. Para tirar algo, arrástralo fuera de las casillas de la mochila y caerá delante de ti.</p>
       <h4>🗺️ Por dónde empezar</h4><p>Empieza por el 🌲 bosque, el sitio más amable para los nuevos. Después ve a la ❄️ nieve: allí están el hierro y unas pocas menas de 🧊 hielo encantado. Con él, Jekins te forja la armadura y las armas de hielo. La armadura de hielo te deja estar en el 🌋 volcán sin quemarte y picar su mineral de fuego, y los elementales de fuego no te hacen nada. Para cazar animales (carne y cuero) necesitas el 🏹 arco, que siempre llevas a la espalda; equípatelo desde la mochila o con el botón ARMA. Las armas de hielo hacen el doble de daño a los slimes y elementales de fuego; las demás armas, la mitad. Con el mineral de fuego te haces el equipo de fuego, el mejor del juego, pensado para los 10 pisos de la 🏜️ pirámide.</p>
       <h4>🍗 Hambre y salud</h4><p>La comida baja con el tiempo. Si llega a 0 tienes 35 turnos para comer o mueres. Si te atiborras, vomitas. Con buena comida recuperas vida poco a poco, y mucho más rápido en una habitación alquilada en la taberna. La curandera vende vendas y ungüentos y te cura por unas monedas. Las vendas cortan las hemorragias. En la nieve, sin armadura de cuero o una hoguera cerca, te congelas.</p>
@@ -1330,7 +1331,7 @@ window.FIREBASE_CONFIG = {
     <div class="side" style="display:none"><button class="btn" id="invBtn">🎒 Mochila</button></div>
     <div class="fightpad">
       <button class="btn" id="act">🚪 Abrir</button>
-      <div class="fprow"><button id="tgtBtn" aria-label="Cambiar objetivo">🎯</button><button id="blockBtn" aria-label="Bloquear con el escudo" title="Mantén pulsado para bloquear"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5 Z" fill="#9a6a3a" stroke="#15110e" stroke-width="1.6"/><path d="M12 4.5 V19.5 M6.5 9.5 H17.5" stroke="#d8b46a" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2" fill="#c8ccd4" stroke="#15110e" stroke-width=".8"/></svg></button><button id="dodgeBtn" aria-label="Esquivar">🤸<small>Esquivar</small></button><button id="spellBtn" aria-label="Hechizo">✨<small id="spellTxt">Hechizo</small></button><button id="gatherBtn" aria-label="Recoger">🫐<small>Recoger</small></button></div>
+      <div class="fprow"><button id="jumpBtn" aria-label="Saltar" title="Saltar (Espacio)">⤴️</button><button id="tgtBtn" aria-label="Cambiar objetivo">🎯</button><button id="blockBtn" aria-label="Bloquear con el escudo" title="Mantén pulsado para bloquear"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5 Z" fill="#9a6a3a" stroke="#15110e" stroke-width="1.6"/><path d="M12 4.5 V19.5 M6.5 9.5 H17.5" stroke="#d8b46a" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2" fill="#c8ccd4" stroke="#15110e" stroke-width=".8"/></svg></button><button id="dodgeBtn" aria-label="Esquivar">🤸<small>Esquivar</small></button><button id="spellBtn" aria-label="Hechizo">✨<small id="spellTxt">Hechizo</small></button><button id="gatherBtn" aria-label="Recoger">🫐<small>Recoger</small></button></div>
       <div class="joy ajoy pad" id="ajoy" aria-label="Atacar">
         <div class="jrot"><i class="jm m-up">▲</i><i class="jm m-right">▶</i><i class="jm m-down">▼</i><i class="jm m-left">◀</i></div>
         <div class="jknob" id="aknob">⚔️</div>
@@ -1415,6 +1416,16 @@ try { console.log("%cPixel Probe · Alpha — © 2026 Pixel Probe", "color:#ffd1
 // =====================================================================
 //  CONFIGURACIÓN
 // =====================================================================
+// ---------- INTEGRACIÓN: interruptores y ganchos ----------
+// Los sistemas nuevos (de Islas del Vacío, Pixel Probe y Tierras de celda) se enganchan al juego por estos ganchos.
+const FEAT = { horno:1, logros:1, oficios:1, taller:1, arcoCarga:1, recetario:1, criaturas:1, horarios:1, ley:1, economia:1, tribus:1, hogar:1, aldeanos:1, caballo:1, buceo:1, fuego:1 };   // todos los sistemas nuevos, siempre encendidos
+const FEAT_ANY = Object.values(FEAT).some(v => v);
+const HOOKS = {};   // nombre → lista de funciones que los módulos enganchan
+function hookOn(name, fn) { (HOOKS[name] = HOOKS[name] || []).push(fn); }
+function hookRun(name, a, b, c) { const L = HOOKS[name]; if (!L) return; for (const f of L) { try { f(a, b, c); } catch (e) { console.warn('módulo', name, e); } } }
+const MODP = {};
+let MODHIDE = () => false, MODSPD = () => 1, MODSAFE = () => false, MODLEGAL = () => 0;   // paneles de los módulos: tipo → función que lo rellena
+const FLOATSET = new Set([0, 4, 5]), FLV = 4;   // islas voladoras (Isla Maldita, Nieve del sur, Isla de los Espíritus): flotan FLV niveles sobre el mar
 const MO = 20, N = 320 + 2*MO, TURN = 2000,   // MO: el mapa creció 20 casillas por cada lado (todo se desplaza MO); el borde es mar profundo
  MAXHP = 10, TW = 64, TH = 32;
 const DAYLEN = 600;                         // turnos por día (20 min)
@@ -1586,7 +1597,7 @@ const onIsle = (x, y) => Math.hypot(x + .5 - ISLE.x, y + .5 - ISLE.y) < ISLE.R +
       const v = 1 - d/wob; if (v > best) { sec = best; sk = bk; best = v; bk = k; } else if (v > sec) { sec = v; sk = k; }
     });
     let h = best*1.25 + (vnoise(x, y, 6, 7) - .5)*.18 + (vnoise(x, y, 17, 8) - .5)*.1;
-    if ((bk === 0 || sk === 0) && best - sec < .2) h = Math.min(h, -.12 - (.2 - (best - sec))*1.5);   // un canal de mar separa la Isla Maldita del resto
+    if ((FLOATSET.has(bk) || FLOATSET.has(sk)) && bk !== sk && best - sec < .3) h = Math.min(h, -.12 - (.3 - (best - sec))*1.5);   // un canal de mar separa la Isla Maldita del resto
     { const ed = Math.min(x, y, N - 1 - x, N - 1 - y); if (ed < 14) h = Math.min(h, -.5 - (14 - ed)*.05); }   // el borde del mapa: siempre mar abierto
     const dc = Math.hypot(x+.5-VC.x, y+.5-VC.y), doa = Math.hypot(x+.5-OASIS.x, y+.5-OASIS.y);
     if (dc < VC.R + 2.5) h = Math.max(h, .34);
@@ -2557,9 +2568,10 @@ let TMB_E = { x:CEN[0].x | 0, y:CEN[0].y | 0 }, TMBGATE = null, CURSED_PEAK = nu
   // 8) las criaturas de la isla: murciélagos, espectros y caballeros esqueleto (van al final de la lista de PNJ)
   const add = (k, n) => { for (let j = 0; j < n; j++) { const [x, y] = spot(CEN[0], CEN[0].R*.95, onCursed); npcs.push({ id:npcs.length, k, a:'w', x, y, hx:x, hy:y, fx:x, fy:y, hp:NPCDEF[k].hp, mhp:NPCDEF[k].hp, st:0, tg:'', dead:-1 }); } };
   add('murcielago', 7); add('espectro_m', 4); add('esq_tumba', 3); add('arq_tumba', 2);
-  // 8b) Morvek, el barquero de las almas, vuelve a usar el embarcadero de Brennar (bosque ↔ Isla Maldita); cobra el triple que los demás
-  { const R = FERRY_ROUTES[1]; R.who = 'Morvek, el barquero de las almas'; R.dest = 'la Isla Maldita'; R.price = 40; R.cursed = true;
-    if (R.docks.every(D => D.o && (OB[idx(D.x, D.y)] < 0 || OB[idx(D.x, D.y)] === D.o.id))) { R.gone = false; for (const D of R.docks) { OB[idx(D.x, D.y)] = D.o.id; D.o.gone = false; NOPLANT[idx(D.x, D.y)] = 1; LAYER[idx(D.x, D.y)] = 0; LAYER[idx(D.land[0], D.land[1])] = 0; } } }
+  // 8b) YA NO HAY BARCOS: a las islas voladoras se llega saltando a las mini islas que vuelan entre ellas y la tierra
+  for (const R of FERRY_ROUTES) { R.gone = true; for (const D of R.docks) { if (D.o && OB[idx(D.x, D.y)] === D.o.id) OB[idx(D.x, D.y)] = -1; if (D.o) D.o.gone = true; } }
+  for (let i = 0; i < N*N; i++) if (FLOATSET.has(ISLE_OF[i]) && GR[i] === G.ICE) GR[i] = G.WATER;   // sin hielo flotando alrededor: el mar queda abierto
+  for (let i = 0; i < N*N; i++) if ((GR[i] === G.WATER || GR[i] === G.DEEP) && FLOATSET.has(ISLE_OF[i])) SHALLOW[i] = 0;   // al pie de las islas voladoras no se vadea: es caída al mar
   // 8b2) las ciudades empedradas de punta a punta, cada una con su piedra (gris en la capital, arenisca en el oasis); solo quedan
   //      en la capital unos jardines de hierba alrededor de sus árboles y en algunos rincones; la del desierto, toda de piedra
   for (const [C, st] of [[VC, 1], [OASIS, 2]]) {
@@ -2834,6 +2846,7 @@ const me = {
 { try { const l = JSON.parse(store.get('look') || 'null'); if (l && typeof l === 'object') me.look = l; } catch (e) {} }
 function loadProfile(p) {
   if (!p || typeof p !== 'object') return;
+  me.ext = p.ext && typeof p.ext === 'object' ? p.ext : (me.ext || {});   // datos de los sistemas nuevos (oficios, ley, isla hogar…)
   if (p.look && typeof p.look === 'object') { me.look = normLook(p.look); store.set('look', JSON.stringify(me.look)); }
   if (p.inv && typeof p.inv === 'object') for (const k of Object.keys(p.inv)) if (!ITEMS[k]) delete p.inv[k];
   me.tool = TOOLS.includes(p.tool) ? p.tool : null; me.weapon2 = null; me.lastW = p.lastW && WPN[p.lastW] ? p.lastW : null; me.tal = {}; if (p.tal && typeof p.tal === 'object') for (const k in TALENTS) if (p.tal[k] === 0 || p.tal[k] === 1) me.tal[k] = p.tal[k];   // talentos elegidos
@@ -2933,7 +2946,7 @@ function save() {
   let s = ''; for (let i = 0; i < N*N; i++) s += explored[i] ? '1' : '0';
   store.set('exp', s); store.set('found', JSON.stringify([...found]));
   store.set('name', me.name); store.set('color', me.color); if (me.look) store.set('look', JSON.stringify(me.look));
-  const prof = { durX:1, tal:me.tal || {}, best:me.best || {}, qual:me.qual || {}, seenM:me.seenM || [], wk:me.wk || null, cos:me.cos || null, story:me.story || null, bank:me.bank || {}, bankDur:me.bankDur || {}, bankGold:me.bankGold || 0, bankExtra:!!me.bankExtra, respawn:me.respawn || null, v:2, mapv:4, _pp:PP_SIG.huella, armPick:1, invOrder:Array.isArray(me.invOrder) ? me.invOrder.slice(0, 80) : [], weapon2:null, titles:me.titles || [], st:me.st || {}, bank:me.bank || {}, lastW:me.lastW || null, bowOff:!!me.bowOff, tool:me.tool || null, armSel:me.armSel || {}, title:me.title || null, gold:me.gold, inv:me.inv, dur:me.dur, w:me.weapon, a:me.a, x:me.x, y:me.y, food:Math.round(me.food), bleed:me.bleed, gifted:me.gifted, gotStick:!!me.gotStick, armorOff:!!me.armorOff, belt:me.belt, att:me.att, roomUntil:me.roomUntil || 0, reborn:!!me.reborn, quests:(me.quests || []).slice(0, 3), name:me.name, look:me.look || null, guild:me.guild && me.guild.n ? { n:me.guild.n } : null, _pp:'Pixel Probe' };
+  const prof = { durX:1, ext:me.ext && Object.keys(me.ext).length ? me.ext : undefined, tal:me.tal || {}, best:me.best || {}, qual:me.qual || {}, seenM:me.seenM || [], wk:me.wk || null, cos:me.cos || null, story:me.story || null, bank:me.bank || {}, bankDur:me.bankDur || {}, bankGold:me.bankGold || 0, bankExtra:!!me.bankExtra, respawn:me.respawn || null, v:2, mapv:4, _pp:PP_SIG.huella, armPick:1, invOrder:Array.isArray(me.invOrder) ? me.invOrder.slice(0, 80) : [], weapon2:null, titles:me.titles || [], st:me.st || {}, bank:me.bank || {}, lastW:me.lastW || null, bowOff:!!me.bowOff, tool:me.tool || null, armSel:me.armSel || {}, title:me.title || null, gold:me.gold, inv:me.inv, dur:me.dur, w:me.weapon, a:me.a, x:me.x, y:me.y, food:Math.round(me.food), bleed:me.bleed, gifted:me.gifted, gotStick:!!me.gotStick, armorOff:!!me.armorOff, belt:me.belt, att:me.att, roomUntil:me.roomUntil || 0, reborn:!!me.reborn, quests:(me.quests || []).slice(0, 3), name:me.name, look:me.look || null, guild:me.guild && me.guild.n ? { n:me.guild.n } : null, _pp:'Pixel Probe' };
   const js = JSON.stringify(prof);
   store.set('profile', js);
   if (js === lastProf) return;
@@ -3196,7 +3209,7 @@ const ACT_MS = 650, atkCD = () => me.weapon === 'fist' ? 800 : WPN[me.weapon].ra
 const actReady = () => performance.now() >= (me.nextAct || 0);
 function stepsLeft() { return actReady() ? allowed(me.mode) : 0; }
 // ---------- movimiento fluido: caminar no gasta acciones del turno, solo tiene su ritmo ----------
-const walkSpd = () => (swimAt(me.a, me.fx, me.fy) ? .5 : wadeAt(me.a, me.fx, me.fy) === 2 ? .45 : wadeAt(me.a, me.fx, me.fy) === 1 ? .62 : 1)*(me.mode === 'run' ? 4.2 : 3)*(.86 + ((me.att && me.att.vel) || 5)*.0036);   // casillas por segundo (envainado / desenvainado): al principio algo más lento; correr sube la velocidad poco a poco
+const walkSpd = () => MODSPD()*(swimAt(me.a, me.fx, me.fy) ? .5 : wadeAt(me.a, me.fx, me.fy) === 2 ? .45 : wadeAt(me.a, me.fx, me.fy) === 1 ? .62 : 1)*(me.mode === 'run' ? 4.2 : 3)*(.86 + ((me.att && me.att.vel) || 5)*.0036);   // casillas por segundo (envainado / desenvainado): al principio algo más lento; correr sube la velocidad poco a poco
 let held = null, heldKeys = [], walkGoal = null;
 function stepOK() { const t = performance.now(); if (t < (me.nextStep || 0)) return false; me.nextStep = t + 1000/walkSpd() - 8; me.lastAct = curTurn(); return true; }
 // los demás jugadores solo estorban fuera de las ciudades y de los edificios: en el banco, la posada o la plaza se puede pasar a través de ellos
@@ -3208,9 +3221,10 @@ function canWalk(dx, dy) {   // la casilla de al lado se puede pisar sin más (s
     if (isDun(me.a)) return nx >= 1 && ny >= 1 && nx < DW - 1 && ny < DH - 1;
     return nx >= 0 && ny >= 0 && nx < IW && ny < IH;
   }
+  if (me.a === 'w' && isWaterCell(nx, ny) && platCover(nx, ny)) { const p = platAtF(nx, ny, .45); return p.z - myZ() <= EL*1.3 && !npcAt(me.a, nx, ny) && !playerBlocks(nx, ny); }   // una mini isla voladora: se pisa (si no está muy por encima)
   if (me.a === 'w' && inside(nx, ny) && staticBlock(nx, ny, T) === 'water') return false;   // agua profunda: ya no se nada (ni se congela): no se puede entrar
   if (!passable(me.a, nx, ny, T) || npcAt(me.a, nx, ny) || playerBlocks(nx, ny) || attackableAt(nx, ny)) return false;
-  if (me.a === 'w') return inside(nx, ny) && !staticBlock(nx, ny, T) && climbOK(me.x, me.y, nx, ny);
+  if (me.a === 'w') return inside(nx, ny) && !staticBlock(nx, ny, T) && (me.onPlat ? groundZ(nx, ny) - me.onPlat.z <= EL*1.3 : climbOK(me.x, me.y, nx, ny));   // desde una mini isla se baja a tierra si está a su altura
   if (isDun(me.a)) { const c = dcell(+me.a.slice(1), nx, ny); return c !== DG.UP && c !== DG.DOWN && c !== DG.WALL; }
   return !(atExit() && dy === 1 && dx === 0) && !furnitureAt(+me.a.slice(1), nx, ny);
 }
@@ -4024,6 +4038,7 @@ let lastRevView = null, lastRevT = 0;
 function freeMove(dt) {
   gamepadTick(); pickBtnTick(); talkBtnTick(); statusTick(); blockBtnTick();
   if (me.a === 'w' && me.view !== lastRevView && performance.now() - lastRevT > 90) { lastRevView = me.view; lastRevT = performance.now(); reveal(false); }
+  platTick(); if (me.jumping) { jumpTick(); return; } platRide();   // mini islas voladoras y salto
   if (performance.now() < (me.reviveEnd || 0)) { me.vel = 0; return; }   // reviviendo: quieto hasta que el ángel vuelve a tu cuerpo
   if (rolling() && me.rollD) {   // rodando: avanza solo, rápido, y nadie te acierta
     const step = ROLL_DIST/ROLL_MS*1000*dt, nx = me.fx + me.rollD[0]*step, ny = me.fy + me.rollD[1]*step;
@@ -4124,6 +4139,7 @@ const climbOK = (x0, y0, x1, y1) => !inside(x0, y0) || !inside(x1, y1) || HT[idx
 // altura suave para quien camina: pasa de una casilla a otra con un saltito cuando cambia de nivel
 function walkerH(x, y) {
   if (!HMODE) return 0;
+  if (PLATS.length && isWaterCell(Math.round(x), Math.round(y))) { const p = platAtF(x, y, .3); if (p) return p.z; }   // de pie en una mini isla voladora
   return vhAt(x + .5, y + .5);   // camina pegado a la pendiente
 }
 function passable(a, x, y, T) {
@@ -4266,6 +4282,7 @@ function publish() {
   p.hl = me.hl || null; p.pid = me.pid || null; p.pinv = me.pinv || null; p.pdis = me.pdis || null; p.pl = plOut; p.dg = me.pid ? dmgPack() : null;
   p.ts = Math.round(Date.now() + (window.URM_TOFF || 0)); p.fx = Math.round(me.fx*100)/100; p.fy = Math.round(me.fy*100)/100; p.fl = me.fl ? 1 : 0; p.rr = me.rear ? 1 : 0; p.vw = me.view || null; p.mv = performance.now() - (me.walkT || 0) < 130 ? 1 : 0;   // posición exacta y hacia dónde miras: los demás te ven moverte suave
   if (me.blocking) p.bk = 1;
+  if (me.jumping || performance.now() - (me.jumpT0 || 0) < 450) p.jp = Math.round(me.jumpT0 || 0) % 100000;   // saltando: los demás también lo ven saltar
   p.pv = 3;   // versión del protocolo: 2 = enemigos por su propio canal (npc/); 3 = presencia y PNJ por zonas
   if (isHost) { p.H = 1; const pn = performance.now(); const legacy = !(room && room.npcWrite) || [...others.values()].some(o => !o.lite && o.pr && o.pr.pv !== 3);   // RED (Fase 2b): solo si queda alguien con la versión vieja van los enemigos dentro de la presencia
     if (legacy) { if (!npcPackC || pn - npcPackT > 160) { npcPackC = npcPack(); npcPackT = pn; } p.npc = npcPackC; } p.ev = evList.slice(-6); p.wb = [WBS.k, WBS.x, WBS.y, WBS.until, WBS.next, WBS.n, WBS.last]; }
@@ -4281,7 +4298,8 @@ const validArea = a => a === 'w' || isDun(a) || (isHouse(a) && !!interiors[+a.sl
 const playerAt = (a, x, y) => { for (const [k, o] of others) if (o.a === a && o.x === x && o.y === y) return [k, o]; return null; };
 const npcAt = (a, x, y) => npcs.find(n => n.dead < 0 && n.a === a && n.x === x && n.y === y && !(NPCDEF[n.k].night && !nightNow())) || null;
 function legal(prev, a, x, y) {
-  if (a === prev.a) { const d = Math.abs(x-prev.x) + Math.abs(y-prev.y); return d >= 1 && d <= 3 && passable(a, x, y) ? d : 0; }
+  { const m = MODLEGAL(prev, a, x, y); if (m) return m; }   // sistemas nuevos (p. ej. ir y volver de la isla hogar)
+  if (a === prev.a) { const d = Math.abs(x-prev.x) + Math.abs(y-prev.y); return d >= 1 && d <= 4 && (passable(a, x, y) || (a === 'w' && isWaterCell(x, y))) ? d : 0; }   // saltos y mini islas voladoras
   if (isDun(a) || isDun(prev.a)) {   // escaleras y entrada de la pirámide
     const near = (p, q) => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) <= 3, at = (q) => x === q.x && y === q.y;
     if (prev.a === 'w' && a === 'd1') return near(prev, DUN_E) && at(DUN[1].upArr) ? 1 : 0;
@@ -4333,6 +4351,7 @@ function ingest(peers) {
     if (Array.isArray(pr.lk)) o.look = normLook({ s:pr.lk[0], h:pr.lk[1], hc:pr.lk[2], e:pr.lk[3], es:pr.lk[4], b:pr.lk[5] });
     o.sky = pr.sky === 1;
     try { partyIngest(p.peer, o, pr); } catch (e) { console.warn('grupo', e); }
+    if (pr.jp && pr.jp !== o.jpN) { o.jpN = pr.jp; o.jumpT0 = performance.now(); }   // ha saltado
     { const fx = Number(pr.fx), fy = Number(pr.fy), pn = performance.now();
       if (Number.isFinite(fx) && Number.isFinite(fy)) {
         // RED (fluidez): cada posición llega con la hora del que la envía. Se guardan en un búfer y se dibuja al otro un poco «en el pasado»,
@@ -6460,6 +6479,7 @@ function sellRows(body) {
 function renderPanel() {
   const body = el('shopBody'); body.innerHTML = '';
   const gl = document.createElement('div'); gl.className = 'goldline'; body.append(gl);
+  if (MODP[panelKind]) { MODP[panelKind](body, gl); return; }   // paneles de los sistemas nuevos
   if (panelKind === 'store') renderStore(body, gl);
   if (panelKind === 'ward') renderWard(body, gl);
   else if (panelKind === 'bank') renderBank(body, gl);
@@ -11417,6 +11437,9 @@ function frameInner(now) {
     drawStains(now);
     { const SL = starsLive(T); if (SL) for (const st of SL) if (!starGot(st.id) && explored[idx(st.x, st.y)] && Math.abs(st.x - me.x) + Math.abs(st.y - me.y) < 26) list.push({ k:st.x + st.y + .95, x:st.x, noInk:true, draw:() => drawStar(st, now) }); }
     for (const [id, b] of bags) if (b.a === 'w' && visible.has(idx(b.x, b.y))) list.push({ k:b.x + b.y + .95, x:b.x, draw:() => drawBag(b.x, b.y, b) });
+    for (const e of FLEDGE) if (visible.has(e.i) && Math.abs(e.x - me.x) < 26 && Math.abs(e.y - me.y) < 26) list.push({ k:e.x + e.y + .99, x:e.x, draw:() => drawFloatUnder(e) });   // islas voladoras: la roca de debajo
+    if (HOOKS.drawList) hookRun('drawList', list, now, visible);   // los sistemas nuevos añaden lo suyo a la escena
+    for (const p of PLATS) if (Math.abs(p.x - me.fx) < 24 && Math.abs(p.y - me.fy) < 24) list.push({ k:p.x + p.y - p.r + .3, x:Math.round(p.x), draw:() => drawPlat(p, now) });   // mini islas voladoras
     for (const n of npcs) if (n.dead < 0 && n.a === 'w' && (visible.has(idx(n.x, n.y)) || (NPCDEF[n.k].fly && Math.hypot(n.fx - me.fx, n.fy - me.fy) < 9))) list.push({ k:n.fx + n.fy + (NPCDEF[n.k].fly ? 3 : 1.04), x:n.fx, draw:() => drawNpc(n, n.fx, n.fy, now) });   // los buitres se ven (y su sombra) aunque estén a tu espalda: van por el cielo
   }
   if (indoor) drawStains(now);
@@ -11447,6 +11470,7 @@ function frameInner(now) {
   for (const [id, b] of bags) if (indoor && b.a === me.a) list.push({ k:b.x + b.y + .95, x:b.x, draw:() => drawBag(b.x, b.y, b) });
   for (const o of others.values()) {
     if (o.a !== me.a) continue;
+    if (MODHIDE(o)) continue;   // sistemas nuevos: p. ej. quien está en su propia isla hogar
     if (!indoor && !visible.has(idx(o.x, o.y))) continue;
     const crisp = o.hp > 0 && me.hp > 0 && Math.hypot(o.fx - me.fx, o.fy - me.fy) < 9;
     list.push({ k:o.fx + o.fy + 1.05, x:o.fx, draw:() => { SCENE_GHOST = crisp; try { drawPerson(o, o.fx, o.fy, false); } finally { SCENE_GHOST = false; } } });
@@ -11830,6 +11854,7 @@ function padPress(dx, dy) {   // con el teclado el pomo se inclina hacia esa dir
   el('spellBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); castSpell(); });
   { const B = el('blockBtn'); B.addEventListener('pointerdown', e => { e.preventDefault(); try { B.setPointerCapture(e.pointerId); } catch (er) {} setBlock(true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) B.addEventListener(ev, () => setBlock(false)); }
   el('tgtBtn').addEventListener('pointerdown', e => { e.preventDefault(); cycleTarget(); });
+  el('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jump(); });
   el('pickBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (pickNear()) return; const bu = bushNear(); if (bu) { toolFight = true; try { gather(bu); } finally { toolFight = false; } } });
   el('talkBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); talkNear(); });
   el('qbag').addEventListener('click', e => { e.stopPropagation(); el('invBtn').click(); });
@@ -11933,7 +11958,7 @@ window.addEventListener('keydown', ev => {
   if (key === 't' || key === 'T') { ev.preventDefault(); talkNear(); return; }
   if (key === 'e' || key === 'F') { ev.preventDefault(); if (!pickNear()) { const bu = bushNear(); if (bu) gather(bu); } return; }
   if (key === 'r') { const i = slots.indexOf('wpn'); return i >= 0 ? useSlot(i) : null; }
-  if (key === ' ') { ev.preventDefault(); if (!ev.repeat) roll(); return; }   // espacio: esquivar
+  if (key === ' ') { ev.preventDefault(); if (!ev.repeat) jump(); return; }   // espacio: saltar (Mayús esquiva)
   if (key === 'Enter') { ev.preventDefault(); const a = currentAction(); if (a) a.run(); return; }
   const d = KEYS[key]; if (d) { ev.preventDefault(); if (ev.repeat) return; heldKeys = heldKeys.filter(k => k !== key).concat([key]); held = keyDir(); walkGoal = null; padPress(held[0], held[1]); pressDir(held); }
 });
@@ -12276,10 +12301,10 @@ every(() => {   // 10 veces por segundo: aguante, ahogarse, hielo y tiburones
   const pn = performance.now(), dt = Math.min(.5, (pn - (waterTickT || pn - 100))/1000), x = me.x, y = me.y, i = idx(x, y), deep = inside(x, y) && deepAt(x, y); waterTickT = pn;
   if (me.hp <= 0) return;
   // ya no se nada y la armadura de hielo no congela el agua: si apareces en agua profunda (una partida vieja), vuelves a la orilla más cercana
-  if (deep && !(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.ghost)) { let best = null; const T = curTurn();
+  if (deep && !me.jumping && !platAtF(me.fx, me.fy, .3) && !MODSAFE(me.x, me.y) && !(window.URM_IS_ADMIN && window.URM_ADM && window.URM_ADM.ghost)) { let best = null; const T = curTurn();
     for (let r = 1; r <= 60 && !best; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const nx = x + dx, ny = y + dy;
       if (!inside(nx, ny) || deepAt(nx, ny) || staticBlock(nx, ny, T) || npcAt('w', nx, ny)) continue; const d2 = dx*dx + dy*dy; if (!best || d2 < best[2]) best = [nx, ny, d2]; }
-    if (best) { me.x = best[0]; me.y = best[1]; me.fx = me.x; me.fy = me.y; toast('🌊 Ahí el agua cubre demasiado: vuelves a la orilla'); publish(); } }
+    if (best) { me.x = best[0]; me.y = best[1]; me.fx = me.x; me.fy = me.y; toast(me.fellSea ? '🌊 ¡Al agua! Vuelves a la orilla' : '🌊 Ahí el agua cubre demasiado: vuelves a la orilla'); me.fellSea = false; publish(); } }
   if (false) {
     me.iceRun = (me.iceRun || 0) + 1; FROZEN.set(i, Date.now() + 9000); sfx('stepSnow', 1.4);
     { const p = iso(me.fx + .5, me.fy + .5); sparkBurst(p[0], p[1], 8, 'rgba(180,230,255,A)'); }
@@ -12980,6 +13005,7 @@ function placeChests(T) {
     if (up && low) steep.push(i);
   }
   for (const i of steep) { const x = i % N, y = (i / N) | 0; if (Math.hypot(x + .5 - CEN[1].x, y + .5 - CEN[1].y) > VOLC_R) HT[i] = 0; }   // en el volcán no: su ladera se puede subir entera
+  for (let i = 0; i < N*N; i++) if (FLOATSET.has(ISLE_OF[i]) && GR[i] !== G.WATER && GR[i] !== G.DEEP && GR[i] !== G.LAVA) HT[i] += FLV;   // las islas voladoras: todo su suelo flota por encima del mar
   const CO = [[0, 0], [1, 0], [1, 1], [0, 1]];
   // cada esquina compartida por 4 casillas (arriba-izq, arriba-dcha, abajo-dcha, abajo-izq): se agrupan las que se tocan por un lado y se
   // pueden subir (1 nivel como mucho); cada grupo comparte la misma altura en esa esquina (sin rendijas). Entre grupos queda una pared.
@@ -12995,6 +13021,124 @@ function placeChests(T) {
     for (let k = 0; k < 4; k++) { const vx = x + CO[k][0], vy = y + CO[k][1], dzx = vhAt(vx + .6, vy) - vhAt(vx - .6, vy), dzy = vhAt(vx, vy + .6) - vhAt(vx, vy - .6);
       TCL[i*4 + k] = clamp(1 - (dzx + dzy)/EL*.12, .74, 1.22); } }
 })();
+// =====================================================================
+//  MINI ISLAS VOLADORAS: ya no hay barcos. Unas mini islas vuelan entre la tierra y las islas voladoras (Isla Maldita, Nieve del sur e
+//  Isla de los Espíritus) y otras dan vueltas alrededor de ellas. Te subes a una de un salto (botón ⤴️ o Espacio), te lleva, y saltas a la
+//  otra orilla. Si fallas el salto caes al mar y vuelves a la orilla. Su movimiento sale de la hora del servidor: todos las ven igual.
+// =====================================================================
+const PLATS = [], FLH = FLV*EL, JUMP_MS = 450, JUMP_DIST = 2.5;
+const platClock = () => Date.now() + (window.URM_TOFF || 0);
+{ const isW = i => GR[i] === G.WATER || GR[i] === G.DEEP, land = i => !isW(i) && GR[i] !== G.LAVA;
+  const coastal = (x, y) => [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => inside(x + dx, y + dy) && isW(idx(x + dx, y + dy)));
+  for (const k of [0, 4, 5]) { const I = ISLANDS[k], R0 = Math.max(I.rx, I.ry), C1 = [], C2 = [];
+    for (let y = Math.max(1, Math.floor(I.y - R0 - 40)); y < Math.min(N - 1, I.y + R0 + 40); y++) for (let x = Math.max(1, Math.floor(I.x - R0 - 40)); x < Math.min(N - 1, I.x + R0 + 40); x++) {
+      const i = idx(x, y); if (!land(i) || !coastal(x, y)) continue;
+      if (ISLE_OF[i] === k) C1.push([x, y]); else if (!FLOATSET.has(ISLE_OF[i]) && !inSafe(x, y)) C2.push([x, y]); }
+    let best = null; for (let a = 0; a < C1.length; a += 2) for (const q of C2) { const d = Math.hypot(C1[a][0] - q[0], C1[a][1] - q[1]); if (!best || d < best[2]) best = [C1[a], q, d]; }
+    if (best) { const [B, A] = best, ux = (B[0] - A[0])/best[2], uy = (B[1] - A[1])/best[2];
+      const dA = [A[0] + ux*2.3, A[1] + uy*2.3], dB = [B[0] - ux*2.3, B[1] - uy*2.3], hB = HT[idx(B[0], B[1])]*EL;
+      for (const ph of [0, .5]) PLATS.push({ kind:'shuttle', b:k, r:1.25, A:dA, B:dB, zA:6, zB:hB + 4, ph, x:dA[0], y:dA[1], z:6, px:dA[0], py:dA[1], id:PLATS.length }); }
+    for (const [dir, per, ph, rr] of [[1, 150, 0, 1.3], [-1, 190, .5, 1.05]]) PLATS.push({ kind:'orbit', b:k, r:rr, cx:I.x, cy:I.y, ax:I.rx + 7, ay:I.ry + 7, dir, per, ph, zb:FLH + 8, x:I.x, y:I.y, z:FLH, px:I.x, py:I.y, id:PLATS.length });
+  }
+}
+function platPos(p, t) {
+  if (p.kind === 'orbit') { const a = (t/1000/p.per + p.ph)*6.2832*p.dir; return [p.cx + Math.cos(a)*p.ax, p.cy + Math.sin(a)*p.ay, p.zb + Math.sin(t/1700 + p.id)*5]; }
+  const D = Math.hypot(p.B[0] - p.A[0], p.B[1] - p.A[1]), W = 6, TT = Math.max(4, D/1.6), C = 2*W + 2*TT, u = ((t/1000)/C + p.ph) % 1*C, sm = v => v*v*(3 - 2*v);
+  let s; if (u < W) s = 0; else if (u < W + TT) s = sm((u - W)/TT); else if (u < 2*W + TT) s = 1; else s = 1 - sm((u - 2*W - TT)/TT);
+  return [p.A[0] + (p.B[0] - p.A[0])*s, p.A[1] + (p.B[1] - p.A[1])*s, p.zA + (p.zB - p.zA)*s + Math.sin(t/900 + p.id)*2];
+}
+let platLastT = 0;
+function platTick() { const t = platClock(); if (t === platLastT) return; platLastT = t; for (const p of PLATS) { p.px = p.x; p.py = p.y; const q = platPos(p, t); p.x = q[0]; p.y = q[1]; p.z = q[2]; } }
+const platAtF = (fx, fy, pad = .15) => { for (const p of PLATS) if (Math.hypot(fx - p.x, fy - p.y) <= p.r + pad) return p; return null; };
+const platCover = (cx, cy) => !!platAtF(cx, cy, .45);
+const isWaterCell = (x, y) => inside(x, y) && (GR[idx(x, y)] === G.WATER || GR[idx(x, y)] === G.DEEP);
+const groundZ = (x, y) => inside(x, y) ? HT[idx(x, y)]*EL : 0;
+function myZ() { const p = me.a === 'w' && isWaterCell(me.x, me.y) ? platAtF(me.fx, me.fy) : null; return p ? p.z : groundZ(me.x, me.y); }
+function platRide() {   // si estás encima de una mini isla, te lleva con ella
+  if (me.a !== 'w' || !started || me.hp <= 0 || me.jumping) { me.onPlat = null; return; }
+  const p = PLATS.find(q => Math.hypot(me.fx - q.px, me.fy - q.py) <= q.r + .2);
+  if (!p || !isWaterCell(Math.round(me.fx), Math.round(me.fy))) { me.onPlat = null; return; }
+  me.onPlat = p; const ddx = p.x - p.px, ddy = p.y - p.py; if (Math.hypot(ddx, ddy) > .8) return;   // un salto de reloj (sincronizar la hora): no te arrastra
+  me.fx += ddx; me.fy += ddy;
+  const cx = Math.round(me.fx), cy = Math.round(me.fy); if (cx !== me.x || cy !== me.y) { const fx0 = me.fx, fy0 = me.fy; moveTo(cx, cy, true); me.fx = fx0; me.fy = fy0; }
+}
+function jump() {   // salto: 2,5 casillas hacia donde miras o te mueves; puedes subir 1 nivel de un salto; si caes al agua, vuelves a la orilla
+  if (!started || me.hp <= 0 || me.a !== 'w' || me.jumping) return;
+  if (performance.now() < (me.nextJump || 0)) return;
+  let d = held ? [held[0], held[1]] : null;
+  if (!d) { const v = VIEWS.indexOf(me.view || (me.rear ? (me.fl ? 'NW' : 'NE') : (me.fl ? 'SW' : 'SE'))), a = v*Math.PI/4, sx = Math.cos(a), sy = Math.sin(a)*2; d = [(sx + sy)/2, (sy - sx)/2]; }
+  const l = Math.hypot(d[0], d[1]); if (l < 1e-3) return; d = [d[0]/l, d[1]/l];
+  me.jumping = { t0:performance.now(), d, x0:me.fx, y0:me.fy, z0:myZ(), dist:JUMP_DIST }; me.jumpT0 = performance.now(); me.nextJump = performance.now() + JUMP_MS + 150;
+  sfx('swish', .7);
+}
+function jumpTick() {   // avanza el salto; al caer, decide dónde aterrizas
+  const J = me.jumping; if (!J) return false; const T = curTurn(), k = Math.min(1, (performance.now() - J.t0)/JUMP_MS);
+  const tx = J.x0 + J.d[0]*J.dist*k, ty = J.y0 + J.d[1]*J.dist*k, cx = Math.round(tx), cy = Math.round(ty);
+  const solid = (x, y) => { if (!inside(x, y)) return true; if (isWaterCell(x, y)) return false; const b = staticBlock(x, y, T); return (b && b !== 'water') || groundZ(x, y) - J.z0 > EL*1.5 || npcAt('w', x, y); };
+  if (!solid(cx, cy)) { me.fx = tx; me.fy = ty; } else J.stopped = true;
+  if (J.stopped) { me.fx = Math.round(me.fx); me.fy = Math.round(me.fy); }
+  const nx = Math.round(me.fx), ny = Math.round(me.fy); if (nx !== me.x || ny !== me.y) { const fx0 = me.fx, fy0 = me.fy; moveTo(nx, ny, true); me.fx = fx0; me.fy = fy0; }
+  me.walkT = performance.now();
+  if (k < 1 && !J.stopped) return true;
+  me.jumping = null;
+  const p = isWaterCell(me.x, me.y) ? platAtF(me.fx, me.fy, .35) : null;
+  if (p) { if (p.z - J.z0 > EL*1.6) { fallSea(); return true; } sfx('step', 1); me.onPlat = p; return true; }   // en una mini isla
+  if (isWaterCell(me.x, me.y)) { fallSea(); return true; }
+  sfx('step', 1); return true;
+}
+function fallSea() {   // has caído al mar: chapuzón y a la orilla
+  const p = iso(me.fx + .5, me.fy + .5); sfx('splash', .9); sparkBurst(p[0], p[1], 18, 'rgba(200,235,255,A)'); me.onPlat = null;
+  me.fellSea = true;
+}
+// las islas voladoras se ven flotando: por debajo de su orilla cuelga roca en punta, con bruma, encima del mar
+const FLEDGE = [];
+for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = idx(x, y); if (!FLOATSET.has(ISLE_OF[i]) || isWaterCell(x, y) || GR[i] === G.LAVA) continue;
+  const s = []; if (isWaterCell(x + 1, y)) s.push([1, 0]); if (isWaterCell(x, y + 1)) s.push([0, 1]); if (s.length) FLEDGE.push({ x, y, i, s }); }
+function drawFloatUnder(e) {
+  const cc = CURSED[e.i] ? CLIFF_CURSED : CLIFF[BIO[e.i]] || CLIFF[2];
+  for (const [dx, dy] of e.s) { const A = dx ? [e.x + 1, e.y] : [e.x, e.y + 1], B = [e.x + 1, e.y + 1], f = dx ? .62 : .78;
+    const pa = isoH(A[0], A[1], 0), pb = isoH(B[0], B[1], 0), at = u => [pa[0] + (pb[0] - pa[0])*u, pa[1] + (pb[1] - pa[1])*u], d0 = 5 + 4*hash(e.x, e.y, 612);
+    poly([pa, pb, [pb[0], pb[1] + d0], [pa[0], pa[1] + d0]], shade(cc[0], f*.8));   // la roca sigue un poco por debajo de la orilla
+    for (let j = 0; j < 2; j++) { const u0 = .1 + j*.45 + hash(e.x*7 + j, e.y, 611)*.15, w = .22 + .12*hash(e.y, e.x + j, 613), q0 = at(u0), q1 = at(Math.min(1, u0 + w)), m = at(u0 + w*(.35 + .3*hash(j, e.x, 614))), d = d0 + 10 + 26*hash(e.x + j*3, e.y*5, 615);
+      poly([[q0[0], q0[1] + d0 - 1], [q1[0], q1[1] + d0 - 1], [m[0], m[1] + d]], shade(j ? cc[1] : cc[0], f*(j ? .75 : .85)));   // piedras en punta colgando
+      if (Q.fx) { ctx.strokeStyle = shade(cc[1], f*.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q1[0], q1[1] + d0); ctx.lineTo(m[0], m[1] + d); ctx.stroke(); } } }
+}
+// cada mini isla lleva el suelo de verdad de su isla: su color, su roca y sus plantas, con el mismo contorno de tinta que todo lo demás
+const PLAT_TILE = {};
+for (const k of [0, 4, 5]) { const I = ISLANDS[k]; let best = -1, bd = 1e9;
+  for (let y = Math.max(0, Math.floor(I.y - 12)); y < Math.min(N, I.y + 12); y++) for (let x = Math.max(0, Math.floor(I.x - 12)); x < Math.min(N, I.x + 12); x++) { const i = idx(x, y);
+    if (ISLE_OF[i] !== k || isWaterCell(x, y) || GR[i] === G.LAVA || GR[i] === G.ROCK) continue; const d = Math.hypot(x - I.x, y - I.y); if (d < bd) { bd = d; best = i; } }
+  PLAT_TILE[k] = best < 0 ? idx(Math.round(I.x), Math.round(I.y)) : best; }
+function drawPlat(p, now) {
+  const c = isoH(p.x + .5, p.y + .5, p.z), sea = iso(p.x + .5, p.y + .5), K = Math.SQRT2, rx = p.r*TW/2*K, ry = p.r*TH/2*K;
+  if (Q.fx || !INK) { ctx.fillStyle = 'rgba(0,10,30,' + (.1 + .14*Math.max(0, 1 - p.z/120)).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(sea[0], sea[1], rx*.85, ry*.85, 0, 0, 7); ctx.fill(); }   // su sombra en el mar
+  inked(() => drawPlatBody(p, c, rx, ry, now));
+  if (Q.fx && Math.hypot(p.x - p.px, p.y - p.py) > .002) for (let j = 0; j < 5; j++) { const q = (now/700 + j/5) % 1; ctx.fillStyle = 'rgba(150,235,255,' + (.55*(1 - q)).toFixed(2) + ')'; ctx.fillRect(c[0] + (hash(j, p.id, 505) - .5)*rx, c[1] + rx*.7 + q*16, 2, 2); }   // chispas de vuelo
+}
+function drawPlatBody(p, c, rx, ry, now) {
+  const ti = PLAT_TILE[p.b], top = COL[ti] || [120,170,90], cc = CURSED[ti] ? CLIFF_CURSED : CLIFF[BIO[ti]] || CLIFF[2], n = 14, O = [];
+  for (let j = 0; j < n; j++) { const a = j/n*6.2832, f = .88 + .2*hash(p.id, j, 507); O.push([c[0] + Math.cos(a)*rx*f, c[1] + Math.sin(a)*ry*f]); }   // la orilla, irregular
+  // la roca de debajo: dos caras con luz distinta (como los acantilados) y acaba en punta
+  const tipX = c[0] + (hash(p.id, 1, 508) - .5)*rx*.3, tipY = c[1] + rx*(.95 + .2*hash(p.id, 2, 508));
+  const low = O.slice(0, n/2 + 1), mid = Math.round(n/4);
+  const L = low.slice(mid).concat([[tipX, tipY]]), R = low.slice(0, mid + 1).concat([[tipX, tipY]]);
+  const jag = (A) => { const out = [A[0]]; for (let j = 1; j < A.length; j++) out.push(A[j]); return out; };
+  poly(jag(L.concat([[c[0], c[1] + ry*.2]])), shade(cc[0], .78)); poly(jag(R.concat([[c[0], c[1] + ry*.2]])), shade(cc[0], .62));
+  for (let j = 0; j < 3; j++) { const q = low[2 + j*2], d = (tipY - q[1])*(.35 + .25*hash(p.id, j, 509)); poly([[q[0] - 4, q[1]], [q[0] + 4, q[1]], [q[0] + (q[0] < tipX ? 6 : -6)*.5, q[1] + d]], shade(cc[1], q[0] < c[0] ? .78 : .62)); }   // piedras colgando
+  if (!INK) { ctx.strokeStyle = shade(cc[1], .55); ctx.lineWidth = 1; for (let j = 0; j < 4; j++) { const q = low[1 + j*2] || low[1], u = .3 + .4*hash(p.id, j, 510); ctx.beginPath(); ctx.moveTo(q[0], q[1] + 3); ctx.lineTo(q[0] + (tipX - q[0])*u*.5 + (hash(j, p.id, 511) - .5)*5, q[1] + (tipY - q[1])*u*.6); ctx.lineTo(q[0] + (tipX - q[0])*u, q[1] + (tipY - q[1])*u); ctx.stroke(); } }   // grietas
+  // el borde del suelo (como en los acantilados) y el suelo de su bioma encima
+  if (!INK) { ctx.fillStyle = shade(top, .7); ctx.beginPath(); ctx.moveTo(low[0][0], low[0][1]); for (const q of low) ctx.lineTo(q[0], q[1] + 3); for (let j = low.length - 1; j >= 0; j--) ctx.lineTo(low[j][0], low[j][1]); ctx.closePath(); ctx.fill(); }
+  poly(O, rgb(top));
+  if (!INK) { for (let j = 0; j < 12; j++) { const u = hash(p.id, j, 512)*6.2832, d = Math.sqrt(hash(j, p.id, 513))*.8; ctx.fillStyle = shade(top, j % 2 ? 1.08 : .9); ctx.fillRect(c[0] + Math.cos(u)*rx*d - 1, c[1] + Math.sin(u)*ry*d, j % 3 ? 2 : 3, 1.5); }   // textura pintada del suelo
+    ctx.fillStyle = shade(top, 1.12); ctx.beginPath(); ctx.ellipse(c[0] - rx*.2, c[1] - ry*.25, rx*.45, ry*.3, 0, 0, 7); ctx.fill(); }   // luz arriba
+  // lo que crece en ella: lo mismo que en su isla
+  const P0 = (u, v) => [c[0] + u*rx, c[1] + v*ry];
+  if (p.b === 0) { const pl = { kind:'dead', stage:2, i:ti, tree:true, deco:true }; drawPlantRaw(pl, 0, 0, 0, P0(.3, -.15));
+    const o = { x:0, y:0, v:p.id % 4 }, g0 = iso(.5, .5), q = P0(-.35, .1); ctx.save(); ctx.translate(q[0] - g0[0], q[1] - g0[1]); drawGrave(o); ctx.restore(); }
+  else if (p.b === 4) { drawPlantRaw({ kind:'pine', stage:2, i:ti, tree:true, deco:true }, 0, 0, 0, P0(-.25, -.05)); if (p.r > 1.1) drawPlantRaw({ kind:'pine', stage:1, i:ti, tree:true, deco:true }, 0, 0, 0, P0(.35, .15)); }
+  else { drawPlantRaw({ kind:'flower', stage:2, i:ti, col:p.id % 4 }, 0, 0, 0, P0(-.35, .1)); drawPlantRaw({ kind:'bush', stage:2, i:ti, noBerry:true }, 0, 0, 0, P0(.3, -.1)); drawPlantRaw({ kind:'shroom', stage:2, i:ti }, 0, 0, 0, P0(.05, .3)); }
+}
+
 drawHuman = safeDraw(drawHuman, 'humano'); drawHuman = (f => {   // VOLUMEN Y DETALLE EN LOS PERSONAJES: cada figura se pinta aparte y luego se le da luz de sol arriba a la izquierda,
   // sombra fría abajo a la derecha, oscuridad junto a los pies, un filo de luz en el contorno (luz de borde), una textura fina de tela/metal
   // y un contorno suave que la despega del fondo. Mismo diseño de siempre, pero con aspecto modelado.
@@ -13082,7 +13226,7 @@ function arcPlace(b, cx, cy, R, ang, S, minX, maxX, minY, maxY) {
 }
 function arcRestore() {
   { const sp = el('dgSpacer'); if (sp) sp.remove(); const bl = el('belt'); if (bl) bl.style.transform = ''; }
-  for (const id of ['dodgeBtn', 'blockBtn', 'pickBtn']) { const b = el(id); if (!b || !b.classList.contains('arcB')) continue; b.classList.remove('arcB'); b.style.cssText = '';
+  for (const id of ['dodgeBtn', 'blockBtn', 'pickBtn', 'jumpBtn']) { const b = el(id); if (!b || !b.classList.contains('arcB')) continue; b.classList.remove('arcB'); b.style.cssText = '';
     if (b._home) b._home.insertBefore(b, b._next && b._next.parentElement === b._home ? b._next : null); b._home = undefined; }
   const a = el('act'); if (a && a.classList.contains('arcA')) { a.classList.remove('arcA'); a.style.cssText = ''; }
 }
@@ -13094,11 +13238,12 @@ function arcLayout(land) {
     const bl = el('belt'); if (bl) bl.style.transform = land ? '' : 'translateX(-22px)'; }
   const aj = el('ajoy'), r = aj && aj.getBoundingClientRect(); if (!r || !r.width) return;
   const cx = r.left + r.width/2, cy = r.top + r.height/2, R = r.width/2, W = innerWidth, H = innerHeight;
-  const P = land ? { dg:[128, 74], bl:[60, 68], pk:[168, 56], ac:[198] } : { dg:[118, 88], bl:[62, 70], pk:[168, 52], ac:[240] };
+  const P = land ? { dg:[128, 74], bl:[60, 68], pk:[168, 56], ac:[198] } : { dg:[118, 88], bl:[62, 70], pk:[168, 52], ac:[288] };
   const minY = land ? 4 : (el('cv') ? el('cv').getBoundingClientRect().bottom + 6 : 0);
   arcPlace(el('dodgeBtn'), cx, cy, R, P.dg[0], P.dg[1], 4, W - 4, minY, H - 4);
   if (el('blockBtn')) arcPlace(el('blockBtn'), cx, cy, R, P.bl[0], P.bl[1], 4, W - 4, minY, H - 4);
   arcPlace(el('pickBtn'), cx, cy, R, P.pk[0], P.pk[1], 4, W - 4, minY, H - 4);
+  if (el('jumpBtn')) arcPlace(el('jumpBtn'), cx, cy, R, land ? 210 : 232, land ? 60 : 56, 4, W - 4, minY, H - 4);   // saltar: a la derecha del joystick de atacar
   const a = el('act'); if (a) { if (a.parentElement !== document.body) document.body.append(a); a.classList.remove('afix'); a.classList.add('arcA');   // talar, picar, abrir…: abajo a la izquierda del joystick de atacar
     const an = P.ac[0]*Math.PI/180, d = R + 34; let x = cx + Math.cos(an)*d, y = cy - Math.sin(an)*d; const mw = land ? 120 : 112;
     x = Math.max(mw/2 + 4, Math.min(W - mw/2 - 4, x)); y = Math.max(minY + 22, Math.min(H - 24, y));
@@ -13170,7 +13315,493 @@ if (window.claude && typeof window.claude.use === 'function') {
     db.collection('miembros').onSnapshot(s => { memberOf.clear(); for (const d of s.docs) { const v = d.data() || {}; if (typeof v.g === 'string') memberOf.set(d.id, v.g); } guildWatch(); }, () => {});
   }).catch(() => { profDone && profDone(false); });
 } else setConn(false, 'Modo un jugador');
+
+// =====================================================================
+//  MÓDULOS DE INTEGRACIÓN · A: horno, logros, oficios, taller, arco con carga y recetario
+//  (de Islas del Vacío, Tierras de celda y Pixel Probe). Todo va detrás de FEAT y engancha funciones del juego sin reescribirlas.
+// =====================================================================
+const EXT = () => (me.ext = me.ext || {});
+const modSave = () => { try { save(); } catch (e) {} };
+const MICON = {};   // iconos de los objetos nuevos, dibujados con el estilo del juego (48×48, con tinta)
+{ const _dii = drawItemIcon; drawItemIcon = function (k) { if (MICON[k]) { MICON[k](ctx); return; } return _dii.apply(this, arguments); }; }
+function modItem(k, def, icon) { ITEMS[k] = Object.assign({ kind:'mat' }, def); if (icon) MICON[k] = icon; }
+const mP = (g, pts, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.fill(); };
+const mE = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+function modBtn(label, fn, cls) { const b = document.createElement('button'); b.className = 'buy'; if (cls === 'dis') b.disabled = true; b.textContent = label; b.onclick = e => { e.stopPropagation(); fn(); }; return b; }
+function modRow(body, icon, title, sub, btn) { const r = document.createElement('div'); r.className = 'row'; r.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0';
+  const i = document.createElement('span'); i.style.cssText = 'font-size:22px;width:30px;text-align:center'; if (icon && icon.startsWith('data:')) { const im = new Image(); im.src = icon; im.width = 30; i.append(im); } else i.textContent = icon || '';
+  const t = document.createElement('div'); t.style.flex = '1'; t.innerHTML = '<b>' + title + '</b>' + (sub ? '<br><small style="opacity:.8">' + sub + '</small>' : ''); r.append(i, t); if (btn) r.append(btn); body.append(r); return r; }
+// botones del menú ☰ para los paneles nuevos
+const MODMENU = [];
+function modMenu(label, fn) { MODMENU.push([label, fn]); const m = el('topMenu'); if (!m) return; const b = document.createElement('button'); b.className = 'topb'; b.textContent = label; b.onclick = e => { e.stopPropagation(); m.classList.remove('show'); fn(); }; m.append(b); }
+// después de pintar cualquier panel del juego, los módulos pueden añadir lo suyo (filas en el horno, botones en la herrería…)
+{ const _rp = renderPanel; renderPanel = function () { const r = _rp.apply(this, arguments); try { if (!MODP[panelKind]) hookRun('panel', panelKind, el('shopBody')); } catch (e) {} return r; }; }
+const invSum = ks => ks.reduce((a, k) => a + (me.inv[k] || 0), 0);
+
+// ---------------- 1 · HORNO: vidrio y ladrillos (Islas del Vacío) ----------------
+if (FEAT.horno) {
+  modItem('arena', { n:'Arena fina', icon:'⏳', d:'Sale al picar roca en el desierto. En el horno se funde en vidrio.' }, g => { mE(g, 24, 32, 16, 8, '#c9a25a'); mE(g, 24, 28, 13, 8, '#e8c98a'); mE(g, 20, 25, 5, 2.4, '#f6e2b0'); for (const [x, y] of [[16, 30], [28, 27], [31, 32], [22, 33]]) mE(g, x, y, 1, 1, '#a8823e'); });
+  modItem('arcilla', { n:'Arcilla', icon:'🟫', d:'Barro rojo de las orillas. Sale al picar roca junto al agua. En el horno se cuece en ladrillos.' }, g => { mP(g, [[8, 32], [14, 18], [30, 14], [40, 24], [36, 36], [16, 38]], '#9a4a2a'); mP(g, [[14, 20], [30, 16], [36, 24], [22, 28]], '#c06a40'); });
+  modItem('vidrio', { n:'Vidrio', icon:'🔷', d:'Arena fundida en el horno. Para farolas, ventanas y la fuente de tu isla.' }, g => { mP(g, [[12, 10], [36, 10], [40, 38], [8, 38]], 'rgba(150,220,240,.85)'); mP(g, [[15, 13], [22, 13], [14, 34], [11, 34]], 'rgba(255,255,255,.75)'); g.strokeStyle = '#3a8aa8'; g.lineWidth = 2; g.strokeRect(10, 10, 28, 28); });
+  modItem('ladrillo', { n:'Ladrillos', icon:'🧱', d:'Arcilla cocida. Para construir en tu isla.' }, g => { for (const [x, y] of [[6, 28], [24, 28], [15, 18]]) { mP(g, [[x, y], [x + 18, y], [x + 18, y + 9], [x, y + 9]], '#b44a2a'); mP(g, [[x, y], [x + 18, y], [x + 18, y + 3], [x, y + 3]], '#d8724a'); } });
+  { const _mine = mine; mine = function (o) { const before = invSum(['mena','piedra','umbrita','pvolc']); const r = _mine.apply(this, arguments);
+      try { if (invSum(['mena','piedra','umbrita','pvolc']) > before && me.a === 'w') { const i = idx(me.x, me.y), wet = [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]].some(([dx, dy]) => inside(me.x + dx, me.y + dy) && GR[idx(me.x + dx, me.y + dy)] === G.WATER);
+          if (BIO[i] === 3 && Math.random() < .5) { give('arena', 1); fx(me.x, me.y, '+arena', '#f0d08a'); } else if (wet && Math.random() < .4) { give('arcilla', 1); fx(me.x, me.y, '+arcilla', '#d8805a'); } } } catch (e) {}
+      return r; }; }
+  const HRN = [{ o:'vidrio', n:1, m:{ arena:2, carbon:1 }, g:1 }, { o:'ladrillo', n:2, m:{ arcilla:2, carbon:1 }, g:1 }];
+  hookOn('panel', (kind, body) => { if (kind !== 'smelter' || !body) return;
+    const h = document.createElement('div'); h.className = 'stsec'; h.style.marginTop = '10px'; h.textContent = '🔥 También en el horno'; body.append(h);
+    for (const R of HRN) { const ok = hasMats(R.m) && me.gold >= R.g;
+      modRow(body, iconURL(R.o), ITEMS[R.o].n + (R.n > 1 ? ' ×' + R.n : ''), Object.entries(R.m).map(([k, v]) => v + ' ' + ITEMS[k].n.toLowerCase() + ' (' + have(k) + ')').join(' · ') + ' · ' + R.g + ' 🪙',
+        modBtn('Fundir', () => { if (!hasMats(R.m) || me.gold < R.g) return toast('🔥 Te faltan materiales'); me.gold -= R.g; takeMats(R.m); give(R.o, R.n); sfx('hammer'); toast('🔥 Sacas del horno: ' + ITEMS[R.o].n + (R.n > 1 ? ' ×' + R.n : '')); hookRun('crafted', 'her', 6); updateStats(); renderInv(); renderPanel(); modSave(); }, ok ? '' : 'dis')); } });
+}
+
+// ---------------- 2 · OFICIOS que suben con la práctica (Tierras de celda) ----------------
+const OFIC = { len:['🪓','Leñador','Más madera por tala'], min:['⛏️','Minería','Más mineral y vetas difíciles'], pes:['🎣','Pesca','Más capturas'], caz:['🦌','Caza','Pieles y carne extra'],
+  her:['⚒️','Herrería','Mejor calidad en la forja; recetas avanzadas'], art:['🧵','Artesanía','Mejor calidad con Lyra; arcos avanzados'], alq:['🌿','Alquimia','Más hierbas y frutos'], sig:['🥷','Sigilo','Robar sin que te vean y forzar cerraduras'] };
+const ofXpNeed = lv => Math.floor(18*Math.pow(lv, 1.55));
+const ofLv = k => FEAT.oficios ? (((EXT().of || {})[k] || {}).lv || 1) : 1;
+function ofXP(k, n) { if (!FEAT.oficios || !OFIC[k]) return; const O = EXT().of = EXT().of || {}; const s = O[k] = O[k] || { lv:1, xp:0 }; s.xp += n; let up = false;
+  while (s.lv < 40 && s.xp >= ofXpNeed(s.lv)) { s.xp -= ofXpNeed(s.lv); s.lv++; up = true; }
+  if (up) { toast(OFIC[k][0] + ' ¡Subes a ' + OFIC[k][1] + ' ' + s.lv + '!'); effects.push({ x:me.x, y:me.y, text:OFIC[k][1] + ' ' + s.lv, color:'#9fe3ff', t0:performance.now(), a:me.a, big:true }); sfx('coin', .5); hookRun('ofUp', k, s.lv); } modSave(); }
+hookOn('crafted', (k, n) => ofXP(k, n));
+if (FEAT.oficios) {
+  const extra = (k, item, n) => { if (Math.random() < ofLv(k)*.012) { give(item, n || 1); fx(me.x, me.y, '+' + (n || 1) + ' extra', '#9fe3ff'); } };
+  { const _c = chop; chop = function () { const b = have('madera'); const r = _c.apply(this, arguments); try { const d = have('madera') - b; if (d > 0) { ofXP('len', 6*d); extra('len', 'madera'); } } catch (e) {} return r; }; }
+  const ORES = ['mena','piedra','umbrita','pvolc','arena','arcilla','carbon','oro','gema'];
+  { const _m = mine; mine = function (o) {
+      if (o && o.volc && ofLv('min') < 6) return toast('⛏️ La piedra volcánica pide Minería 6 (tienes ' + ofLv('min') + ')');
+      if (o && (o.umbra || o.umbrita) && ofLv('min') < 10) return toast('⛏️ La umbrita pide Minería 10 (tienes ' + ofLv('min') + ')');
+      const b = {}; for (const k of ORES) b[k] = have(k); const r = _m.apply(this, arguments);
+      try { for (const k of ORES) { const d = have(k) - b[k]; if (d > 0 && ITEMS[k]) { ofXP('min', 8*d); if (k !== 'arena' && k !== 'arcilla') extra('min', k); break; } } } catch (e) {} return r; }; }
+  { const _f = fishPull; fishPull = function () { const b = Object.keys(me.inv).filter(k => ITEMS[k] && ITEMS[k].kind === 'food').reduce((a, k) => a + me.inv[k], 0); const r = _f.apply(this, arguments);
+      try { const a = Object.keys(me.inv).filter(k => ITEMS[k] && ITEMS[k].kind === 'food').reduce((s, k) => s + me.inv[k], 0); if (a > b) ofXP('pes', 7*(a - b)); } catch (e) {} return r; }; }
+  { const _g = gather; gather = function () { const b = Object.values(me.inv).reduce((a, v) => a + v, 0); const r = _g.apply(this, arguments); try { if (Object.values(me.inv).reduce((a, v) => a + v, 0) > b) ofXP('alq', 4); } catch (e) {} return r; }; }
+  { const _l = npcLoot; npcLoot = function (k) { const r = _l.apply(this, arguments); try { const D = NPCDEF[k]; if (D && D.animal) { ofXP('caz', 8); if (Math.random() < ofLv('caz')*.015 && ITEMS.cuero) { give('cuero', 1); toast('🦌 Tu oficio de cazador te da un cuero extra'); } } } catch (e) {} return r; }; }
+  // forja y artesanía: suben con lo que fabricas; las recetas caras piden nivel; con nivel sale mejor calidad
+  const reqLv = r => r.g >= 30 ? Math.min(20, Math.floor(r.g/12)) : 0;
+  { const _cr = craft; craft = function (r, who) { const smith = who ? who === 'Jekins' : isSmithRecipe(r), k = smith ? 'her' : 'art', need = reqLv(r);
+      if (need && ofLv(k) < need) return toast(OFIC[k][0] + ' ' + ITEMS[r.o].n + ' pide ' + OFIC[k][1] + ' ' + need + ' (tienes ' + ofLv(k) + ')');
+      const b = have(r.o); const res = _cr.apply(this, arguments);
+      try { if (have(r.o) > b) { ofXP(k, 10 + Math.round(r.g/4)); if (typeof qualityRoll === 'function') qualityRoll(r.o, ofLv(k)*.004); } } catch (e) {} return res; }; }
+  { const _s = smelt; smelt = function () { const b = have('hierro'); const r = _s.apply(this, arguments); try { const d = have('hierro') - b; if (d > 0) ofXP('her', 5*d); } catch (e) {} return r; }; }
+  MODP.oficios = (body, gl) => { gl.textContent = 'Suben practicando, hasta el nivel 40';
+    for (const k in OFIC) { const s = (EXT().of || {})[k] || { lv:1, xp:0 }, p = Math.round(s.xp/ofXpNeed(s.lv)*100);
+      const r = modRow(body, OFIC[k][0], OFIC[k][1] + ' · nivel ' + s.lv, OFIC[k][2] + (s.lv < 40 ? ' · ' + p + ' % al siguiente' : ' · máximo'));
+      const bar = document.createElement('div'); bar.style.cssText = 'height:6px;border-radius:3px;background:#0004;margin:2px 0 6px 38px;overflow:hidden'; bar.innerHTML = '<i style="display:block;height:100%;width:' + (s.lv >= 40 ? 100 : p) + '%;background:#7cb8e8"></i>'; r.after(bar); } };
+  modMenu('🛠️ Oficios', () => openPanel('oficios', '🛠️ OFICIOS'));
+}
+
+// ---------------- 3 · TALLER: mejorar herramientas por niveles (Islas del Vacío) ----------------
+const TLV = { hacha:'🪓 Hacha', pico:'⛏️ Pico', pala:'🪏 Pala', cana:'🎣 Caña' };
+const tlLv = k => FEAT.taller ? ((EXT().tl || {})[k] || 0) : 0;
+if (FEAT.taller) {
+  const COST = [null, { hierro:2, g:30 }, { hierro:4, g:80 }, { hierro:6, g:180, vidrio:1 }];
+  { const _w = wear; wear = function (k) { if (TLV[k] && Math.random() < tlLv(k)*.2) return; return _w.apply(this, arguments); }; }   // herramienta mejorada: se gasta menos
+  { const _c = chop; chop = function () { const b = have('madera'); const r = _c.apply(this, arguments); try { if (have('madera') > b && Math.random() < tlLv('hacha')*.12) { give('madera', 1); fx(me.x, me.y, '+1 🪓', '#ffd166'); } } catch (e) {} return r; }; }
+  { const _m = mine; mine = function () { const b = have('mena'); const r = _m.apply(this, arguments); try { if (have('mena') > b && Math.random() < tlLv('pico')*.12) { give('mena', 1); fx(me.x, me.y, '+1 ⛏️', '#ffd166'); } } catch (e) {} return r; }; }
+  hookOn('panel', (kind, body) => { if (kind !== 'smith' || !body) return;
+    const h = document.createElement('div'); h.className = 'stsec'; h.style.marginTop = '10px'; h.textContent = '⚒️ Taller: mejorar herramientas'; body.append(h);
+    for (const k in TLV) { const l = tlLv(k), c = COST[l + 1];
+      if (!c) { modRow(body, TLV[k].split(' ')[0], TLV[k].slice(3) + ' · nivel ' + l, 'Nivel máximo: se gasta un 60 % menos'); continue; }
+      const m = { hierro:c.hierro }; if (c.vidrio) m.vidrio = c.vidrio; const ok = have(k) > 0 && hasMats(m) && me.gold >= c.g;
+      modRow(body, TLV[k].split(' ')[0], TLV[k].slice(3) + ' · nivel ' + l + ' → ' + (l + 1), 'Se gasta un ' + (l + 1)*20 + ' % menos' + (k === 'hacha' || k === 'pico' ? ' y a veces da uno más' : '') + ' · ' + c.hierro + ' hierro' + (c.vidrio ? ' + ' + c.vidrio + ' vidrio' : '') + ' · ' + c.g + ' 🪙',
+        modBtn(have(k) ? 'Mejorar' : 'No la llevas', () => { if (!have(k)) return toast('Trae la herramienta contigo'); if (!hasMats(m) || me.gold < c.g) return toast('⚒️ Te faltan materiales'); me.gold -= c.g; takeMats(m); const T = EXT().tl = EXT().tl || {}; T[k] = l + 1; forgeAnim(k); sfx('hammer'); toast('⚒️ Jekins mejora tu ' + TLV[k].slice(3).toLowerCase() + ' a nivel ' + (l + 1)); hookRun('crafted', 'her', 12); updateStats(); renderPanel(); modSave(); }, ok ? '' : 'dis')); } });
+}
+
+// ---------------- 4 · ARCO CON CARGA (Pixel Probe) y RECETARIO-LIBRO ----------------
+if (FEAT.arcoCarga) {
+  const charge = () => Math.max(0, Math.min(1, (performance.now() - (me.lastShotT || 0) - 700)/1600));   // cuanto más esperas entre flecha y flecha, más tensas el arco
+  { const _rd = rollDmg; rollDmg = function () { let d = _rd.apply(this, arguments); try { if (isBow(me.weapon)) { const c = charge(); if (c >= 1) { d = Math.round(d*1.6) + 1; effects.push({ x:me.x, y:me.y, text:'¡TENSADO!', color:'#ffe08a', t0:performance.now(), a:me.a }); } else d = Math.max(1, Math.round(d*(.8 + .5*c))); me.lastShotT = performance.now(); } } catch (e) {} return d; }; }
+  hookOn('drawList', (list) => { if (!started || me.mode !== 'fight' || !isBow(me.weapon) || me.a !== 'w') return; const c = charge();
+    overlays.push(() => { const p = iso(me.fx + .5, me.fy + .5); ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 52, 9, 0, 7); ctx.stroke();
+      ctx.strokeStyle = c >= 1 ? '#ffe08a' : '#9fd0ff'; ctx.beginPath(); ctx.arc(p[0], p[1] - 52, 9, -Math.PI/2, -Math.PI/2 + 6.283*c); ctx.stroke(); ctx.restore(); }); });
+}
+if (FEAT.recetario) {
+  MODP.recetas = (body, gl) => { gl.textContent = 'Todo lo que se puede fabricar, y quién lo hace';
+    const grp = { Jekins:[], Lyra:[] }; for (const r of RECIPES) { if (!ITEMS[r.o]) continue; (isSmithRecipe(r) ? grp.Jekins : grp.Lyra).push(r); }
+    for (const who in grp) { const h = document.createElement('div'); h.className = 'stsec'; h.textContent = who === 'Jekins' ? '⚒️ Jekins, el herrero' : '🧵 Lyra, la artesana'; body.append(h);
+      for (const r of grp[who]) { const can = hasMats(r.m) && me.gold >= r.g, need = FEAT.oficios && r.g >= 30 ? Math.min(20, Math.floor(r.g/12)) : 0;
+        const row = modRow(body, iconURL(r.o), ITEMS[r.o].n + (r.n ? ' ×' + r.n : ''), Object.entries(r.m).map(([k, v]) => v + ' ' + (ITEMS[k] ? ITEMS[k].n.toLowerCase() : k) + ' (' + have(k) + ')').join(' · ') + ' · ' + r.g + ' 🪙' + (need ? ' · ' + OFIC[who === 'Jekins' ? 'her' : 'art'][1] + ' ' + need : ''));
+        row.style.opacity = can ? '1' : '.6'; } }
+    if (FEAT.horno) { const h = document.createElement('div'); h.className = 'stsec'; h.textContent = '🔥 Horno'; body.append(h); modRow(body, iconURL('vidrio'), 'Vidrio', '2 arena fina + 1 carbón · 1 🪙'); modRow(body, iconURL('ladrillo'), 'Ladrillos ×2', '2 arcilla + 1 carbón · 1 🪙'); } };
+  modMenu('📖 Recetario', () => openPanel('recetas', '📖 RECETARIO'));
+}
+
+// ---------------- 1b · LOGROS (Islas del Vacío) ----------------
+if (FEAT.logros) {
+  const st = () => me.st || {}, O = k => ofLv(k);
+  const ACH = [
+    ['pasos', 'Primeros pasos', 'Descubre 5 lugares', () => found.size >= 5, 20],
+    ['explorador', 'Explorador', 'Descubre 25 lugares', () => found.size >= 25, 120],
+    ['guerrero', 'Guerrero', 'Derrota a 50 enemigos', () => (st().kills || 0) >= 50, 80],
+    ['veterano', 'Veterano', 'Derrota a 300 enemigos', () => (st().kills || 0) >= 300, 300],
+    ['cazador', 'Cazador', 'Caza 15 animales', () => (st().hunt || 0) >= 15, 60],
+    ['artesano', 'Manos hábiles', 'Fabrica 20 objetos', () => (st().crafted || 0) >= 20, 80],
+    ['rico', 'Bolsa llena', 'Junta 1.000 de oro', () => me.gold >= 1000, 100],
+    ['titulos', 'Leyenda', 'Gana 5 títulos', () => (me.titles || []).length >= 5, 200],
+    ['lenador', 'Leñador', 'Leñador nivel 10', () => O('len') >= 10, 60], ['minero', 'Minero', 'Minería nivel 10', () => O('min') >= 10, 60],
+    ['pescador', 'Pescador', 'Pesca nivel 10', () => O('pes') >= 10, 60], ['herrero', 'Maestro herrero', 'Herrería nivel 15', () => O('her') >= 15, 150],
+    ['hogar', 'Un hogar en el vacío', 'Construye una casa en tu isla', () => !!((EXT().hg || {}).b || []).some(b => b.k === 'casa'), 100],
+    ['faro', 'Faro del Vacío', 'Construye el faro en tu isla', () => !!((EXT().hg || {}).b || []).some(b => b.k === 'faro'), 400],
+    ['jinete', 'Jinete', 'Consigue un caballo', () => !!(EXT().cab), 80],
+    ['perla', 'Buceador', 'Saca una perla del fondo', () => (st().perlas || 0) >= 1, 60],
+    ['fugitivo', 'Fugitivo', 'Escapa de la cárcel', () => !!(EXT().ley && EXT().ley.esc), 50],
+  ];
+  every(() => { if (!started) return; const L = EXT().ach = EXT().ach || []; for (const a of ACH) { if (L.includes(a[0])) continue; let ok = false; try { ok = a[3](); } catch (e) {} if (!ok) continue;
+      L.push(a[0]); me.gold += a[4]; updateStats(); toast('🏆 Logro: ' + a[1] + ' · +' + a[4] + ' 🪙'); sfx('coin'); effects.push({ x:me.x, y:me.y, text:'🏆 ' + a[1], color:'#ffe08a', t0:performance.now(), a:me.a, big:true }); modSave(); break; } }, 3000);
+  MODP.logros = (body, gl) => { const L = EXT().ach || []; gl.textContent = L.length + ' de ' + ACH.length + ' logros';
+    for (const a of ACH) { const r = modRow(body, L.includes(a[0]) ? '🏆' : '🔒', a[1], a[2] + ' · ' + a[4] + ' 🪙'); r.style.opacity = L.includes(a[0]) ? '1' : '.55'; } };
+  modMenu('🏆 Logros', () => openPanel('logros', '🏆 LOGROS'));
+}
+
+// =====================================================================
+//  MÓDULOS · B: comportamiento propio de las criaturas (Tierras de celda), unicornio, y tribus que duermen de noche (Pixel Probe)
+//  La IA de los enemigos la lleva el anfitrión de la partida: estos cambios corren donde corre npcTick, así todos ven lo mismo.
+// =====================================================================
+const SKEL = new Set(['esq', 'esq_arq', 'esq_tumba', 'arq_tumba', 'esq_hielo']), GHOSTS = new Set(['espectro', 'espectro_m']);
+const TRIBE = new Set(['orc_spear', 'orc_mach', 'orc_axe', 'ban_knife', 'ban_spear', 'ban_bow']);
+const BLUNT = new Set(['fist', 'palo', 'martillo', 'maza', 'mazo', 'garrasrey']);
+const holyWeapon = () => { const W = WPN[me.weapon] || {}; return !!(W.magic || W.light || ['guadana', 'arcosol', 'cetro', 'mabismo'].includes(me.weapon)); };
+const MOD_T = { ghostMsg:0 };
+if (FEAT.criaturas) {
+  // el unicornio: vive escondido en el gran bosque; huye de quien va armado y bendice a quien se acerca sin arma
+  NPCDEF.unicornio = { name:'Unicornio', hp:20, animal:true };
+  { const I = ISLANDS[2]; for (let t = 0, j = 0; j < 2 && t < 200; t++) { const x = Math.round(I.x + (hash(t, 7, 911) - .5)*I.rx*1.4), y = Math.round(I.y + (hash(t, 9, 913) - .5)*I.ry*1.4);
+      if (!inside(x, y) || GR[idx(x, y)] !== G.LAND || OB[idx(x, y)] >= 0 || inSafe(x, y)) continue; npcs.push({ id:npcs.length, k:'unicornio', a:'w', x, y, hx:x, hy:y, fx:x, fy:y, hp:20, st:0, tg:'', dead:-1 }); j++; } }
+  { const _da = drawAnimal; drawAnimal = function (k, c, moving, now) { if (k !== 'unicornio') return _da.apply(this, arguments);
+      const sn = moving ? Math.sin(now/55) : 0, b = [c[0], c[1] - (moving ? Math.abs(sn)*2.5 : 0)];
+      shadowAt([c[0], c[1]], 16, 5); ctx.fillStyle = '#e6e4f2';
+      for (const [dx, ph] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) ctx.fillRect(b[0] + dx + sn*2*ph, b[1] - 16, 3, 16);
+      ctx.fillStyle = '#d8b24a'; for (const dx of [-9, -5, 5, 9]) ctx.fillRect(b[0] + dx, b[1] - 2, 3, 2);
+      ctx.fillStyle = '#f6f6fb'; ctx.beginPath(); ctx.ellipse(b[0], b[1] - 21, 13, 7, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(b[0] + 7, b[1] - 24); ctx.lineTo(b[0] + 13, b[1] - 36); ctx.lineTo(b[0] + 18, b[1] - 34); ctx.lineTo(b[0] + 13, b[1] - 22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(b[0] + 17, b[1] - 36, 6, 4, .3, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f2d36b'; ctx.beginPath(); ctx.moveTo(b[0] + 17, b[1] - 40); ctx.lineTo(b[0] + 19, b[1] - 40); ctx.lineTo(b[0] + 23, b[1] - 51); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#c0a0e0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b[0] + 12, b[1] - 38); ctx.quadraticCurveTo(b[0] + 6, b[1] - 32, b[0] + 8, b[1] - 24); ctx.stroke();
+      ctx.strokeStyle = '#a0c8f0'; ctx.beginPath(); ctx.moveTo(b[0] - 12, b[1] - 23); ctx.quadraticCurveTo(b[0] - 19, b[1] - 18, b[0] - 16, b[1] - 10); ctx.stroke();
+      ctx.fillStyle = '#222'; ctx.fillRect(b[0] + 18, b[1] - 37, 2, 2);
+      if (!INK) { ctx.fillStyle = '#fff8c0'; for (let i = 0; i < 4; i++) { const a = now/400 + i*1.6; ctx.fillRect(b[0] + Math.cos(a)*16, b[1] - 24 + Math.sin(a)*9, 2, 2); } } }; }
+  every(() => { if (!started || me.a !== 'w' || me.hp <= 0) return; const E = EXT();   // bendición: acércate sin el arma desenvainada
+    for (const n of npcs) { if (n.k !== 'unicornio' || n.dead >= 0 || n.a !== 'w') continue; if (Math.hypot(n.fx - me.fx, n.fy - me.fy) > 1.8) continue;
+      if (me.mode === 'fight') { if (Date.now() - (MOD_T.uni || 0) > 15000) { MOD_T.uni = Date.now(); toast('🦄 El unicornio se asusta de tu arma. Guárdala y acércate despacio'); } continue; }
+      if (curTurn() - (E.bless || -1e9) < 600) continue;
+      E.bless = curTurn(); me.hp = MAXHP; me.food = 100; updateStats(); sfx('magic', .8); lightPulse(me.x, me.y, 140, '255,240,200', 900);
+      effects.push({ x:me.x, y:me.y, text:'✨ BENDICIÓN ✨', color:'#fff3b0', t0:performance.now(), a:me.a, big:true }); toast('🦄 El unicornio apoya el hocico en tu frente: vida y hambre al máximo, y aprendes el doble en tus oficios un buen rato'); modSave(); break; } }, 600);
+  { const _l = npcLoot; npcLoot = function (k) { if (k === 'unicornio') { EXT().curse = curTurn(); modSave(); setTimeout(() => toast('🦄 Al caer el unicornio sientes que algo se rompe dentro de ti. Estás maldito: aprenderás la mitad en tus oficios durante un tiempo'), 800); } return _l.apply(this, arguments); }; }
+  { const _ox = ofXP; ofXP = function (k, n) { const E = EXT(), T = curTurn(); if (T - (E.curse || -1e9) < 900) n = Math.ceil(n/2); else if (T - (E.bless || -1e9) < 300) n *= 2; return _ox.call(this, k, n); }; }
+  // espectros: solo la magia y las armas benditas (la guadaña, el arco del sol…) los dañan de verdad
+  { const _dn = damageNpc; damageNpc = function (n, d, by) {
+      if (by === 'me' && n && GHOSTS.has(n.k) && !holyWeapon()) { d = Math.max(1, Math.round(d*.4)); if (Date.now() - MOD_T.ghostMsg > 20000) { MOD_T.ghostMsg = Date.now(); toast('👻 Tu arma lo atraviesa casi sin dañarlo: contra los espectros sirven la magia y las armas benditas'); } }
+      const r = _dn.call(this, n, d, by);
+      if (by === 'me' && n && SKEL.has(n.k) && n.dead >= 0) n.noRise = BLUNT.has(me.weapon) ? 1 : 0;   // un arma contundente los deja hechos polvo
+      return r; }; }
+}
+// lo que hace el anfitrión en cada turno de la IA, antes y después de lo de siempre
+{ const _nt = npcTick; npcTick = function (T, S) {
+    const frozen = []; let allT = null;
+    if (FEAT.tribus || FEAT.criaturas) { allT = targetsWorld();
+      const near = (n, r) => allT.find(t => t.a === n.a && Math.abs(t.x - n.x) + Math.abs(t.y - n.y) <= r);
+      const night = nightNow();
+      for (const n of npcs) { if (n.dead >= 0) continue;
+        if (FEAT.tribus && TRIBE.has(n.k)) {   // de noche los poblados duermen: no se mueven hasta que alguien se acerca o les pega
+          const hit = Date.now() - (n.hitT || 0) < 20000; n.zz = night && !hit && !n.tg && !near(n, 3) ? 1 : 0;
+          if (n.zz) frozen.push([n, n.x, n.y, n.fx, n.fy, n.goal, n.st, n.tg]); }
+        if (FEAT.criaturas && n.k === 'unicornio') { const t = near(n, 3); if (t) { const o = t.key === (myPeer || 'host') ? me.mode : (others.get(t.key) || {}).m; if (o !== 'fight') frozen.push([n, n.x, n.y, n.fx, n.fy, n.goal, n.st, n.tg]); } } } }
+    const r = _nt.apply(this, arguments);
+    for (const [n, x, y, fx, fy, goal, st, tg] of frozen) { n.x = x; n.y = y; n.fx = fx; n.fy = fy; n.goal = goal; n.st = st; n.tg = tg; }
+    if (FEAT.criaturas) { const day = !nightNow(), turnNew = T !== MOD_T.lastT; MOD_T.lastT = T;
+      for (const n of npcs) { const D = NPCDEF[n.k]; if (!D) continue; const MH = n.mhp || D.hp;
+        if (SKEL.has(n.k)) {   // el esqueleto se recompone si no lo destrozas con algo contundente
+          if (n.dead >= 0 && n.riseChk !== n.dead && T - n.dead >= 3) { n.riseChk = n.dead; if (!n.rose && !n.noRise && Math.random() < .35) { n.dead = -1; n.hp = Math.ceil(MH*.5); n.rose = 1; n.st = 0; n.tg = ''; if (n.a === me.a && Math.hypot(n.x - me.x, n.y - me.y) < 12) { fx(n.x, n.y, '¡Se recompone!', '#e6e0d0'); toast('💀 Los huesos se vuelven a unir… un arma contundente (puños, maza) los deja en el suelo'); } } }
+          else if (n.dead < 0 && n.hp >= MH) n.rose = 0; }
+        if (n.k === 'troll' && n.dead < 0 && turnNew) {   // el troll se regenera de noche y el sol lo quema lejos de su cueva
+          const far = Math.hypot(n.x - n.hx, n.y - n.hy) > 4;
+          if (day && far) { n.hp -= 1; if (n.a === me.a && Math.hypot(n.x - me.x, n.y - me.y) < 12) fx(n.x, n.y, '¡El sol!', '#ffd34a'); stepToward(n, n.hx, n.hy, T);
+            if (n.hp <= 0) { n.hp = 0; n.dead = T; n.st = 0; n.tg = ''; if (n.a === me.a && Math.hypot(n.x - me.x, n.y - me.y) < 14) toast('🪨 La luz del sol convierte al troll en piedra'); } }
+          else if (!day && n.hp < MH && Date.now() - (n.hitT || 0) > 4000) n.hp = Math.min(MH, n.hp + 1); }
+        if (n.k === 'boar' && n.dead < 0 && n.tg) for (const o of npcs) if (o !== n && o.k === 'boar' && o.dead < 0 && !o.tg && Math.abs(o.x - n.x) + Math.abs(o.y - n.y) <= 8) { o.tg = n.tg; if (o.a === me.a && Math.abs(o.x - me.x) + Math.abs(o.y - me.y) < 14) fx(o.x, o.y, '¡Gruñido!', '#ffb08a'); } } }
+    return r; }; }
+// lo que se ve: «z z» sobre los que duermen
+hookOn('drawList', (list, now) => { if (!(FEAT.tribus) || me.a !== 'w' || !nightNow()) return;
+  for (const n of npcs) { if (!TRIBE.has(n.k) || n.dead >= 0 || n.a !== 'w' || Math.abs(n.x - me.x) + Math.abs(n.y - me.y) > 18) continue; if (!(isHost ? n.zz : !n.tg && Date.now() - (n.hitT || 0) > 20000)) continue;
+    overlays.push(() => { const p = iso(n.fx + .5, n.fy + .5), k = (now/900 + n.id*.3) % 1; ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#cfe8ff'; ctx.font = 'bold 12px Georgia'; ctx.fillText('z', p[0] + 8 + k*6, p[1] - 44 - k*14); ctx.font = 'bold 9px Georgia'; ctx.fillText('z', p[0] + 16 + k*6, p[1] - 54 - k*14); ctx.restore(); }); } });
+
+// =====================================================================
+//  MÓDULOS · C: la LEY (testigos, guardias, recompensa, cárcel, robos y ganzúas) y la ECONOMÍA (precios con demanda,
+//  trabajar por un sueldo, escritura de la isla). De Tierras de celda. Todo es del propio jugador: no crea oro compartido.
+// =====================================================================
+const LEY = () => (EXT().ley = EXT().ley || { b:0 });
+const SHOPK = new Set(['shop', 'artisan', 'smith', 'tavern', 'healer', 'smelter', 'cook']);
+const inCity = (x, y, pad) => Math.hypot(x + .5 - VC.x, y + .5 - VC.y) < VC.R + (pad || 0) || Math.hypot(x + .5 - OASIS.x, y + .5 - OASIS.y) < OASIS.R + (pad || 0);
+if (FEAT.ley) {
+  modItem('ganzua', { n:'Ganzúa', icon:'🗝️', d:'Para forzar cerraduras: la caja de una tienda o la puerta de la celda. Se rompe a menudo. Sube tu Sigilo.' },
+    g => { g.strokeStyle = '#1a1210'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(10, 38); g.lineTo(32, 16); g.lineTo(38, 18); g.stroke(); g.strokeStyle = '#b8c0c8'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(10, 38); g.lineTo(32, 16); g.lineTo(38, 18); g.stroke(); mE(g, 11, 37, 5, 5, '#7a5530'); });
+  RECIPES.push({ o:'ganzua', g:4, m:{ hierro:1 }, n:4 });
+  // los guardias: quietos en su puesto de cada ciudad (todos los ven en el mismo sitio); si tienes recompensa, te persiguen
+  const GUARDS = [], GUARDC = new Map();
+  for (const [C, n] of [[VC, 4], [OASIS, 2]]) for (let t = 0, j = 0; j < n && t < 400; t++) { const a = t*2.399 + n, r = C.R*(.35 + .35*hash(t, n, 717)), x = Math.round(C.x - .5 + Math.cos(a)*r), y = Math.round(C.y - .5 + Math.sin(a)*r);
+    if (!inside(x, y) || OB[idx(x, y)] >= 0 || !walkableWorld(x, y, 0) || GUARDS.some(q => Math.abs(q.hx - x) + Math.abs(q.hy - y) < 4)) continue; GUARDS.push({ hx:x, hy:y, fx:x, fy:y, id:GUARDS.length, oasis:C === OASIS }); j++; }
+  const JAIL = (() => { for (let r = 3; r < 12; r++) for (let a = 0; a < 16; a++) { const x = Math.round(VC.x - .5 + Math.cos(a*.39 + 2.2)*r), y = Math.round(VC.y - .5 + Math.sin(a*.39 + 2.2)*r); if (inside(x, y) && OB[idx(x, y)] < 0 && walkableWorld(x, y, 0) && !GUARDS.some(q => q.hx === x && q.hy === y)) return { x, y }; } return { x:Math.round(VC.x), y:Math.round(VC.y) }; })();
+  const sigLv = () => ofLv('sig');
+  function crime(gain, msg) { const L = LEY(), seen = Math.random() < Math.max(.1, .6 - sigLv()*.012 - (nightNow() ? .15 : 0));
+    if (!seen) { ofXP('sig', 6 + Math.round(gain/4)); toast('🥷 ' + msg + ' Nadie te ha visto'); return true; }
+    L.b += gain; ofXP('sig', 2); toast('🚨 ¡Te han visto! «¡Al ladrón! ¡Guardias!» · Recompensa por tu cabeza: ' + L.b + ' 🪙'); sfx('hurt'); modSave(); updateStats(); return false; }
+  hookOn('panel', (kind, body) => { if (!SHOPK.has(kind) || kind === 'cook' || !body || me.a === 'w' && !inCity(me.x, me.y, 4) && false) return;
+    const h = document.createElement('div'); h.className = 'stsec'; h.style.marginTop = '10px'; h.textContent = '🥷 Si nadie mira… (Sigilo ' + sigLv() + ')'; body.append(h);
+    modRow(body, '🫳', 'Birlar algo del mostrador', 'Algo barato. Si te ven, te ponen precio a la cabeza', modBtn('Robar', () => { const loot = ['flechas', 'cuchillo', 'epiedra', 'pala'].filter(k => ITEMS[k]); const k = loot[Math.floor(Math.random()*loot.length)];
+      if (crime(15, 'Te guardas ' + ITEMS[k].n.toLowerCase() + '.')) { give(k, k === 'flechas' ? 5 : 1); renderInv(); } closePanels(); }));
+    modRow(body, '🗝️', 'Forzar la caja', 'Necesitas una ganzúa (Jekins las hace). Mucho oro… o muchos problemas', modBtn(have('ganzua') ? 'Forzar' : 'Sin ganzúa', () => {
+      if (!have('ganzua')) return toast('🗝️ Necesitas una ganzúa'); if (Math.random() < .5) { takeMats({ ganzua:1 }); toast('🗝️ La ganzúa se parte dentro de la cerradura'); }
+      if (Math.random() < .35 + sigLv()*.02) { const g = 15 + Math.floor(Math.random()*25) + sigLv(); if (crime(30, 'La caja cede: +' + g + ' 🪙.')) { me.gold += g; updateStats(); } } else { crime(10, 'No consigues abrirla.'); } closePanels(); modSave(); }, have('ganzua') ? '' : 'dis')); });
+  // con recompensa, los tenderos no te atienden
+  { const _op = openPanel; openPanel = function (kind) { if (SHOPK.has(kind) && LEY().b > 0 && kind !== 'healer') { toast('🚫 «A los ladrones no se les atiende. Paga tu multa en el banco o ve a la cárcel.»'); return; } return _op.apply(this, arguments); }; }
+  hookOn('panel', (kind, body) => { if (kind !== 'bank' || !body || !(LEY().b > 0)) return; const b = LEY().b;
+    modRow(body, '⚖️', 'Pagar la multa · ' + b + ' 🪙', 'Quedas libre de cargos y los guardias te dejan en paz', modBtn('Pagar', () => { if (me.gold < b) return toast('⚖️ No te llega el oro'); me.gold -= b; LEY().b = 0; toast('⚖️ Pagas la multa. Quedas libre de cargos'); updateStats(); renderPanel(); modSave(); }, me.gold >= b ? '' : 'dis')); });
+  // los guardias persiguen (solo en tu pantalla) y te arrestan
+  let jailBox = null;
+  function arrest() { const L = LEY(), take2 = Math.min(me.gold, L.b); me.gold -= take2; L.jail = Date.now() + Math.min(240, 30 + Math.round((L.b - take2)*1.2))*1000; L.b = 0; L.n = (L.n || 0) + 1;
+    me.x = JAIL.x; me.y = JAIL.y; me.fx = me.x; me.fy = me.y; publish(); for (const q of GUARDS) { q.fx = q.hx; q.fy = q.hy; }
+    toast('⛓️ ¡Arrestado! Te quitan ' + take2 + ' 🪙 y te encierran en la cárcel de la ciudad'); sfx('door'); updateStats(); modSave(); }
+  function jailUI() { const L = LEY(), left = Math.ceil(((L.jail || 0) - Date.now())/1000);
+    if (left <= 0) { if (jailBox) { jailBox.remove(); jailBox = null; } if (L.jail) { L.jail = 0; toast('🔓 Cumples tu condena. Eres libre'); modSave(); } return; }
+    if (!jailBox) { jailBox = document.createElement('div'); jailBox.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;background:#2a1f16ee;color:#f2e6c8;border:2px solid #15110e;border-radius:12px;padding:10px 14px;font:15px Georgia;text-align:center;box-shadow:3px 4px 0 #15110e';
+      jailBox.innerHTML = '<b>⛓️ En la cárcel</b><div id="jailT"></div><div style="margin-top:6px;display:flex;gap:6px;justify-content:center"></div>'; document.body.append(jailBox);
+      const row = jailBox.lastChild; row.append(modBtn('🗝️ Forzar la celda', () => { if (!have('ganzua')) return toast('🗝️ Necesitas una ganzúa');
+        if (Math.random() < .2 + sigLv()*.025) { LEY().jail = 0; LEY().esc = 1; LEY().b = 25; ofXP('sig', 25); toast('🔓 ¡Clic! Te escapas… y se suman 25 🪙 a tu recompensa'); jailUI(); modSave(); }
+        else { if (Math.random() < .6) takeMats({ ganzua:1 }); toast('🗝️ No cede…'); ofXP('sig', 3); } })); }
+    jailBox.querySelector('#jailT').textContent = 'Te quedan ' + left + ' s de condena'; }
+  every(() => { if (!started) return; const L = LEY(); jailUI();
+    if (L.jail > Date.now()) { if (me.a !== 'w' || Math.hypot(me.fx - JAIL.x, me.fy - JAIL.y) > 1.2) { me.a = 'w'; me.x = JAIL.x; me.y = JAIL.y; me.fx = me.x; me.fy = me.y; } return; }   // entre rejas
+    if (L.b > 0 && me.a === 'w' && !inCity(me.x, me.y, 12) && Date.now() - (L.dec || 0) > 20000) { L.dec = Date.now(); L.b--; if (!L.b) toast('🕊️ Ya nadie se acuerda de tus fechorías'); }
+    const dt = .1;
+    for (const q of GUARDS) { const chase = L.b > 0 && me.a === 'w' && me.hp > 0 && Math.hypot(me.fx - q.fx, me.fy - q.fy) < 9 && inCity(me.x, me.y, 10);
+      const tx = chase ? me.fx : q.hx, ty = chase ? me.fy : q.hy, dx = tx - q.fx, dy = ty - q.fy, l = Math.hypot(dx, dy); q.mv = l > .1;
+      if (l > .1) { const s = Math.min(l, (chase ? 3.3 : 2)*dt); q.fx += dx/l*s; q.fy += dy/l*s; q.face = dx; }
+      if (chase && !q.shout) { q.shout = 1; fx(Math.round(q.fx), Math.round(q.fy), '¡Alto en nombre de la ley!', '#ff8a7a'); }
+      if (!chase) q.shout = 0;
+      if (chase && l < .9) { arrest(); break; } } }, 100);
+  hookOn('drawList', (list, now) => { if (me.a !== 'w') return;
+    for (const q of GUARDS) { if (Math.abs(q.fx - me.fx) > 22 || Math.abs(q.fy - me.fy) > 22) continue;
+      list.push({ k:q.fx + q.fy + .5, x:Math.round(q.fx), draw:() => { const c = iso(q.fx + .5, q.fy + .5); shadowAt(c, 9, 4);
+        { const fr = q.mv ? Math.floor(now/130) % 4 : 0, key = (q.oasis ? 'o' : 'v') + (q.mv ? 1 : 0) + fr + ((q.face || 0) < 0 ? 'f' : ''); const e = spriteOf(GUARDC, key, 80, 110, 40, 96, () => drawHuman([0, 0], PS, { moving:!!q.mv, flip:(q.face || 0) < 0, skin:[214,170,130], coat:q.oasis ? [196,150,80] : [140,36,40], pants:[60,64,80], pantsOn:true, shoes:true, hair:1, hairCol:'#2a1a10', eyes:'#2a1a10', armor:2, helm:true, knight:true, beltOn:true, seed:77 }), 24); ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H); }
+        if (LEY().b > 0 && Math.hypot(me.fx - q.fx, me.fy - q.fy) < 10) overlays.push(() => { ctx.save(); ctx.font = 'bold 18px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('!', c[0], c[1] - 64); ctx.fillStyle = '#ff6b5e'; ctx.fillText('!', c[0], c[1] - 64); ctx.restore(); }); } }); }
+    // la reja de la celda
+    if (Math.abs(JAIL.x - me.x) < 20 && Math.abs(JAIL.y - me.y) < 20) list.push({ k:JAIL.x + JAIL.y + .9, x:JAIL.x, draw:() => { const c = iso(JAIL.x + .5, JAIL.y + .5);
+      ctx.fillStyle = '#3a3630'; ctx.fillRect(c[0] - 30, c[1] - 50, 60, 4); ctx.fillStyle = '#8a9199'; for (let i = -28; i <= 28; i += 7) ctx.fillRect(c[0] + i, c[1] - 48, 2.4, 44); ctx.fillStyle = '#3a3630'; ctx.fillRect(c[0] - 30, c[1] - 6, 60, 4); } }); });
+  try { if (navigator.webdriver) window.__ley = { GUARDS, JAIL }; } catch (e) {}
+}
+// ---------------- ECONOMÍA ----------------
+if (FEAT.economia) {
+  const day = () => Math.floor(curTurn()/DAYLEN);
+  const DEM = () => { const E = EXT(); if (!E.dem || E.dem.d !== day()) E.dem = { d:day(), k:{} }; return E.dem.k; };
+  { const _sp = sellPrice; sellPrice = function (k) { const v = _sp.apply(this, arguments); if (!v) return v; const n = DEM()[k] || 0; return Math.max(1, Math.round(v*Math.max(.4, 1 - n*.06))); }; }   // si les vendes mucho de lo mismo, pagan menos (vuelve a subir cada día)
+  { const _s = sell; sell = function (k, n) { const b = have(k); const r = _s.apply(this, arguments); try { const d = b - have(k); if (d > 0) { const D = DEM(); D[k] = (D[k] || 0) + d; } } catch (e) {} return r; }; }
+  // trabajar una jornada en el taller, la herrería, la tienda o la taberna
+  const JOB = { smith:['her', 'Ayudas a Jekins en la forja'], artisan:['art', 'Coses y tallas para Lyra'], shop:[null, 'Despachas en la tienda de Olmuz'], tavern:[null, 'Sirves jarras en la taberna'] };
+  let work = null;
+  hookOn('panel', (kind, body) => { if (!JOB[kind] || !body) return; const J = JOB[kind], pay = 8 + (J[0] ? ofLv(J[0]) : 0);
+    const h = document.createElement('div'); h.className = 'stsec'; h.style.marginTop = '10px'; h.textContent = '💼 Trabajo'; body.append(h);
+    modRow(body, '⏳', J[1] + ' · ' + pay + ' 🪙', 'Una jornada son 20 segundos sin moverte. ' + (J[0] ? 'También sube ' + OFIC[J[0]][1] : 'Paga fija'), modBtn(work ? 'Trabajando…' : 'Trabajar', () => {
+      if (work) return; if (me.food < 15) return toast('🍞 Tienes demasiada hambre para trabajar'); closePanels(); work = { t0:Date.now(), x:me.fx, y:me.y, pay, k:J[0] }; toast('💼 ' + J[1] + '…'); }, work ? 'dis' : '')); });
+  every(() => { if (!work) return; if (Math.hypot(me.fx - work.x, me.fy - work.y) > 1.2 || me.hp <= 0) { work = null; return toast('💼 Dejas el trabajo a medias: no cobras'); }
+    if (Date.now() - work.t0 >= 20000) { me.gold += work.pay; me.food = Math.max(0, me.food - 8); if (work.k) ofXP(work.k, 20); else if (typeof gainAttr === 'function') gainAttr('coc', .2);
+      toast('💼 Terminas la jornada: +' + work.pay + ' 🪙'); sfx('coin'); updateStats(); modSave(); work = null; } }, 250);
+  hookOn('drawList', () => { if (!work) return; const k = Math.min(1, (Date.now() - work.t0)/20000);
+    overlays.push(() => { const p = iso(me.fx + .5, me.fy + .5); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(p[0] - 22, p[1] - 70, 44, 7); ctx.fillStyle = '#ffd166'; ctx.fillRect(p[0] - 21, p[1] - 69, 42*k, 5); }); });
+  // la escritura de tu isla en el vacío (se compra en el banco) abre la isla hogar
+  hookOn('panel', (kind, body) => { if (kind !== 'bank' || !body || !FEAT.hogar || (EXT().hg && EXT().hg.own)) return;
+    modRow(body, '📜', 'Escritura de una isla en el vacío · 600 🪙', 'Una isla voladora solo tuya, junto al faro del oeste, donde construir tu casa, tu huerto y tu pueblo', modBtn('Comprar', () => {
+      if (me.gold < 600) return toast('📜 Te faltan ' + (600 - me.gold) + ' 🪙'); me.gold -= 600; EXT().hg = { own:1, b:[] }; toast('📜 ¡La isla es tuya! Búscala con el botón 🏝️ del menú'); sfx('coin'); updateStats(); renderPanel(); modSave(); hookRun('hogarComprado'); }, me.gold >= 600 ? '' : 'dis')); });
+}
+
+// =====================================================================
+//  MÓDULOS · D: la ISLA HOGAR con construcción, aldeanos e incursiones (Islas del Vacío), el CABALLO, el BUCEO y el FUEGO (Pixel Probe)
+// =====================================================================
+// ---------------- ISLA HOGAR ----------------
+const HGD = () => EXT().hg;
+const HOME = (() => { let best = null; for (let y = 30; y < N - 30; y += 2) for (let x = 30; x < N - 30; x += 2) { const i = idx(x, y); if (GR[i] !== G.DEEP && GR[i] !== G.WATER) continue;
+    const dv = Math.hypot(x - VC.x, y - VC.y); if (dv > 75 || (best && dv >= best.d)) continue; let ok = true;
+    for (let a = 0; a < 16 && ok; a++) for (const r of [3, 6, 9]) { const xx = Math.round(x + Math.cos(a*.39)*r), yy = Math.round(y + Math.sin(a*.39)*r); if (!inside(xx, yy) || (GR[idx(xx, yy)] !== G.DEEP && GR[idx(xx, yy)] !== G.WATER)) { ok = false; break; } }
+    if (ok) best = { x, y, d:dv }; } return best ? { x:best.x, y:best.y, R:5 } : { x:12, y:12, R:5 }; })();
+const homeCell = (x, y) => Math.hypot(x - HOME.x, y - HOME.y) <= HOME.R - .3;
+const onHome = () => FEAT.hogar && me.a === 'w' && homeCell(me.x, me.y) && HGD() && HGD().own;
+const HZ = EL*2;
+const HBUILD = [
+  { k:'casa', n:'Casa', d:'Tu hogar. Cada casa trae a un aldeano (hasta 4)', m:{ madera:20, piedra:10 } },
+  { k:'huerto', n:'Huerto', d:'Da manzanas cada poco', m:{ madera:6, fibra:4 } },
+  { k:'arbol', n:'Árbol', d:'Un roble en tu isla', m:{ madera:1, fibra:2 } },
+  { k:'camino', n:'Camino', d:'Losa de piedra', m:{ piedra:2 }, flat:1 },
+  { k:'valla', n:'Valla', d:'Para delimitar tu terreno', m:{ madera:2 } },
+  { k:'horno', n:'Horno', d:'Funde en tu propia isla', m:{ piedra:15, arcilla:6, carbon:4 } },
+  { k:'pozo', n:'Pozo', d:'Los huertos dan el doble', m:{ piedra:12, arena:6 } },
+  { k:'corral', n:'Corral', d:'Gallinas: cuero y plumas de vez en cuando', m:{ madera:12, fibra:6 } },
+  { k:'farola', n:'Farola', d:'Ilumina tu isla de noche', m:{ hierro:1, vidrio:1, carbon:2 } },
+  { k:'granero', n:'Granero', d:'Tu propio banco en la isla', m:{ madera:25, ladrillo:10 } },
+  { k:'molino', n:'Molino', d:'Sus aspas giran con el viento del vacío', m:{ madera:30, hierro:4, fibra:10, ladrillo:6 } },
+  { k:'escultura', n:'Escultura de hielo', d:'Brilla como una estrella', m:{ hielo:12 } },
+  { k:'fuente', n:'Fuente', d:'Te cura poco a poco si estás cerca', m:{ piedra:20, vidrio:4 } },
+  { k:'faro', n:'Faro del Vacío', d:'La gran obra: su luz barre todo el archipiélago', m:{ ladrillo:20, hierro:6, vidrio:6, pvolc:4 } },
+].map(b => (Object.keys(b.m).forEach(k => { if (!ITEMS[k]) delete b.m[k]; }), b));
+const BK = Object.fromEntries(HBUILD.map(b => [b.k, b]));
+const bAt = (x, y) => ((HGD() && HGD().b) || []).find(b => b.x === x && b.y === y);
+if (FEAT.hogar) {
+  MODSAFE = (x, y) => homeCell(x, y) && !!(HGD() && HGD().own);
+  MODHIDE = o => o.a === 'w' && homeCell(o.x, o.y) && !onHome();   // cada uno ve solo su isla: los demás, en la suya, no se ven
+  MODLEGAL = (prev, a, x, y) => { if (a !== 'w' || prev.a !== 'w') return 0; const hp = houses[0].ap;
+    if (homeCell(x, y) && !homeCell(prev.x, prev.y)) return 1; if (homeCell(prev.x, prev.y) && !homeCell(x, y) && Math.abs(x - hp.x) + Math.abs(y - hp.y) <= 2) return 1; return 0; };
+  { const _cw = canWalk; canWalk = function (dx, dy) { const nx = me.x + dx, ny = me.y + dy; if (onHome() || (me.a === 'w' && homeCell(me.x, me.y) && HGD() && HGD().own)) { if (!homeCell(nx, ny)) return false; const b = bAt(nx, ny); return !b || !!BK[b.k].flat; } return _cw.apply(this, arguments); }; }
+  { const _wh = walkerH; walkerH = function (x, y) { if (FEAT.hogar && homeCell(Math.round(x), Math.round(y)) && HGD() && HGD().own) return HZ; return _wh.apply(this, arguments); }; }
+  function goHome() { if (!HGD() || !HGD().own) return toast('🏝️ Aún no tienes isla. La escritura se compra en el banco (600 🪙)');
+    if (me.a !== 'w' || me.mode === 'fight' || me.hp <= 0) return toast('🏝️ Sal a la calle y guarda el arma para viajar a tu isla');
+    if (onHome()) { const hp = houses[0].ap; me.x = hp.x; me.y = hp.y; me.fx = me.x; me.fy = me.y; me.rc = { n:((me.rc && me.rc.n) || 0) + 1 }; toast('🏝️ Vuelves a la ciudad'); }
+    else { me.x = HOME.x; me.y = HOME.y + 2; me.fx = me.x; me.fy = me.y; toast('🏝️ Llegas a tu isla en el vacío. Construye desde el menú 🔨'); }
+    sfx('whoosh', .8); lightPulse(me.x, me.y, 120, '200,230,255', 600); reveal(); publish(); modSave(); }
+  modMenu('🏝️ Tu isla', goHome);
+  // construir
+  let placing = null;
+  MODP.construir = (body, gl) => { gl.textContent = onHome() ? 'Elige qué construir; se coloca delante de ti' : 'Solo se construye en tu isla';
+    for (const B of HBUILD) { const ok = onHome() && hasMats(B.m);
+      modRow(body, '🔨', B.n, B.d + ' · ' + Object.entries(B.m).map(([k, v]) => v + ' ' + ITEMS[k].n.toLowerCase() + ' (' + have(k) + ')').join(' · '), modBtn('Construir', () => { placing = B; closePanels(); placeNow(); }, ok ? '' : 'dis')); }
+    if ((HGD().b || []).length) modRow(body, '🧹', 'Derribar lo último que construiste', 'Recuperas la mitad de los materiales', modBtn('Derribar', () => { const b = HGD().b.pop(); if (b) { for (const [k, v] of Object.entries(BK[b.k].m)) give(k, Math.floor(v/2)); toast('🧹 Derribas: ' + BK[b.k].n); modSave(); renderPanel(); } })); };
+  function placeNow() { const B = placing; placing = null; if (!B || !onHome()) return; const d = me.dir || [0, 1];
+    let spot = null; for (const r of [1, 2]) { const x = me.x + d[0]*r, y = me.y + d[1]*r; if (homeCell(x, y) && !bAt(x, y) && !(x === me.x && y === me.y)) { spot = [x, y]; break; } }
+    if (!spot) { for (let r = 1; r <= 2 && !spot; r++) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) { const x = me.x + dx*r, y = me.y + dy*r; if (homeCell(x, y) && !bAt(x, y)) { spot = [x, y]; break; } } }
+    if (!spot) return toast('🔨 No hay sitio libre a tu lado'); if (!hasMats(B.m)) return toast('🔨 Te faltan materiales');
+    takeMats(B.m); (HGD().b = HGD().b || []).push({ k:B.k, x:spot[0], y:spot[1], t:curTurn() }); sfx('hammer'); lightPulse(spot[0], spot[1], 90, '255,230,160', 500); toast('🔨 Construyes: ' + B.n); renderInv(); modSave(); }
+  modMenu('🔨 Construir', () => { if (!onHome()) return toast('🔨 Solo puedes construir en tu isla (🏝️ en el menú)'); openPanel('construir', '🔨 CONSTRUIR EN TU ISLA'); });
+  // producción: huertos y corrales trabajan aunque no estés
+  every(() => { if (!started || !HGD() || !HGD().own) return; const H = HGD(), T = curTurn(), B = H.b || []; H.pt = H.pt || T; const el2 = Math.min(600, T - H.pt); if (el2 < 10) return; H.pt = T;
+    const pozo = B.some(b => b.k === 'pozo') ? 2 : 1, mol = B.some(b => b.k === 'molino') ? 1.5 : 1; H.st = H.st || {};
+    const nH = B.filter(b => b.k === 'huerto').length, nC = B.filter(b => b.k === 'corral').length;
+    H.st.manzana = Math.min(20, (H.st.manzana || 0) + nH*el2/60*pozo*mol); H.st.cuero = Math.min(8, (H.st.cuero || 0) + nC*el2/240); }, 4000);
+  every(() => { if (!onHome()) return; const H = HGD(), B = H.b || []; H.st = H.st || {};
+    for (const b of B) { if (Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 1) continue;
+      if (b.k === 'huerto' && H.st.manzana >= 1 && ITEMS.manzana) { const n = Math.floor(H.st.manzana); H.st.manzana -= n; give('manzana', n); toast('🍎 Recoges ' + n + ' manzana' + (n > 1 ? 's' : '') + ' del huerto'); renderInv(); modSave(); }
+      if (b.k === 'corral' && H.st.cuero >= 1 && ITEMS.cuero) { const n = Math.floor(H.st.cuero); H.st.cuero -= n; give('cuero', n); toast('🐔 El corral te da ' + n + ' cuero'); renderInv(); modSave(); }
+      if (b.k === 'fuente' && me.hp < MAXHP && Date.now() - (MOD_T.fuente || 0) > 3000) { MOD_T.fuente = Date.now(); me.hp++; fx(me.x, me.y, '+1', '#7cff9a'); updateStats(); } } }, 700);
+  hookOn('drawList', (list, now) => { if (!HGD() || !HGD().own || me.a !== 'w' || Math.abs(HOME.x - me.x) > 26 || Math.abs(HOME.y - me.y) > 26) return; const H = HGD();
+    list.push({ k:HOME.x + HOME.y - HOME.R - .5, x:HOME.x, draw:() => drawHomeIsland(now) });
+    for (const b of H.b || []) list.push({ k:b.x + b.y + (BK[b.k].flat ? -.4 : .5), x:b.x, draw:() => drawBuilding(b, now) });
+    for (const v of VILL) list.push({ k:v.fx + v.fy + .9, x:Math.round(v.fx), draw:() => { const c = isoH(v.fx + .5, v.fy + .5, HZ); shadowAt(c, 8, 3); { const fr = v.mv ? Math.floor(now/130) % 4 : 0, e = spriteOf(VILLC, v.name + (v.mv ? 1 : 0) + fr + (v.face < 0 ? 'f' : ''), 80, 110, 40, 96, () => drawHuman([0, 0], PS, Object.assign({ moving:v.mv, flip:v.face < 0 }, v.look)), 40); ctx.drawImage(e.cv, c[0] - e.ax, c[1] - e.ay, e.W, e.H); } if (v.say && Date.now() < v.sayT) overlays.push(() => label([c[0], c[1] - 58], v.say, '#fff3c0', 0)); } });
+    for (const r of RAID) list.push({ k:r.fx + r.fy + 1, x:Math.round(r.fx), draw:() => drawRaider(r, now) }); });
+  function drawHomeIsland(now) { const c = isoH(HOME.x + .5, HOME.y + .5, HZ), K = Math.SQRT2, rx = HOME.R*TW/2*K*.98, ry = HOME.R*TH/2*K*.98;
+    if (!INK) { ctx.fillStyle = 'rgba(0,10,30,.22)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] + HZ + 14, rx*.9, ry*.9, 0, 0, 7); ctx.fill(); }
+    const rock = [124,110,96]; ctx.fillStyle = rgb(shade(rock, .62)); ctx.beginPath(); ctx.moveTo(c[0] - rx, c[1]); for (let j = 0; j <= 12; j++) { const u = j/12; ctx.lineTo(c[0] - rx + 2*rx*u, c[1] + Math.sin(u*Math.PI)*rx*(.55 + .35*hash(j, 3, 641))); } ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(shade(rock, .8)); ctx.beginPath(); ctx.ellipse(c[0], c[1] + 4, rx, ry, 0, 0, Math.PI); ctx.fill();
+    const g = ctx.createLinearGradient(c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry); g.addColorStop(0, '#78b04e'); g.addColorStop(1, '#4a8a38'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#2e6a3a'; ctx.lineWidth = 1.2; ctx.stroke();
+    if (!INK) for (let j = 0; j < 40; j++) { const a = hash(j, 1, 642)*6.283, d = Math.sqrt(hash(j, 2, 643))*.9; ctx.fillStyle = j % 3 ? (j % 2 ? '#5a9a43' : '#3f7a2e') : '#f4e7a1'; ctx.fillRect(c[0] + Math.cos(a)*rx*d, c[1] + Math.sin(a)*ry*d, 2, j % 3 ? 3 : 2); } }
+  const box = (x, y, h, wall, roof, now) => { const A = isoH(x + .15, y + .15, HZ), B2 = isoH(x + .85, y + .15, HZ), C = isoH(x + .85, y + .85, HZ), D = isoH(x + .15, y + .85, HZ), U = p => [p[0], p[1] - h];
+    poly([D, C, U(C), U(D)], shade(wall, .78)); poly([B2, C, U(C), U(B2)], shade(wall, .62));
+    if (roof) { const T = isoH(x + .5, y + .5, HZ); const top = [T[0], T[1] - h - 16]; poly([U(A), U(B2), top], shade(roof, 1.05)); poly([U(B2), U(C), top], shade(roof, .7)); poly([U(C), U(D), top], shade(roof, .85)); poly([U(D), U(A), top], shade(roof, .95)); }
+    else poly([U(A), U(B2), U(C), U(D)], rgb(wall)); };
+  function drawBuilding(b, now) { const c = isoH(b.x + .5, b.y + .5, HZ), k = b.k;
+    if (k === 'casa') { box(b.x, b.y, 22, [220,202,164], [163,67,47]); if (!INK) { ctx.fillStyle = '#4a2f1a'; ctx.fillRect(c[0] - 4, c[1] - 12, 8, 12); ctx.fillStyle = nightNow() ? '#ffd27a' : '#2d3846'; ctx.fillRect(c[0] + 8, c[1] - 18, 6, 5); } }
+    else if (k === 'granero') { box(b.x, b.y, 26, [178,52,40], [90,60,48]); if (!INK) { ctx.strokeStyle = '#f1ece0'; ctx.lineWidth = 1.4; ctx.strokeRect(c[0] - 6, c[1] - 16, 12, 14); } }
+    else if (k === 'horno') { box(b.x, b.y, 16, [140,134,124], null); if (!INK) { ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.arc(c[0], c[1] - 6, 4 + Math.sin(now/120), 0, 7); ctx.fill(); } }
+    else if (k === 'pozo') { ctx.fillStyle = '#7a7468'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 4, 12, 6, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#1d2a35'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 6, 8, 3.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#6b4a2c'; ctx.fillRect(c[0] - 11, c[1] - 26, 3, 20); ctx.fillRect(c[0] + 8, c[1] - 26, 3, 20); poly([[c[0] - 15, c[1] - 24], [c[0] + 15, c[1] - 24], [c[0], c[1] - 34]], '#8c3b2a'); }
+    else if (k === 'huerto') { const st = (HGD().st || {}).manzana || 0; for (let j = 0; j < 3; j++) { const p0 = isoH(b.x + .15, b.y + .2 + j*.28, HZ), p1 = isoH(b.x + .85, b.y + .2 + j*.28, HZ); ctx.strokeStyle = '#6e4c2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        if (!INK) for (let q = 0; q < 4; q++) { const t = (q + .5)/4, x = p0[0] + (p1[0] - p0[0])*t, y = p0[1] + (p1[1] - p0[1])*t; ctx.fillStyle = '#5a9a3a'; ctx.fillRect(x - 1, y - 6, 3, 6); if (st >= 1) { ctx.fillStyle = '#d23c2e'; ctx.beginPath(); ctx.arc(x, y - 7, 2, 0, 7); ctx.fill(); } } } }
+    else if (k === 'arbol') drawPlantRaw({ kind:'oak', stage:2, i:idx(b.x, b.y), tree:true, deco:true }, b.x, b.y, 0, c);
+    else if (k === 'camino') { const P4 = [isoH(b.x, b.y, HZ), isoH(b.x + 1, b.y, HZ), isoH(b.x + 1, b.y + 1, HZ), isoH(b.x, b.y + 1, HZ)]; poly(P4, '#9a9487'); if (!INK) { ctx.strokeStyle = '#7e786d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo((P4[0][0] + P4[3][0])/2, (P4[0][1] + P4[3][1])/2); ctx.lineTo((P4[1][0] + P4[2][0])/2, (P4[1][1] + P4[2][1])/2); ctx.stroke(); } }
+    else if (k === 'valla') { ctx.fillStyle = '#7a5530'; for (const dx of [-14, -4, 6, 16]) ctx.fillRect(c[0] + dx - 1.5, c[1] - 14 + dx*.2, 3, 14); ctx.fillRect(c[0] - 16, c[1] - 10, 34, 2.4); ctx.fillRect(c[0] - 16, c[1] - 5, 34, 2.4); }
+    else if (k === 'corral') { ctx.fillStyle = '#7a5530'; for (const dx of [-16, -6, 4, 14]) ctx.fillRect(c[0] + dx, c[1] - 12, 2.4, 12); ctx.fillRect(c[0] - 16, c[1] - 8, 34, 2); if (!INK) for (let q = 0; q < 2; q++) { const x = c[0] - 6 + q*10 + Math.sin(now/400 + q)*3; ctx.fillStyle = '#f6f2e8'; ctx.beginPath(); ctx.ellipse(x, c[1] - 4, 4, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#d23c2e'; ctx.fillRect(x + 2, c[1] - 9, 2, 2); } }
+    else if (k === 'farola') { ctx.fillStyle = '#3a3630'; ctx.fillRect(c[0] - 1.5, c[1] - 34, 3, 34); ctx.fillStyle = nightNow() ? '#ffe08a' : '#d8e8f0'; ctx.fillRect(c[0] - 5, c[1] - 42, 10, 9); if (nightNow() && !INK) lightPulse(b.x, b.y, 60, '255,210,120', 120); }
+    else if (k === 'molino') { box(b.x, b.y, 30, [226,214,190], [120,80,52]); const T = [c[0], c[1] - 40], a0 = now/900; ctx.strokeStyle = '#6b4a2c'; ctx.lineWidth = 3; for (let q = 0; q < 4; q++) { const a = a0 + q*Math.PI/2; ctx.beginPath(); ctx.moveTo(T[0], T[1]); ctx.lineTo(T[0] + Math.cos(a)*20, T[1] + Math.sin(a)*20); ctx.stroke(); } }
+    else if (k === 'escultura') { poly([[c[0], c[1] - 34], [c[0] + 9, c[1] - 12], [c[0], c[1] - 2], [c[0] - 9, c[1] - 12]], 'rgba(190,235,255,.9)'); if (!INK) { ctx.fillStyle = '#fff'; ctx.fillRect(c[0] - 2, c[1] - 26, 3, 3); } }
+    else if (k === 'fuente') { ctx.fillStyle = '#a39c8e'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 3, 16, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#3f86c2'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 5, 12, 5.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#b5ae9f'; ctx.fillRect(c[0] - 2, c[1] - 22, 4, 17); if (!INK) { ctx.fillStyle = '#bfe2fa'; for (let q = 0; q < 5; q++) { const t = (now/700 + q/5) % 1; ctx.fillRect(c[0] + Math.cos(q*1.3)*t*10, c[1] - 22 + t*t*16, 1.6, 1.6); } } }
+    else if (k === 'faro') { box(b.x, b.y, 56, [232,226,214], [170,40,40]); if (!INK) { ctx.fillStyle = '#c03a2e'; ctx.fillRect(c[0] - 6, c[1] - 30, 12, 6); const a = now/1400; ctx.fillStyle = 'rgba(255,240,170,.22)'; ctx.beginPath(); ctx.moveTo(c[0], c[1] - 60); ctx.lineTo(c[0] + Math.cos(a)*260, c[1] - 60 + Math.sin(a)*130 - 20); ctx.lineTo(c[0] + Math.cos(a)*260, c[1] - 60 + Math.sin(a)*130 + 20); ctx.closePath(); ctx.fill(); } } }
+  // aldeanos: uno por casa, hasta 4; pasean por tu isla y te saludan
+  const VILLC = new Map(), VILL = [], VN = ['Aldo', 'Berta', 'Ciro', 'Dalia'], VL = ['¡Bienvenido a casa!', 'Hoy las manzanas están en su punto.', 'Por la noche vienen bichos del vacío: ten el arma a mano.', '¿Has visto el faro de la isla de al lado? Algún día…', 'El molino canta cuando sopla el viento.'];
+  every(() => { if (!onHome()) { VILL.length = 0; return; } const n = Math.min(4, (HGD().b || []).filter(b => b.k === 'casa').length);
+    while (VILL.length < n) { const q = VILL.length; VILL.push({ fx:HOME.x + (q % 2 ? 1 : -1)*1.5, fy:HOME.y + (q < 2 ? -1 : 1)*1.5, tx:HOME.x, ty:HOME.y, mv:false, face:1, name:VN[q], look:{ skin:[[240,200,160],[200,150,110],[160,110,80],[230,190,150]][q], coat:[[62,111,168],[138,61,61],[79,122,58],[122,90,46]][q], pants:[60,50,40], pantsOn:true, shoes:true, hair:q % 3, hairCol:['#2b1d12','#b08a4a','#1a1a1a','#a5502a'][q], eyes:'#2a1a10' } });
+      if (q >= (HGD().vn || 0)) { HGD().vn = q + 1; toast('🏠 ' + VN[q] + ' se ha mudado a tu isla'); modSave(); } }
+    for (const v of VILL) { const dx = v.tx - v.fx, dy = v.ty - v.fy, l = Math.hypot(dx, dy); v.mv = l > .1;
+      if (l > .1) { const s = Math.min(l, .12); const nx = v.fx + dx/l*s, ny = v.fy + dy/l*s; if (homeCell(Math.round(nx), Math.round(ny)) && !(bAt(Math.round(nx), Math.round(ny)) && !BK[bAt(Math.round(nx), Math.round(ny)).k].flat)) { v.fx = nx; v.fy = ny; v.face = dx - dy; } else { v.tx = v.fx; v.ty = v.fy; } }
+      else if (Math.random() < .03) { const a = Math.random()*6.28, r = Math.random()*(HOME.R - 1.5); v.tx = HOME.x + Math.cos(a)*r; v.ty = HOME.y + Math.sin(a)*r; }
+      if (Math.hypot(v.fx - me.fx, v.fy - me.fy) < 1.6 && Date.now() > (v.sayT || 0) + 9000) { v.say = v.name + ': «' + VL[Math.floor(Math.random()*VL.length)] + '»'; v.sayT = Date.now() + 4000; } } }, 100);
+  // incursiones: de noche llegan murciélagos del vacío; tus aldeanos se esconden y tú defiendes la isla
+  const RAID = [];
+  function drawRaider(r, now) { const c = isoH(r.fx + .5, r.fy + .5, HZ + 18 + Math.sin(now/160 + r.id)*4), f = Math.sin(now/70 + r.id)*7;
+    poly([[c[0] - 3, c[1]], [c[0] - 18, c[1] - 8 + f], [c[0] - 12, c[1] + 2 + f/2]], '#3a2a3a'); poly([[c[0] + 3, c[1]], [c[0] + 18, c[1] - 8 + f], [c[0] + 12, c[1] + 2 + f/2]], '#3a2a3a');
+    ctx.fillStyle = '#2a1e2a'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 6, 5, 0, 0, 7); ctx.fill(); if (!INK) { ctx.fillStyle = '#ff3a3a'; ctx.fillRect(c[0] - 3, c[1] - 2, 2, 2); ctx.fillRect(c[0] + 1, c[1] - 2, 2, 2); }
+    if (Date.now() - (r.hitT || 0) < 150) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(c[0], c[1], 9, 0, 7); ctx.fill(); } }
+  every(() => { if (!onHome()) { RAID.length = 0; return; } const H = HGD();
+    if (!RAID.length && nightNow() && Date.now() - (H.rt || 0) > 240000 && (H.b || []).length >= 2) { H.rt = Date.now(); const n = 2 + Math.floor(Math.random()*2);
+      for (let q = 0; q < n; q++) { const a = Math.random()*6.28; RAID.push({ id:q, fx:HOME.x + Math.cos(a)*(HOME.R + 3), fy:HOME.y + Math.sin(a)*(HOME.R + 3), hp:6 + Math.floor(Math.random()*4) }); }
+      toast('🦇 ¡Incursión! Murciélagos del vacío atacan tu isla. Saca el arma y acércate para defenderla'); sfx('hurt'); }
+    for (let q = RAID.length - 1; q >= 0; q--) { const r = RAID[q], dx = me.fx - r.fx, dy = me.fy - r.fy, l = Math.hypot(dx, dy);
+      if (l > .8) { r.fx += dx/l*.11; r.fy += dy/l*.11; }
+      if (l < 1.1 && Date.now() - (r.bite || 0) > 1600) { r.bite = Date.now(); hurtMe(1, '🦇 Un murciélago del vacío te muerde'); }
+      if (l < 1.5 && me.mode === 'fight' && Date.now() - (me.raidHit || 0) > 650) { me.raidHit = Date.now(); r.hp -= Math.max(1, rollDmg()); r.hitT = Date.now(); swing('atk'); sfx('chof', .6);
+        if (r.hp <= 0) { RAID.splice(q, 1); const g = 3 + Math.floor(Math.random()*6); me.gold += g; fx(Math.round(r.fx), Math.round(r.fy), '+' + g, '#ffd166'); updateStats(); if (!RAID.length) { toast('🏝️ ¡Has defendido tu isla!'); modSave(); } } } } }, 100);
+  // el horno y el granero de tu isla funcionan como los de la ciudad
+  { const _tick = () => { if (!onHome()) return; const near = k => (HGD().b || []).some(b => b.k === k && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) <= 1);
+      if (near('horno') && !el('shopPanel').classList.contains('show') && Date.now() - (MOD_T.hornoT || 0) > 4000) { MOD_T.hornoT = Date.now(); openPanel('smelter', '🔥 TU HORNO'); }
+      if (near('granero') && !el('shopPanel').classList.contains('show') && Date.now() - (MOD_T.granT || 0) > 4000) { MOD_T.granT = Date.now(); openBank(); } }; every(_tick, 500); }
+  try { if (navigator.webdriver) window.__hg = { HOME, goHome, HBUILD, VILL, RAID, placeNow:(k) => { placing = BK[k]; placeNow(); } }; } catch (e) {}
+}
+// ---------------- CABALLO ----------------
+if (FEAT.caballo) {
+  const mounted = () => !!(EXT().cab && EXT().cab.on) && me.a === 'w';
+  MODSPD = (f => () => f()*(mounted() ? 1.6 : 1))(MODSPD);
+  hookOn('panel', (kind, body) => { if (kind !== 'shop' || !body || EXT().cab) return;
+    modRow(body, '🐴', 'Caballo · 250 🪙', 'Vas un 60 % más rápido por el mundo. Móntate y desmóntate con 🐴 en el menú o la tecla H', modBtn('Comprar', () => { if (me.gold < 250) return toast('🐴 Te faltan ' + (250 - me.gold) + ' 🪙'); me.gold -= 250; EXT().cab = { on:1, c:Math.floor(Math.random()*3) }; toast('🐴 ¡Tu caballo! Ya vas montado'); sfx('coin'); updateStats(); renderPanel(); modSave(); }, me.gold >= 250 ? '' : 'dis')); });
+  const toggle = () => { if (!EXT().cab) return toast('🐴 No tienes caballo. Olmuz, el mercader, vende uno'); if (me.a !== 'w') return toast('🐴 Aquí dentro no cabe'); EXT().cab.on = !EXT().cab.on; toast(EXT().cab.on ? '🐴 Te subes al caballo' : '🐴 Bajas del caballo'); sfx('stepWood'); modSave(); };
+  modMenu('🐴 Montar / bajar', toggle);
+  addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && started && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) toggle(); });
+  hookOn('drawList', (list, now) => { if (!mounted() || !started) return; list.push({ k:me.fx + me.fy + 1.06, x:me.fx, draw:() => {
+      const c = isoH(me.fx + .5, me.fy + .5, walkerH(me.fx, me.fy)), mv = performance.now() - (me.walkT || 0) < 150, sn = mv ? Math.sin(now/60) : 0, fl = me.fl ? -1 : 1, col = [[120,78,46],[60,44,36],[214,206,190]][EXT().cab.c || 0], dk = shade(col, .7);
+      ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(fl, 1);
+      ctx.fillStyle = dk; for (const [dx, ph] of [[-11, 1], [-6, -1], [7, -1], [12, 1]]) ctx.fillRect(dx + sn*2.4*ph, -12, 3, 12 + Math.max(0, sn*ph)*1.5);
+      ctx.fillStyle = rgb(col); ctx.beginPath(); ctx.ellipse(0, -16, 15, 7, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -20); ctx.lineTo(16, -32); ctx.lineTo(21, -30); ctx.lineTo(16, -17); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(21, -31, 6, 3.6, .4, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.moveTo(9, -22); ctx.quadraticCurveTo(13, -32, 18, -34); ctx.lineTo(15, -24); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-14, -18); ctx.quadraticCurveTo(-22, -12 + sn*2, -19, -4); ctx.lineTo(-16, -14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7a2a2a'; ctx.fillRect(-7, -23, 12, 5); ctx.fillStyle = '#111'; ctx.fillRect(22, -33, 1.6, 1.6); ctx.restore(); } }); });
+  { const _wh = walkerH; walkerH = function (x, y) { const h = _wh.apply(this, arguments); return mounted() && Math.abs(x - me.fx) < .01 && Math.abs(y - me.fy) < .01 ? h + 12 : h; }; }   // montado, vas más alto
+}
+// ---------------- BUCEO en zonas concretas ----------------
+if (FEAT.buceo) {
+  modItem('perla', { n:'Perla', icon:'⚪', v:40, d:'Del fondo de los lagos y las calas. Los mercaderes pagan bien por ella.' }, g => { mE(g, 24, 26, 11, 11, '#eef0f6'); mE(g, 20, 22, 4, 3, '#ffffff'); mE(g, 28, 31, 5, 4, '#c8cce0'); });
+  modItem('coral', { n:'Coral rojo', icon:'🪸', v:18, d:'Una rama de coral del fondo. Bonito y se vende bien.' }, g => { g.strokeStyle = '#e0503a'; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(24, 42); g.lineTo(24, 22); g.moveTo(24, 30); g.lineTo(14, 18); g.moveTo(24, 26); g.lineTo(34, 14); g.moveTo(14, 18); g.lineTo(12, 10); g.stroke(); });
+  const DIVE = []; for (let i = 0; i < N*N && DIVE.length < 40; i += 37) { const x = i % N, y = (i/N) | 0; if (GR[i] !== G.WATER || FLOATSET.has(ISLE_OF[i]) || homeCell(x, y)) continue;
+    if (![[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => inside(x + dx, y + dy) && GR[idx(x + dx, y + dy)] !== G.WATER && GR[idx(x + dx, y + dy)] !== G.DEEP)) continue;
+    if (hash(x, y, 777) < .55 || DIVE.some(d => Math.abs(d.x - x) + Math.abs(d.y - y) < 14)) continue; DIVE.push({ x, y }); }
+  let diving = null, diveBtn = null;
+  const spotNear = () => me.a === 'w' && DIVE.find(d => Math.hypot(d.x - me.fx, d.y - me.fy) < 1.7 && Date.now() > ((EXT().dv || {})[d.x + '_' + d.y] || 0));
+  every(() => { if (!started) return; const s = !diving && me.mode !== 'fight' && spotNear();
+    if (s && !diveBtn) { diveBtn = modBtn('🤿 Bucear', () => { const d = spotNear(); if (!d) return; diving = { t0:Date.now(), d }; diveBtn.remove(); diveBtn = null; toast('🤿 Coges aire y te sumerges…'); sfx('splash', .9); }); diveBtn.style.cssText = 'position:fixed;left:50%;bottom:34%;transform:translateX(-50%);z-index:40;font-size:17px;padding:8px 16px'; document.body.append(diveBtn); }
+    if (!s && diveBtn) { diveBtn.remove(); diveBtn = null; }
+    if (diving && Date.now() - diving.t0 > 5000) { const d = diving.d; diving = null; (EXT().dv = EXT().dv || {})[d.x + '_' + d.y] = Date.now() + 300000; const r = Math.random(), bonus = ofLv('pes')*.01;
+      if (r < .25 + bonus) { give('perla', 1); me.st = me.st || {}; me.st.perlas = (me.st.perlas || 0) + 1; toast('🤿 ¡Sacas una perla del fondo!'); } else if (r < .7) { give('coral', 1); toast('🤿 Sacas una rama de coral'); } else toast('🤿 Solo arena y algas esta vez');
+      ofXP('pes', 10); renderInv(); modSave(); } }, 200);
+  hookOn('drawList', (list, now) => { if (me.a !== 'w') return; for (const d of DIVE) { if (Math.abs(d.x - me.x) > 18 || Math.abs(d.y - me.y) > 18) continue;
+      list.push({ k:d.x + d.y, x:d.x, draw:() => { if (INK) return; const c = iso(d.x + .5, d.y + .5); for (let q = 0; q < 3; q++) { const t = (now/1300 + q/3) % 1; ctx.strokeStyle = 'rgba(230,250,255,' + (.8*(1 - t)).toFixed(2) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(c[0] + Math.sin(q*2 + now/500)*4, c[1] - t*14, 2 + q*.6, 0, 7); ctx.stroke(); } } }); }
+    if (diving) overlays.push(() => { const p = iso(me.fx + .5, me.fy + .5), k = 1 - (Date.now() - diving.t0)/5000; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(p[0] - 24, p[1] - 70, 48, 8); ctx.fillStyle = '#7ad8ff'; ctx.fillRect(p[0] - 23, p[1] - 69, 46*Math.max(0, k), 6); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'center'; ctx.fillText('aire', p[0], p[1] - 74); }); });
+}
+// ---------------- FUEGO que se propaga (zonas pequeñas, solo hierba seca) ----------------
+if (FEAT.fuego) {
+  const FIRE = new Map(), FIREW = new Set(['hvolc', 'evolc', 'arcofuego', 'bfuego', 'mabismo']);
+  const burnable = (x, y) => inside(x, y) && GR[idx(x, y)] === G.LAND && (BIO[idx(x, y)] === 2 || BIO[idx(x, y)] === 3) && !inSafe(x, y) && OB[idx(x, y)] < 0;
+  function ignite(x, y) { if (FIRE.size >= 14 || raining(curTurn()) || !burnable(x, y) || FIRE.has(idx(x, y))) return; FIRE.set(idx(x, y), { x, y, t0:Date.now(), life:5000 + Math.random()*3000 }); }
+  { const _at = attack; attack = function (t) { const r = _at.apply(this, arguments); try { if (t && FIREW.has(me.weapon) && Math.random() < .3) { ignite(Math.round(t.x) + 1, Math.round(t.y)); if (FIRE.size) toast('🔥 ¡La hierba seca prende!'); } } catch (e) {} return r; }; }
+  every(() => { if (!FIRE.size) return; const now = Date.now();
+    for (const [k, f] of FIRE) { if (now - f.t0 > f.life) { FIRE.delete(k); continue; } if (Math.random() < .08) { const [dx, dy] = [[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random()*4)]; ignite(f.x + dx, f.y + dy); } }
+    if (me.a === 'w' && FIRE.has(idx(me.x, me.y)) && now - (MOD_T.burn || 0) > 1000) { MOD_T.burn = now; hurtMe(1, '🔥 Te quemas'); } }, 250);
+  hookOn('drawList', (list, now) => { if (me.a !== 'w') return; for (const f of FIRE.values()) list.push({ k:f.x + f.y + .7, x:f.x, draw:() => { const c = iso(f.x + .5, f.y + .5), k = Math.sin(now/90 + f.x);
+      poly([[c[0] - 10, c[1]], [c[0] + 10, c[1]], [c[0] + 5 + k, c[1] - 20], [c[0], c[1] - 12], [c[0] - 4 - k, c[1] - 24]], '#ff7a2a'); poly([[c[0] - 5, c[1]], [c[0] + 5, c[1]], [c[0] + 1, c[1] - 12], [c[0] - 2, c[1] - 9]], '#ffd36b');
+      if (!INK) lightPulse(f.x, f.y, 50, '255,140,40', 90); } }); });
+  try { if (navigator.webdriver) window.__fire = { FIRE, ignite }; } catch (e) {}
+}
+
+// pruebas automáticas: solo con el navegador controlado por las pruebas (navigator.webdriver) se exponen las piezas de los módulos
+try { if (navigator.webdriver) window.__mod = { FEAT, HOOKS, MODP, EXT, me, ofXP: typeof ofXP === 'function' ? ofXP : null, openPanel, closePanels, give, have, iconURL, npcs, NPCDEF, curTurn, nightNow, started: () => started, get: n => { try { return eval(n); } catch (e) { return undefined; } } }; } catch (e) {}
+try { const m = el('topMenu'); if (m) { m.style.maxHeight = 'calc(100vh - 80px)'; m.style.overflowY = 'auto'; } } catch (e) {}   // con los botones nuevos el menú es más largo: que se pueda desplazar en pantallas bajas
+
+
 })();
+
 </script>
 <script>
 // app instalable: el «service worker» guarda el juego para abrirlo sin conexión (solo en tu web, no al abrir el archivo suelto)
