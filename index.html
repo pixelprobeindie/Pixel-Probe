@@ -1194,42 +1194,8 @@ window.FIREBASE_CONFIG = {
     body.fs .stats{top:6px} body.fs .attrs{top:40px}
   }
 </style>
-<style id="px16">
-:root:not(#_p) canvas,:root:not(#_p) img,:root:not(#_p) .iic,:root:not(#_p) .pv{image-rendering:crisp-edges;image-rendering:pixelated}
-:root:not(#_p) svg *{shape-rendering:crispEdges}
-:root:not(#_p) *{border-radius:0 !important;-webkit-font-smoothing:none}
-:root:not(#_p) canvas#cv{margin-left:auto !important;margin-right:auto !important}
-:root:not(#_p) .place,:root:not(#_p) .clock,:root:not(#_p) .stats,:root:not(#_p) .attrs,:root:not(#_p) .toast,:root:not(#_p) .topb,:root:not(#_p) #cd,:root:not(#_p) .stats *,:root:not(#_p) .attrs *,:root:not(#_p) .place *,:root:not(#_p) .clock *{font-family:'Press Start 2P',monospace !important;font-size:8px !important;line-height:1.6 !important;letter-spacing:0 !important;text-rendering:optimizeSpeed}
-:root:not(#_p) .place,:root:not(#_p) .clock,:root:not(#_p) .stats,:root:not(#_p) .attrs,:root:not(#_p) .toast{box-shadow:3px 3px 0 rgba(21,17,14,.9) !important}
-:root:not(#_p) button,:root:not(#_p) .panel,:root:not(#_p) .vcorner,:root:not(#_p) #jumpBtn,:root:not(#_p) #chatBtn{box-shadow:3px 3px 0 #15110e !important}
-:root:not(#_p) button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #15110e !important}
-:root:not(#_p) .bar{height:12px !important;border:2px solid #15110e}
-:root:not(#_p) .bar>div{background-image:repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.28) 5px 6px) !important}
-:root:not(#_p) .logo,:root:not(#_p) .logo .lgL,:root:not(#_p) .logo .lgSh{font-family:'Press Start 2P',monospace !important;font-weight:400 !important;font-size:clamp(22px,7.5vw,48px) !important;line-height:1.35 !important;letter-spacing:0 !important}
-:root:not(#_p) .logo{text-shadow:4px 4px 0 #7a4a16,8px 8px 0 #3a2410 !important}
-:root:not(#_p) .logo .lgL{filter:none !important;animation-timing-function:steps(6,end) !important}
-:root:not(#_p) .logo small{font-family:'Press Start 2P',monospace !important;font-size:8px !important;letter-spacing:2px !important;font-weight:400 !important;line-height:1.8 !important;text-shadow:2px 2px 0 #000 !important}
-:root:not(#_p) .tag,:root:not(#_p) .tag.philo{font-family:'Press Start 2P',monospace !important;font-style:normal !important;font-size:8px !important;line-height:2.1 !important;letter-spacing:0 !important;text-shadow:1px 1px 0 #000 !important}
-:root:not(#_p) .big,:root:not(#_p) .big.alt,:root:not(#_p) .instb{font-family:'Press Start 2P',monospace !important;font-size:12px !important;font-weight:400 !important;letter-spacing:0 !important;background:#3d7a62 !important;border:4px solid #15110e !important;color:#fff7e2 !important;box-shadow:4px 4px 0 #15110e,inset -4px -4px 0 rgba(0,0,0,.28),inset 4px 4px 0 rgba(255,255,255,.22) !important}
-:root:not(#_p) .big.alt{background:#3a4560 !important}
-:root:not(#_p) .creator h2,:root:not(#_p) .creator .opt b,:root:not(#_p) .chips button,:root:not(#_p) .prevrot span,:root:not(#_p) #introTap{font-family:'Press Start 2P',monospace !important;font-weight:400 !important;letter-spacing:0 !important}
-:root:not(#_p) .creator h2{font-size:12px !important;line-height:1.5 !important}
-:root:not(#_p) .creator .opt b,:root:not(#_p) .prevrot span{font-size:8px !important}
-:root:not(#_p) .chips button{font-size:8px !important;border-width:3px !important}
-:root:not(#_p) #introTap{font-style:normal !important;font-size:10px !important;line-height:1.8 !important;text-align:center}
-
-  /* título en píxel duro */
-  #title .logo{animation:none !important;text-shadow:none !important;font-size:0 !important}
-  #title .logo small{font-size:8px !important}
-  #title .logo .lgPx{display:block;margin:0 auto 10px;image-rendering:pixelated;image-rendering:crisp-edges}
-
-  /* textos del título legibles: más grandes, claros, con contorno oscuro y panel */
-  :root:not(#_p) #title .logo small{display:block !important;font-size:11px !important;line-height:1.8 !important;letter-spacing:1px !important;color:#fff3cf !important;margin-top:4px !important;text-shadow:-1px -1px 0 #15110e,1px -1px 0 #15110e,-1px 1px 0 #15110e,1px 1px 0 #15110e,2px 2px 0 #15110e !important}
-  :root:not(#_p) #title .tag,:root:not(#_p) #title .tag.philo{font-size:12px !important;line-height:1.9 !important;letter-spacing:.5px !important;color:#fff3cf !important;background:rgba(21,17,14,.78) !important;border:2px solid #15110e !important;padding:12px 14px !important;max-width:min(92vw,560px) !important;text-shadow:1px 1px 0 #15110e !important}
-</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="px16q" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.0000 0.0435 0.0870 0.1304 0.1739 0.2174 0.2609 0.3043 0.3478 0.3913 0.4348 0.4783 0.5217 0.5652 0.6087 0.6522 0.6957 0.7391 0.7826 0.8261 0.8696 0.9130 0.9565 1.0000"/><feFuncG type="discrete" tableValues="0.0000 0.0435 0.0870 0.1304 0.1739 0.2174 0.2609 0.3043 0.3478 0.3913 0.4348 0.4783 0.5217 0.5652 0.6087 0.6522 0.6957 0.7391 0.7826 0.8261 0.8696 0.9130 0.9565 1.0000"/><feFuncB type="discrete" tableValues="0.0000 0.0435 0.0870 0.1304 0.1739 0.2174 0.2609 0.3043 0.3478 0.3913 0.4348 0.4783 0.5217 0.5652 0.6087 0.6522 0.6957 0.7391 0.7826 0.8261 0.8696 0.9130 0.9565 1.0000"/></feComponentTransfer></filter></svg>
   <div id="intro"><canvas id="introCv"></canvas><div id="introTap">✦ Toca la pantalla para empezar ✦</div></div>
   <div class="screen show" id="title">
     <canvas id="titleBg"></canvas>
@@ -6178,7 +6144,6 @@ function drawEqPreview() {
     opt.front = () => { if (w !== 'fist') drawHeld(w, .45, opt.skin); };
     inked(() => drawHuman([65, 152], 2.25, opt));
   } finally { ctx = prev; }
-  try { pxCanvas(pvCv, g, 6*d, 2); } catch (e) {}
 }
 // arrastra un objeto fuera de la mochila y cae delante de ti
 function dragDrop(b, k, n) {
@@ -6820,98 +6785,12 @@ let started = false;
 // =====================================================================
 const cv = el('cv'), CW = 720, CH = 560, DPR = Math.min(2, window.devicePixelRatio || 1);
 cv.width = CW * DPR; cv.height = CH * DPR;
-function fitCanvas() {   // MODO PÍXEL: el lienzo mide un múltiplo EXACTO de la rejilla y se muestra con píxeles de pantalla enteros (ningún píxel a medias)
-  cv.style.width = ''; cv.style.margin = '0 auto';
-  const d = window.devicePixelRatio || 1, LW = pxW(), LH = pxH(), avail = cv.clientWidth, ex = getComputedStyle(cv).boxSizing === 'border-box' ? cv.offsetWidth - cv.clientWidth : 0;
-  let kd = Math.max(1, Math.floor((avail || CW)*d/LW)), kb = kd;
-  search: for (let q = kd; q >= 1; q--) for (let s = 1; s <= q; s++) if (q % s === 0 && q/s <= 8) { kd = q; kb = q/s; break search; }   // kd: píxeles de pantalla por píxel del juego; kb: lo mismo en el lienzo (máx. 8)
-  if (cv.width !== LW*kb || cv.height !== LH*kb) { cv.width = LW*kb; cv.height = LH*kb; }
-  if (avail) cv.style.width = (LW*kd/d + ex) + 'px';
+function fitCanvas() {
+  const w = cv.clientWidth || CW, d = Math.min(2, window.devicePixelRatio || 1), bw = Math.round(clamp(w*d, CW, 1600)), bh = Math.round(bw*CH/CW);   // (más de 1600 no aporta nada: la escena se dibuja a 720)
+  if (cv.width !== bw) { cv.width = bw; cv.height = bh; }
 }
 window.addEventListener('resize', () => setTimeout(fitCanvas, 60)); setTimeout(fitCanvas, 0);
-const mainCtx = cv.getContext('2d', { willReadFrequently:true });
-// ===== MODO PÍXEL 16x16: mundo, enemigos, avatar, efectos y textos pasan por una rejilla de píxeles gordos =====
-// f = 4: un tile (64x32) mide justo 16x8 píxeles, así todo cae en la rejilla; los cuerpos miden ~12-16 px.
-const PXL = { f:4, on:true, out:true, lo:document.createElement('canvas') };
-const pxW = () => Math.round(CW/PXL.f), pxH = () => Math.round(CH/PXL.f);
-// contorno oscuro de 1 píxel donde hay un salto fuerte de luz: separa tiles, objetos, enemigos y avatar con líneas limpias
-function pxOutline(d, w, h) {
-  const n = w*h, L = new Uint8Array(n), F = new Uint8Array(n), T = 34;
-  for (let i = 0, j = 0; i < n; i++, j += 4) L[i] = (d[j]*3 + d[j+1]*6 + d[j+2] + 5)/10 | 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y*w + x, a = L[i];
-    if (x < w - 1) { const e = a - L[i+1]; if (e > T) F[i+1] = 1; else if (e < -T) F[i] = 1; }
-    if (y < h - 1) { const e = a - L[i+w]; if (e > T) F[i+w] = 1; else if (e < -T) F[i] = 1; } }
-  for (let i = 0, j = 0; i < n; i++, j += 4) if (F[i] && L[i] > 18) { d[j] = 10; d[j+1] = 8; d[j+2] = 7; }
-}
-// PÍXEL DURO 1 a 1: cada celda f×f del lienzo grande se convierte en UN píxel de color plano (el color dominante del bloque,
-// con preferencia por el tono oscuro de los contornos), todo cuantizado a una paleta fija de 16 niveles por canal. Nada de medios tonos ni bordes a medias.
-const PXQ = 15, PXQs = 255/PXQ;
-function pxDown(sd, sw, sh, f, ow, oh, out) {
-  // colores fieles al juego: cada píxel toma el color REAL (media exacta) del grupo de colores dominante del bloque; sin paleta nueva
-  const cnt = new Map(), sm = new Map();
-  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
-    cnt.clear(); sm.clear(); let best = 0, bk = 0, sr = 0, sg = 0, sb = 0, n = 0, dark = 1e9, dk = 0;
-    const x0 = x*f, y0 = y*f, x1 = Math.min(sw, x0 + f), y1 = Math.min(sh, y0 + f);
-    for (let yy = y0; yy < y1; yy++) { let j = (yy*sw + x0)*4; for (let xx = x0; xx < x1; xx++, j += 4) {
-      const r = sd[j], g = sd[j+1], b = sd[j+2]; sr += r; sg += g; sb += b; n++;
-      const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3), c = (cnt.get(k) || 0) + 1; cnt.set(k, c);
-      let e = sm.get(k); if (!e) { e = [0, 0, 0]; sm.set(k, e); } e[0] += r; e[1] += g; e[2] += b;
-      if (c > best) { best = c; bk = k; }
-      const L = r*3 + g*6 + b; if (L < dark) { dark = L; dk = k; } } }
-    const o = (y*ow + x)*4; let R = 0, G = 0, B = 0;
-    if (n) {
-      let k = -1;
-      if (best*2 >= n) k = bk;                                          // color claramente dominante: plano
-      else if (dark < 700 && (cnt.get(dk) || 0)*4 >= n) k = dk;         // tinta: las líneas finas no se pierden
-      if (k >= 0) { const e = sm.get(k), c = cnt.get(k); R = e[0]/c; G = e[1]/c; B = e[2]/c; } else { R = sr/n; G = sg/n; B = sb/n; }
-    }
-    out[o] = R + .5 | 0; out[o+1] = G + .5 | 0; out[o+2] = B + .5 | 0; out[o+3] = 255;
-  }
-}
-// quita píxeles sueltos: si un píxel no se parece a ninguno de sus 4 vecinos y estos dos a dos coinciden, toma el color de los vecinos
-function pxClean(d, w, h) {
-  const same = (i, j) => d[i] === d[j] && d[i+1] === d[j+1] && d[i+2] === d[j+2];
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y*w + x)*4, l = i - 4, r = i + 4, u = i - w*4, dn = i + w*4;
-    if (same(i, l) || same(i, r) || same(i, u) || same(i, dn)) continue;
-    if (same(l, r)) { d[i] = d[l]; d[i+1] = d[l+1]; d[i+2] = d[l+2]; } else if (same(u, dn)) { d[i] = d[u]; d[i+1] = d[u+1]; d[i+2] = d[u+2]; } }
-}
-function pixelPass() {
-  if (!PXL.on) return;
-  const f = PXL.f, w = Math.round(cv.width/f), h = Math.round(cv.height/f);
-  if (!PXL.rd || PXL.rd.width !== w || PXL.rd.height !== h) { PXL.rd = document.createElement('canvas'); PXL.rd.width = w; PXL.rd.height = h; PXL.rg = PXL.rd.getContext('2d', { willReadFrequently:true }); PXL.im = PXL.rg.createImageData(w, h); }
-  let im;
-  try { const src = mainCtx.getImageData(0, 0, cv.width, cv.height); im = PXL.im; pxDown(src.data, cv.width, cv.height, f, w, h, im.data); }
-  catch (e) { PXL.on = false; return; }
-  pxClean(im.data, w, h);
-  if (PXL.out) pxOutline(im.data, w, h);
-  PXL.rg.putImageData(im, 0, 0);
-  const m = mainCtx; m.save(); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'copy'; m.imageSmoothingEnabled = false;
-  m.drawImage(PXL.rd, 0, 0, w, h, 0, 0, w*f, h*f); m.restore();
-}
-// pixela un lienzo (iconos, vistas previas, portada): f = píxeles por píxel; alpha = bordes duros, sin semitransparencias
-function pxCanvas(c, g, f, alpha) {
-  const w = Math.max(1, Math.ceil(c.width/f)), h = Math.max(1, Math.ceil(c.height/f)), lo = document.createElement('canvas'); lo.width = w; lo.height = h;
-  const l = lo.getContext('2d', { willReadFrequently:true }), sw = c.width, sh = c.height, sd = c.getContext('2d', { willReadFrequently:true }).getImageData(0, 0, sw, sh).data, im = l.createImageData(w, h), d = im.data;
-  pxDown(sd, sw, sh, f, w, h, d);
-  if (alpha) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let n = 0, i = (y*w + x)*4;   // alfa binario: la celda es tuya si domina el contenido
-      for (let yy = y*f; yy < Math.min(sh, y*f + f); yy++) for (let xx = 0; xx < sw && xx < x*f + f; xx++) if (xx >= x*f && sd[(yy*sw + xx)*4 + 3] > 110) n++;
-      d[i+3] = n*2 >= f*f ? 255 : 0; }
-    if (alpha === 2) { const A = new Uint8Array(w*h); for (let i = 0; i < w*h; i++) A[i] = d[i*4+3];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y*w + x; if (A[i]) continue;
-        if ((x > 0 && A[i-1]) || (x < w-1 && A[i+1]) || (y > 0 && A[i-w]) || (y < h-1 && A[i+w])) { d[i*4] = 26; d[i*4+1] = 18; d[i*4+2] = 12; d[i*4+3] = 255; } } } }
-  l.putImageData(im, 0, 0);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.imageSmoothingEnabled = false; g.drawImage(lo, 0, 0, w, h, 0, 0, w*f, h*f); g.restore();
-}
-// ZOOM NÍTIDO: el zoom solo salta entre niveles donde el píxel del juego sigue siendo una celda entera de la rejilla (zoom = 20/n, rejilla 9n x 7n).
-// Al acercar, los píxeles se hacen más grandes (como en cualquier juego de píxeles con zoom entero) en vez de emborronarse.
-const PX_ZL = [20, 18, 16, 15, 12, 10];   // n: zoom 1, 1.11, 1.25, 1.33, 1.67, 2
-const pxZoomSnap = z => { let b = 20; for (const n of PX_ZL) if (Math.abs(20/n - z) < Math.abs(20/b - z)) b = n; return 20/b; };
-let pxWheelT = 0;
-function pxZoomStep(dir) { const t = performance.now(); if (t - pxWheelT < 130) return; pxWheelT = t; const i = PX_ZL.indexOf(Math.round(20/ZOOM)), j = Math.max(0, Math.min(PX_ZL.length - 1, i + dir)); setZoom(20/PX_ZL[j]); }
-window.URM_PIXEL = n => { PXL.on = n !== 0; };
-window.URM_OUTLINE = on => { PXL.out = !!on; };   // consola: URM_OUTLINE(0) quita los contornos oscuros   // consola: URM_PIXEL(0) apaga el modo píxel, URM_PIXEL(1) lo enciende
-try { new ResizeObserver(() => fitCanvas()).observe(cv.parentElement); } catch (e) {}
-try { document.fonts.load("16px 'Press Start 2P'"); } catch (e) {}
+const mainCtx = cv.getContext('2d');
 const QLEV = [ { n:'baja', sw:480, bloom:false, refl:false, fx:false, life:false }, { n:'media', sw:560, bloom:false, refl:true, fx:true, life:true },
                { n:'alta', sw:640, bloom:true, refl:true, fx:true, life:true }, { n:'máxima', sw:720, bloom:true, refl:true, fx:true, life:true }, { n:'ultra', sw:960, bloom:true, refl:true, fx:true, life:true, ultra:true } ];
 let QI = 3, Q = QLEV[QI];
@@ -7090,11 +6969,11 @@ function ppMark() {   // marca de agua invisible en cada fotograma: «Pixel Prob
   ctx.restore();
 }
 // zoom: con dos dedos en la pantalla o con la rueda del ratón (más cerca o más lejos, siempre centrado en ti)
-let ZOOM = pxZoomSnap(clamp(+store.get('zoom') || 1, 1, 2.2)); PXL.f = 80/Math.round(20/ZOOM);
+let ZOOM = clamp(+store.get('zoom') || 1, 1, 2.2);
 const ZCX = .5, ZCY = .56;
 function zdraw(src, W, H) { if (ZOOM === 1) return ctx.drawImage(src, 0, 0, W, H); const sw = src.width/ZOOM, sh = src.height/ZOOM; ctx.drawImage(src, src.width*ZCX*(1 - 1/ZOOM), src.height*ZCY*(1 - 1/ZOOM), sw, sh, 0, 0, W, H); }
 const unzoom = (x, y) => [CW*ZCX + (x - CW*ZCX)/ZOOM, CH*ZCY + (y - CH*ZCY)/ZOOM];
-function setZoom(z) { const nz = pxZoomSnap(clamp(z, 1, 2.2)); if (nz === ZOOM) return; ZOOM = nz; PXL.f = 80/Math.round(20/ZOOM); fitCanvas(); store.set('zoom', String(ZOOM)); }
+function setZoom(z) { const nz = Math.round(clamp(z, 1, 2.2)*100)/100; if (nz === ZOOM) return; ZOOM = nz; store.set('zoom', String(ZOOM)); }
 function blitScene(now, T) {
   const W = cv.width, H = cv.height, b = me.a === 'w' ? BIO[idx(me.x, me.y)] : -1;
   const hot = Q.fx && (b === 3 || b === 1) && FDARK < .3;
@@ -7180,7 +7059,7 @@ function postShaders(now, T) {
 // --- contorno de tinta (estilo Pixel Probe): cada objeto se pinta dos veces, primero en tinta y engordado ---
 const PROTO = CanvasRenderingContext2D.prototype, DESC = k => Object.getOwnPropertyDescriptor(PROTO, k);
 const D_FS = DESC('fillStyle'), D_SS = DESC('strokeStyle'), D_LW = DESC('lineWidth');
-let INK = false, INK_DEV = 1.35, INK_E = 1, INK_MUL = 1; /* INK_MUL: grosor extra del contorno de las personas */ const INKC = '#0a0807';
+let INK = false, INK_DEV = 1.35, INK_E = 1, INK_MUL = 1; /* INK_MUL: grosor extra del contorno de las personas */ const INKC = '#15110e';
 const INK_KEYS = ['fillStyle','strokeStyle','lineWidth','fillRect','fill','stroke','fillText','strokeText','strokeRect'];
 function inkBegin() {
   INK = true; let lw = 1; const c = ctx;
@@ -11233,7 +11112,7 @@ function iconURL(k) {
   } catch (e) {} finally { ctx = prev; }
   try { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 0, 96, 96); sh.addColorStop(0, 'rgba(255,250,230,.22)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(20,10,0,.28)'); g.fillStyle = sh; g.fillRect(0, 0, 96, 96); g.globalCompositeOperation = 'source-over'; } catch (e) {}   // volumen
   polishIcon(c);
-  const cc = centerIcon(c); try { pxCanvas(cc, cc.getContext('2d'), cc.width/16, 2); } catch (e) {}
+  const cc = centerIcon(c);
   ICON_CV[k] = cc; let u = ''; try { u = cc.toDataURL(); } catch (e) {} return ICON_CACHE[k] = u;
 }
 // ICONOS CON ACABADO DE JUEGO: todos (dibujados o con emoji) llevan el mismo contorno de tinta, un brillo arriba a la izquierda,
@@ -11275,7 +11154,7 @@ function beltIconURL(k) {
   let url = iconURL(k);
   try { const c = iconCv(k); if (c && c.width) { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y*w + x)*4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      if (x1 >= x0) { const S = 64, bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.min(S*.86/bw, S*.86/bh), o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); g.imageSmoothingEnabled = false;
+      if (x1 >= x0) { const S = 64, bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.min(S*.86/bw, S*.86/bh), o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); g.imageSmoothingEnabled = true;
         g.drawImage(c, x0, y0, bw, bh, (S - bw*sc)/2, (S - bh*sc)/2, bw*sc, bh*sc); url = o.toDataURL(); } } } catch (e) {}
   BELT_IC.set(k, url); return url;
 }
@@ -11790,7 +11669,7 @@ function frameInner(now) {
   drawClock(left);
   if (performance.now() - hurtFlash < 500) { const k = 1 - (performance.now() - hurtFlash)/500; const g = ctx.createRadialGradient(CW/2, CH/2, CH*.25, CW/2, CH/2, CH*.75); g.addColorStop(0, 'rgba(210,20,30,0)'); g.addColorStop(1, 'rgba(210,20,30,' + .55*k + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH); }
   const secs = (wait/1000).toFixed(1) + ' s';
-  pixelPass(); PF.m('interfaz'); PF.end();
+  PF.m('interfaz'); PF.end();
   if (frameInner.cdT && now - frameInner.cdT < 250) return; frameInner.cdT = now;   // (el texto de turno no necesita cambiar 60 veces por segundo)
   el('cd').textContent = left > 0
     ? (skyOn ? '🌤️ Mirando al cielo · ' : '') + (me.mode === 'run' ? 'Camina libremente' : me.mode === 'fight' ? (!canAttack() ? 'Preparándote para pelear… puedes moverte' : performance.now() < (me.nextAtk || 0) ? 'Recuperando el golpe…' : 'Puedes moverte, atacar o usar una habilidad') : 'Puedes moverte o trabajar')
@@ -12090,7 +11969,7 @@ window.addEventListener('pointerup', e => { if (aim && aim.mouse) aim = null; })
 cv.addEventListener('contextmenu', e => { if (started && me.mode === 'fight') { e.preventDefault(); if (!hasShield()) roll(); } });   // clic derecho: bloquear con escudo (mantenido) o esquivar sin escudo
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 2 && started && me.mode === 'fight' && hasShield()) { e.preventDefault(); setBlock(true); } });
 window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && e.button === 2 && me.blocking) setBlock(false); });
-cv.addEventListener('wheel', e => { if (!started) return; e.preventDefault(); pxZoomStep(e.deltaY < 0 ? 1 : -1); }, { passive:false });
+cv.addEventListener('wheel', e => { if (!started) return; e.preventDefault(); setZoom(ZOOM*(e.deltaY < 0 ? 1.1 : 1/1.1)); }, { passive:false });
 { const tp = new Map(); let d0 = 0, z0 = 1;   // pellizco con dos dedos
   const dist = () => { const [a, b] = [...tp.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; tp.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (tp.size === 2) { d0 = dist(); z0 = ZOOM; walkGoal = null; } });
@@ -12169,11 +12048,11 @@ let AC = null, NB = null, MASTER = null, SFXG = null, CALM = null, TENS = null, 
     if (done) return;
     const t = (now - t0)/1000; g.clearRect(0, 0, W, H);
     const phase = t < 4 ? 0 : t < 8.2 ? 1 : 2;
-    if (phase === 0 && word.text !== 'Pixel Probe') { prep('Pixel Probe', "400 %px 'Press Start 2P', monospace", PAL1); boom(.8); }
-    if (phase === 1 && word.text !== 'Urmaline') { prep('Urmaline', "400 %px 'Press Start 2P', monospace", PAL2); boom(); }
+    if (phase === 0 && word.text !== 'Pixel Probe') { prep('Pixel Probe', '900 %px Cinzel Decorative, Georgia, serif', PAL1); boom(.8); }
+    if (phase === 1 && word.text !== 'Urmaline') { prep('Urmaline', '900 %px Cinzel Decorative, Georgia, serif', PAL2); boom(); }
     if (phase === 2) { finish(); return; }
-    if (phase === 1) { epic(t - 4, '· L A   T I E R R A   D E S P I E R T A ·'); pxCanvas(cv, g, 4*dpr, false); requestAnimationFrame(frame); return; }
-    if (phase === 0) { epic(t, 'p r e s e n t a'); pxCanvas(cv, g, 4*dpr, false); requestAnimationFrame(frame); return; }   // «Pixel Probe» entra igual: en oro, con golpe, onda y chispas
+    if (phase === 1) { epic(t - 4, '· L A   T I E R R A   D E S P I E R T A ·'); requestAnimationFrame(frame); return; }
+    if (phase === 0) { epic(t, 'p r e s e n t a'); requestAnimationFrame(frame); return; }   // «Pixel Probe» entra igual: en oro, con golpe, onda y chispas
     const lt = phase === 0 ? t : t - 4, k = Math.min(1, lt/2.2), fade = lt > 3.2 ? Math.max(0, 1 - (lt - 3.2)/.8) : 1;
     for (const b of blooms) if (lt > b.t && lt < b.t + .1) {   // cada mancha cae una vez y se queda
       const gr = pg.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r); gr.addColorStop(0, b.c); gr.addColorStop(.7, b.c + 'aa'); gr.addColorStop(1, b.c + '00');
@@ -12226,39 +12105,17 @@ let AC = null, NB = null, MASTER = null, SFXG = null, CALM = null, TENS = null, 
   }
   function finish() { if (done) return; done = true; sessionStorage.setItem('ppIntro', '1'); ov.classList.add('out'); setTimeout(() => ov.remove(), 1000); }
   ov.addEventListener('pointerdown', () => {
-    if (!started) { started = true; tap.remove(); audio(); t0 = performance.now(); prep('Pixel Probe', "400 %px 'Press Start 2P', monospace", PAL1); boom(.8); requestAnimationFrame(frame); }
+    if (!started) { started = true; tap.remove(); audio(); t0 = performance.now(); prep('Pixel Probe', '900 %px Cinzel Decorative, Georgia, serif', PAL1); boom(.8); requestAnimationFrame(frame); }
     else if (performance.now() - t0 > 600) finish();   // segundo toque: saltar
   });
 })();
 // el título de la portada, letra a letra
 (function epicLogo() {
-  // título en píxel art real: letras de 5x7 rellenas casilla a casilla, contorno oscuro, sombra dura y un destello que recorre las letras en pasos enteros
   const L = document.querySelector('#title .logo'); if (!L || !L.firstChild || L.firstChild.nodeType !== 3) return;
-  const txt = L.firstChild.textContent.trim();
-  const G = { U:['10001','10001','10001','10001','10001','10001','01110'], r:['00000','00000','10110','11001','10000','10000','10000'],
-    m:['00000','00000','11010','10101','10101','10101','10101'], a:['00000','00000','01110','00001','01111','10001','01111'],
-    l:['01100','00100','00100','00100','00100','00100','01110'], i:['00100','00000','01100','00100','00100','00100','01110'],
-    n:['00000','00000','10110','11001','10001','10001','10001'], e:['00000','00000','01110','10001','11111','10000','01110'] };
-  const cols = [...txt].length*6 - 1, W = cols + 4, H = 7 + 4, cvL = document.createElement('canvas'); cvL.width = W; cvL.height = H; cvL.className = 'lgPx'; cvL.setAttribute('aria-label', txt);
-  const g = cvL.getContext('2d'); g.imageSmoothingEnabled = false;
-  const fit = () => { const k = Math.max(3, Math.min(10, Math.floor(Math.min(innerWidth*.86, 520)/W))); cvL.style.width = (W*k) + 'px'; cvL.style.height = (H*k) + 'px'; };
-  fit(); addEventListener('resize', fit);
-  const px = [];   // casillas rellenas de las letras
-  [...txt].forEach((ch, i) => { const gl = G[ch] || G.e; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (gl[y][x] === '1') px.push([i*6 + x + 1, y + 1]); });
-  const set = new Set(px.map(p => p[0] + ',' + p[1])), has = (x, y) => set.has(x + ',' + y);
-  let t0 = performance.now();
-  function paint(now) {
-    const st = Math.floor((now - t0)/90), sweep = (st % 40) - 4, drop = Math.min(1, (now - t0)/700);   // el destello pasa cada ~3,6 s
-    g.clearRect(0, 0, W, H);
-    const put = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
-    for (const [x, y] of px) put(x + 2, y + 2, '#7a4a16');            // sombra dura
-    for (const [x, y] of px) for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) if (!has(x + dx, y + dy)) put(x + dx, y + dy, '#15110e');   // contorno
-    for (const [x, y] of px) { let c = y <= 2 ? '#ffe9a8' : y <= 4 ? '#ffd166' : '#e0a03a'; const d = x + y; if (Math.abs(d - sweep) <= 1) c = '#fffbe6'; put(x, y, c); }
-    if (drop < 1) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; g.fillRect(0, 0, Math.ceil(W*drop/ (1/ 1)), H); g.globalCompositeOperation = 'source-over'; }
-    requestAnimationFrame(paint);
-  }
-  requestAnimationFrame(paint);
-  L.replaceChild(cvL, L.firstChild);
+  const txt = L.firstChild.textContent.trim(), w = document.createElement('span'); w.className = 'lgW';
+  [...txt].forEach((ch, i) => { const s = document.createElement('span'); s.className = 'lgL'; s.textContent = ch; s.style.animationDelay = (.15 + i*.09) + 's'; w.append(s); });
+  const sh = document.createElement('span'); sh.className = 'lgSh'; sh.textContent = txt; sh.setAttribute('aria-hidden', 'true'); w.append(sh);
+  const ring = document.createElement('i'); ring.className = 'lgRing'; L.style.position = 'relative'; L.replaceChild(w, L.firstChild); L.prepend(ring);
 })();
 function audio() {
   try {
@@ -12967,8 +12824,7 @@ function drawPreview() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, prevC.width, prevC.height);
   const o = { look:draft.look, name:'preview' };
   const opt = lookOpt(o, false); opt.view = PREV_VIEWS[prevView % PREV_VIEWS.length]; if (opt.view === 'S') opt.view = null;
-  try { drawHuman([prevC.width/2, prevC.height - 18*K], 3.4*K, opt); } finally { ctx = saved; INK_DEV = savedInk; DET = savedDet; }
-  try { pxCanvas(prevC, prevCtx, 8*K, 2); } catch (e) {}   // sin el contorno negro alrededor
+  try { drawHuman([prevC.width/2, prevC.height - 18*K], 3.4*K, opt); } finally { ctx = saved; INK_DEV = savedInk; DET = savedDet; }   // sin el contorno negro alrededor
 }
 function chipRow(id, n, render, key) {
   const box = el(id); box.innerHTML = '';
@@ -13055,7 +12911,6 @@ function tutNext() {
     for (const e of emb) { e.y -= e.v*.016; e.x += Math.sin(t + e.ph)*.0006; if (e.y < -.02) { e.y = 1.02; e.x = Math.random(); } g.fillStyle = 'rgba(255,' + (170 + 60*Math.sin(t*3 + e.ph) | 0) + ',90,' + (.5 + .4*Math.sin(t*2 + e.ph)) + ')'; g.fillRect(e.x*W, e.y*H, e.s, e.s); }
     for (let k = 0; k < 3; k++) { const y = H*(.55 + k*.08), x = ((t*20*(k + 1)) % (W + 300)) - 150; g.fillStyle = 'rgba(255,220,200,.06)'; g.beginPath(); g.ellipse(x, y, 160, 14, 0, 0, 7); g.fill(); }
     const v = g.createRadialGradient(W/2, H/2, H*.3, W/2, H/2, H*.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
-    pxCanvas(c, g, 4, false);
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
@@ -13310,7 +13165,7 @@ drawHuman = safeDraw(drawHuman, 'humano'); drawHuman = (f => {   // VOLUMEN Y DE
     const ao = g.createLinearGradient(0, T - 14*S, 0, T + 4*S); ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,.32)'); g.fillStyle = ao; g.fillRect(0, T - 14*S, W, 18*S + Bt);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(rv, 0, 0); g.globalCompositeOperation = 'source-over';
     ctx.save(); ctx.shadowColor = 'rgba(8,6,16,.6)'; ctx.shadowBlur = 2.2*SC; ctx.drawImage(cv, 0, 0, pw, ph, c[0] - L, c[1] - T, pw/SC, ph/SC); ctx.restore();   // contorno suave
-  }; })(drawHuman); drawHuman = (f => function (...a) { const m0 = INK_MUL; if (INK) INK_MUL = 1.5; try { return f.apply(this, a); } finally { INK_MUL = m0; } })(drawHuman);   // cuerpo, brazos y piernas: el mismo contorno drawNpc = safeDraw(drawNpc, 'npc'); drawBall = safeDraw(drawBall, 'bola'); drawAttack = safeDraw(drawAttack, 'ataque');
+  }; })(drawHuman); drawHuman = (f => function (...a) { const m0 = INK_MUL; if (INK) INK_MUL = 1.15; try { return f.apply(this, a); } finally { INK_MUL = m0; } })(drawHuman);   // cuerpo, brazos y piernas: el mismo contorno drawNpc = safeDraw(drawNpc, 'npc'); drawBall = safeDraw(drawBall, 'bola'); drawAttack = safeDraw(drawAttack, 'ataque');
 // guardado continuo: en tiempo real ya no hay turnos que guarden solos, así que se guarda cada pocos segundos y al salir de la app
 every(() => { if (started && me.hp > 0) { try { save(); } catch (e) {} } }, 4000, true);
 const saveNow = () => { if (started) { try { save(); } catch (e) {} } };
