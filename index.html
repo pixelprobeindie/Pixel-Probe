@@ -6945,7 +6945,7 @@ void main(){
     if (mod(c.x + c.y + nz.b + BO, 4.) < .5) hh = .1 + (dk - .72) * .5;
     if (dk > .82 && mod(c.x - c.y + 1024. + wy3, 4.) < .5) hh = max(hh, .16 + (dk - .82) * .5);
     hh = min(hh, .28); C += (vec3(24., 38., 44.) - C) * hh; }
-  if (!PL && (es > 1. || tk > .5)) { float al = (tk > .5 && es <= 1.) ? .4 : min(.72, .26 + (es - 1.) * .45) + grn * .008; C += (C * .42 - C) * al; }   // contorno del mismo tono, oscurecido (antes negro)
+  if (es > 1. || tk > .5) { float al = (tk > .5 && es <= 1.) ? .4 : min(.72, .26 + (es - 1.) * .45) + grn * .008; C += (vec3(16., 20., 24.) - C) * min(al, PL ? .4 : .5); }   // plantas: borde fino, sin manchas   // contorno negro fino (tope de intensidad)
   C = clamp(C, 0., 255.); C = min(vec3(255.), floor((C + 5.) / 11.) * 11.);   // la paleta acuarela (posterizado)
   gl_FragColor = vec4(C / 255., 1.); }`;
     const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -7023,9 +7023,9 @@ function inkFilter(c2, w, h) {
       }
       const e1 = e*IETH, e2 = ec*IECT, es = e1 > e2 ? e1 : e2;   // fuerza del borde: siluetas grandes y muy contrastadas → línea gruesa y negra; detalles pequeños → línea fina y suave
       const tk = THK[i];
-      if (!PL && (es > 1 || tk)) {
-        let a; if (tk && es <= 1) a = .4; else { a = .26 + (es - 1)*.45; if (a > .72) a = .72; a += GRN[i]*.008; } Rr += (Rr*.42 - Rr)*a; Gg += (Gg*.42 - Gg)*a; Bb += (Bb*.42 - Bb)*a;
-        if (es > 2.2) { if (x < w-1) THK[i+1] = 1; if (y < h-1) THK[i+w] = 1; }   // contorno de 2 píxeles para lo grande
+      if (es > 1 || tk) {
+        let a; if (tk && es <= 1) a = .4; else { a = .26 + (es - 1)*.45; if (a > .72) a = .72; a += GRN[i]*.008; } const a2 = a > (PL ? .4 : .5) ? (PL ? .4 : .5) : a; Rr += (16 - Rr)*a2; Gg += (20 - Gg)*a2; Bb += (24 - Bb)*a2;
+        if (es > 2.2 && !PL) { if (x < w-1) THK[i+1] = 1; if (y < h-1) THK[i+w] = 1; }   // contorno de 2 píxeles para lo grande
       }
       if (tk) THK[i] = 0;
       d[p] = PQ[(Rr < 0 ? 0 : Rr > 255 ? 255 : Rr) | 0]; d[p+1] = PQ[(Gg < 0 ? 0 : Gg > 255 ? 255 : Gg) | 0]; d[p+2] = PQ[(Bb < 0 ? 0 : Bb > 255 ? 255 : Bb) | 0]; d[p+3] = 255;
@@ -10669,14 +10669,14 @@ const pcv = document.createElement('canvas'), pctx = pcv.getContext('2d');
 // en el otro se reutiliza la imagen (va pegada a la persona, así que se desplaza con ella). Los cercanos y tú, siempre completos.
 const LOD_FAR = 4.5;
 let OLC = null, OLX = null;
-function personOutline(PX, PC, pw, ph, s) {   // contorno oscuro del mismo tono alrededor de la persona (como el de la escena)
+function personOutline(PX, PC, pw, ph, s) {   // contorno negro fino alrededor de la persona (como el de la escena)
   if (!OLC) { OLC = document.createElement('canvas'); OLX = OLC.getContext('2d'); }
   if (OLC.width !== pw || OLC.height !== ph) { OLC.width = pw; OLC.height = ph; }
   OLX.setTransform(1, 0, 0, 1, 0, 0); OLX.globalAlpha = 1; OLX.globalCompositeOperation = 'source-over'; OLX.clearRect(0, 0, pw, ph); OLX.drawImage(PC, 0, 0);
-  const r = Math.max(1, Math.round(s*1.1));
+  const r = Math.max(1, Math.round(s*.6));
   PX.setTransform(1, 0, 0, 1, 0, 0); PX.globalAlpha = 1; PX.globalCompositeOperation = 'source-over'; PX.clearRect(0, 0, pw, ph);
   for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r], [-r, -r], [r, r], [-r, r], [r, -r]]) PX.drawImage(OLC, dx, dy);
-  PX.globalCompositeOperation = 'source-in'; PX.fillStyle = 'rgba(16,20,24,.85)'; PX.fillRect(0, 0, pw, ph);
+  PX.globalCompositeOperation = 'source-in'; PX.fillStyle = 'rgba(16,20,24,.75)'; PX.fillRect(0, 0, pw, ph);
   PX.globalCompositeOperation = 'source-over'; PX.drawImage(OLC, 0, 0);
 }
 function crispPerson(o, you, tint) {
