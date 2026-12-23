@@ -6945,7 +6945,7 @@ void main(){
     if (mod(c.x + c.y + nz.b + BO, 4.) < .5) hh = .1 + (dk - .72) * .5;
     if (dk > .82 && mod(c.x - c.y + 1024. + wy3, 4.) < .5) hh = max(hh, .16 + (dk - .82) * .5);
     hh = min(hh, .28); C += (vec3(24., 38., 44.) - C) * hh; }
-  if (!PL && (es > 1. || tk > .5)) { float al = (tk > .5 && es <= 1.) ? .4 : min(.72, .26 + (es - 1.) * .45) + grn * .008; C += (vec3(16., 20., 24.) - C) * al; }   // contorno de tinta
+  if (!PL && (es > 1. || tk > .5)) { float al = (tk > .5 && es <= 1.) ? .4 : min(.72, .26 + (es - 1.) * .45) + grn * .008; C += (C * .42 - C) * al; }   // contorno del mismo tono, oscurecido (antes negro)
   C = clamp(C, 0., 255.); C = min(vec3(255.), floor((C + 5.) / 11.) * 11.);   // la paleta acuarela (posterizado)
   gl_FragColor = vec4(C / 255., 1.); }`;
     const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -7024,7 +7024,7 @@ function inkFilter(c2, w, h) {
       const e1 = e*IETH, e2 = ec*IECT, es = e1 > e2 ? e1 : e2;   // fuerza del borde: siluetas grandes y muy contrastadas → línea gruesa y negra; detalles pequeños → línea fina y suave
       const tk = THK[i];
       if (!PL && (es > 1 || tk)) {
-        let a; if (tk && es <= 1) a = .4; else { a = .26 + (es - 1)*.45; if (a > .72) a = .72; a += GRN[i]*.008; } Rr += (16 - Rr)*a; Gg += (20 - Gg)*a; Bb += (24 - Bb)*a;
+        let a; if (tk && es <= 1) a = .4; else { a = .26 + (es - 1)*.45; if (a > .72) a = .72; a += GRN[i]*.008; } Rr += (Rr*.42 - Rr)*a; Gg += (Gg*.42 - Gg)*a; Bb += (Bb*.42 - Bb)*a;
         if (es > 2.2) { if (x < w-1) THK[i+1] = 1; if (y < h-1) THK[i+w] = 1; }   // contorno de 2 píxeles para lo grande
       }
       if (tk) THK[i] = 0;
@@ -10668,8 +10668,19 @@ const pcv = document.createElement('canvas'), pctx = pcv.getContext('2d');
 // RENDIMIENTO (Fase 3, LOD): quien está lejos (> 4,5 casillas) se dibuja en su propia imagen a 3/4 de resolución y solo un fotograma de cada dos;
 // en el otro se reutiliza la imagen (va pegada a la persona, así que se desplaza con ella). Los cercanos y tú, siempre completos.
 const LOD_FAR = 4.5;
+let OLC = null, OLX = null;
+function personOutline(PX, PC, pw, ph, s) {   // contorno oscuro del mismo tono alrededor de la persona (como el de la escena)
+  if (!OLC) { OLC = document.createElement('canvas'); OLX = OLC.getContext('2d'); }
+  if (OLC.width !== pw || OLC.height !== ph) { OLC.width = pw; OLC.height = ph; }
+  OLX.setTransform(1, 0, 0, 1, 0, 0); OLX.globalAlpha = 1; OLX.globalCompositeOperation = 'source-over'; OLX.clearRect(0, 0, pw, ph); OLX.drawImage(PC, 0, 0);
+  const r = Math.max(1, Math.round(s*1.1));
+  PX.setTransform(1, 0, 0, 1, 0, 0); PX.globalAlpha = 1; PX.globalCompositeOperation = 'source-over'; PX.clearRect(0, 0, pw, ph);
+  for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r], [-r, -r], [r, r], [-r, r], [r, -r]]) PX.drawImage(OLC, dx, dy);
+  PX.globalCompositeOperation = 'source-in'; PX.fillStyle = 'rgba(16,20,24,.85)'; PX.fillRect(0, 0, pw, ph);
+  PX.globalCompositeOperation = 'source-over'; PX.drawImage(OLC, 0, 0);
+}
 function crispPerson(o, you, tint) {
-  const far = !you && Math.hypot(o.fx - me.fx, o.fy - me.fy) > LOD_FAR, s = (cv.width / CW) * ZB() * (far ? .75 : 1), c = iso(o.fx + .5, o.fy + .5), BW = 96, BH = 104, ox = c[0] - BW/2, oy = c[1] - BH + 18;
+  const far = !you && Math.hypot(o.fx - me.fx, o.fy - me.fy) > LOD_FAR, s = (cv.width / CW) * ZB() * (far ? .75 : 1), c = iso(o.fx + .5, o.fy + .5), PAD = (o === me ? eqPack() : (o.eq || []))[19] ? 30 : 0, BW = 96 + PAD*2, BH = 104 + PAD, ox = c[0] - BW/2, oy = c[1] - 86;   // con mascota el lienzo es más ancho: la mascota orbita fuera de la caja y se cortaba
   let PC = pcv, PX = pctx;
   if (far) { const L = o._lod || (o._lod = { cv:document.createElement('canvas'), f:-9, tint:null }); L.g = L.g || L.cv.getContext('2d'); PC = L.cv; PX = L.g;
     if (inkFrame - L.f < 2 && L.tint === tint && L.cv.width === Math.ceil(BW*s)) { PF.lodHit = (PF.lodHit || 0) + 1; return crispBlit(PC, ox, oy, BW, BH, true); }
@@ -10678,6 +10689,7 @@ function crispPerson(o, you, tint) {
   PX.setTransform(s, 0, 0, s, -ox*s, -oy*s);
   const prev = ctx, keep = overlays.length, rq = Q.refl; ctx = PX; Q.refl = false;
   try { inked(() => drawPerson(o, o.fx, o.fy, you)); } finally { ctx = prev; Q.refl = rq; overlays.length = keep; }
+  personOutline(PX, PC, pw, ph, s);
   if (tint) { PX.setTransform(1, 0, 0, 1, 0, 0); PX.globalCompositeOperation = 'source-atop'; PX.fillStyle = tint; PX.fillRect(0, 0, pw, ph); PX.globalCompositeOperation = 'source-over'; }
   if (far) return crispBlit(PC, ox, oy, BW, BH, true);
   const hk = you ? performance.now() - hurtFlash : 1e9, hit = hk < 240, jx = hit ? Math.sin(hk*.25)*3*(1 - hk/240) : 0;   // al recibir un golpe: tiembla y se pone rojo un instante
